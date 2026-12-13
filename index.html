@@ -4,72 +4,153 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>קיוסק הישיבה</title>
-<meta name="theme-color" content="#00463c">
+<meta name="description" content="קיוסק הישיבה: שתייה, חטיפים ומטבח. מזמינים מהטלפון ומשלמים מהיתרה, בלי מזומן ובלי תור.">
+<meta name="theme-color" content="#003a32">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23003a32'/%3E%3Crect x='18' y='10' width='28' height='44' rx='6' fill='%23d4f36b'/%3E%3Crect x='18' y='28' width='28' height='3' fill='%23003a32'/%3E%3Crect x='38' y='15' width='3' height='8' rx='1.5' fill='%23003a32'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1714);--ink:light-dark(#0f1f1b,#e8f1ee);--mute:light-dark(#5b6b67,#9db0aa);--line:light-dark(#dfe7e4,#22332e);--card:light-dark(#f4f8f6,#13221e);--green:#00463c;--lime:#e6f5c8;--coral:light-dark(#c4402b,#ff8a75);--ok:light-dark(#0a7a52,#5fd3a2)}
+/* VOICE: a confident late-night shop: warm, quick, a little playful, never noisy
+   IDEA: the lit fridge in the dark corridor: deep green night, lime glow, cans on shelves
+   PICTURE: an illustrated glowing fridge in the hero; every product drawn as its own can or bottle in its brand colour
+   COLOUR+TYPE: night green #003a32 dominant, lime #d4f36b glow, coral #ff6b4a for urgency; Rubik 800 headlines, Heebo body
+   LAYOUT: full-bleed hero band, category rail, product grid, floating cart; auth as a split poster + form card */
+:root{color-scheme:light dark;--night:#003a32;--night2:#00594b;--lime:#d4f36b;--coral:#ff6b4a;
+ --bg:light-dark(#f6f8f4,#08140f);--paper:light-dark(#fff,#0f1f19);--ink:light-dark(#0b1f19,#eaf3ee);--mute:light-dark(#5c6e67,#97ada5);--line:light-dark(#e2e9e4,#1f332b);--soft:light-dark(#eef3ee,#14271f);--ok:light-dark(#0a7a52,#6fe0ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
-a{color:inherit}
-header{background:var(--green);color:#fff;position:sticky;top:0;z-index:10}
-.hd{display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px);max-width:1200px;margin:auto}
-.hd h1{font:800 21px Heebo;margin:0;flex:1}.hd h1 a{text-decoration:none}
-.hd nav{display:flex;gap:6px;flex-wrap:wrap}.hd nav a,.hd nav button{color:#fff;background:#ffffff1a;border:0;border-radius:99px;padding:8px 14px;font:600 15px Heebo;text-decoration:none;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
-.hd nav .on{background:var(--lime);color:var(--green)}
-main{max-width:1200px;margin:auto;padding:18px max(4vw,14px) 120px}
-h2{font:800 26px/1.15 Heebo;margin:4px 0 14px}h3{font:700 19px Heebo;margin:22px 0 10px}
-.muted{color:var(--mute)}.neg{color:var(--coral)}.pos{color:var(--ok)}
-button,.btn{font:600 16px Heebo;min-height:44px;padding:8px 16px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri,.btn.pri{background:var(--green);color:#fff;border-color:var(--green)}
-button.sm{min-height:34px;padding:4px 11px;font-size:14px}button:disabled{opacity:.5;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #7cc4a8;outline-offset:2px}
-input,select,textarea{font:16px Heebo;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
-label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-.form{display:grid;gap:12px;max-width:420px}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Heebo,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}h1,h2,h3,.disp{font-family:Rubik,Heebo,sans-serif;letter-spacing:-.01em}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}
+/* header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--night) 92%,transparent);backdrop-filter:blur(12px);color:#fff}
+.hd{display:flex;align-items:center;gap:14px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:1}.brand b{font:800 20px Rubik}.brand small{display:block;font-size:12px;opacity:.7;font-weight:400;margin-top:-3px}
+.hd nav{display:flex;gap:4px;align-items:center}
+.hd nav a{color:#d9ece5;text-decoration:none;padding:8px 14px;border-radius:99px;font-weight:500;font-size:15px;white-space:nowrap}
+.hd nav a.on,.hd nav a:hover{background:#ffffff1c;color:#fff}
+.hd nav a.pill{background:var(--lime);color:var(--night);font-weight:700}
+.cartbtn{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:99px;background:#ffffff1c;text-decoration:none;color:#fff}
+.cartbtn i{position:absolute;top:-2px;inset-inline-start:-2px;background:var(--coral);color:#fff;font:700 12px Heebo;font-style:normal;min-width:20px;height:20px;border-radius:99px;display:grid;place-items:center;padding:0 5px}
+/* hero */
+.hero{background:radial-gradient(900px 420px at 18% 30%,#d4f36b33,transparent 60%),linear-gradient(160deg,var(--night) 0%,#002620 100%);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:center;padding-block:clamp(28px,5vw,64px)}
+.kick{display:inline-flex;align-items:center;gap:8px;background:#ffffff14;border:1px solid #ffffff26;border-radius:99px;padding:5px 14px;font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px #d4f36b33}.dot.off{background:var(--coral);box-shadow:0 0 0 4px #ff6b4a33}
+.hero h1{font-size:clamp(34px,5.4vw,58px);line-height:1.04;margin:16px 0 14px;font-weight:900;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero p.lead{font-size:clamp(16px,1.6vw,19px);color:#cfe3dc;max-width:34em;margin:0 0 22px}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px Heebo;min-height:48px;padding:10px 22px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:none}
+.btn.lime{background:var(--lime);color:var(--night);border-color:var(--lime);box-shadow:0 8px 24px #d4f36b40}
+.btn.ghost{background:transparent;color:#fff;border-color:#ffffff55}
+.btn.pri{background:var(--night);color:#fff;border-color:var(--night)}
+.btn.sm{min-height:36px;padding:5px 13px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+button,input,select{font:inherit}
+.wallet{display:inline-grid;gap:2px;background:#ffffff12;border:1px solid #ffffff26;border-radius:18px;padding:14px 20px;min-width:220px}
+.wallet span{font-size:14px;color:#cfe3dc}.wallet b{font:800 34px Rubik;color:var(--lime);line-height:1.1}
+.art{position:relative;aspect-ratio:1;max-width:440px;justify-self:center;width:100%}.art svg{width:100%;height:100%;display:block}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:28px 0 6px}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px}
+.step b{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--lime);color:var(--night);font:800 18px Rubik;margin-bottom:8px}
+.step h3{margin:0 0 4px;font-size:18px}.step p{margin:0;color:var(--mute);font-size:15px}
+/* shop */
+.sec{padding-block:26px 120px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:18px 0 12px}
+.search{position:relative}.search svg{position:absolute;inset-inline-start:14px;top:50%;translate:0 -50%;color:var(--mute)}
+.search input{padding-inline-start:44px}
+input,select,textarea{font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);width:100%;min-height:50px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:0;border-color:var(--night2);box-shadow:0 0 0 4px #00594b22}
+:focus-visible{outline:3px solid #8fd3b8;outline-offset:2px}
+.cats{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+.cat{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:99px;background:var(--paper);border:1.5px solid var(--line);font-weight:700;cursor:pointer;color:var(--ink);min-height:46px}
+.cat .ic{font-size:20px}.cat.on{background:var(--night);border-color:var(--night);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,178px),1fr));gap:14px}
+.card{position:relative;background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:12px 12px 14px;display:grid;gap:8px;align-content:start;transition:border-color .2s,box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 14px 34px #00352d14;transform:translateY(-2px)}
+.card.in{border-color:var(--night2);box-shadow:0 0 0 3px #00594b1f}
+.pic{aspect-ratio:1/1;border-radius:16px;display:grid;place-items:end center;overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--glow) 0%,transparent 62%),var(--soft)}
+.pic svg{width:62%;height:86%}.pic.img{background-size:cover;background-position:center}
+.card h3{margin:2px 0 0;font-size:17px;line-height:1.25;font-weight:700}
+.card .desc{font-size:13px;color:var(--mute);margin-top:-4px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.price{font:800 21px Rubik}.was{font-size:13px;color:var(--mute);text-decoration:line-through;margin-inline-start:4px;font-family:Heebo}
+.badge{position:absolute;top:18px;inset-inline-start:18px;font-size:12px;font-weight:700;background:var(--night);color:var(--lime);border-radius:8px;padding:2px 9px}
+.add{width:44px;height:44px;border-radius:14px;border:0;background:var(--night);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.qty{display:flex;align-items:center;background:var(--soft);border-radius:14px;padding:3px}
+.qty button{width:38px;height:38px;border:0;border-radius:11px;background:var(--paper);color:var(--ink);font-size:20px;cursor:pointer}.qty b{min-width:28px;text-align:center;font:700 17px Rubik}
+.na{font-size:13px;color:var(--mute);font-weight:500}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);background:var(--paper);border:1.5px dashed var(--line);border-radius:20px}
+.notice{display:flex;gap:12px;align-items:center;padding:14px 18px;border-radius:16px;margin:16px 0;font-weight:500;background:light-dark(#fff3ef,#2a1712);color:light-dark(#9b2f18,#ffb3a3);border:1px solid light-dark(#ffd8cc,#4a2419)}
+.notice.ok{background:light-dark(#ecf8f1,#0f2a1f);color:var(--ok);border-color:light-dark(#c9ecd9,#1d4a36)}
+/* floating cart */
+.fcart{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));inset-inline:max(4vw,14px);max-width:640px;margin:auto;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--night);color:#fff;border-radius:20px;padding:10px 10px 10px 18px;padding-inline-start:18px;box-shadow:0 18px 40px #00271f66;text-decoration:none;animation:up .25s ease-out}
+.fcart span{font-size:15px}.fcart b{font:800 20px Rubik}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+/* cart page */
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:20px;align-items:start}
+.panel{background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:18px}
+.li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+.li .pic{width:56px;border-radius:12px}.li .pic svg{width:70%}
+.sum{display:flex;justify-content:space-between;padding:8px 0}.sum.big{font:800 26px Rubik;border-top:1.5px dashed var(--line);margin-top:6px;padding-top:14px}
+h2.t{font:800 clamp(26px,3.4vw,36px) Rubik;margin:0 0 16px}
+/* auth */
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100dvh - 64px)}
+.poster{background:radial-gradient(700px 400px at 70% 20%,#d4f36b30,transparent 60%),linear-gradient(170deg,var(--night),#001f1a);color:#fff;padding:clamp(28px,5vw,64px);display:grid;align-content:center;gap:18px}
+.poster h1{font:900 clamp(32px,4.2vw,50px)/1.05 Rubik;margin:0;text-wrap:balance}.poster h1 em{font-style:normal;color:var(--lime)}
+.perks{display:grid;gap:12px;margin:6px 0 0;padding:0;list-style:none}.perks li{display:flex;gap:12px;align-items:flex-start;color:#d5e9e2}
+.perks svg{flex:none;margin-top:3px}
+.poster .art{max-width:300px;justify-self:start}
+.formside{display:grid;place-items:center;padding:clamp(24px,5vw,56px) max(4vw,16px)}
+.fcard{width:min(100%,430px);display:grid;gap:16px}
+.fcard h2{font:800 32px Rubik;margin:0}.fcard p.sub{margin:-8px 0 4px;color:var(--mute)}
+.field{display:grid;gap:6px}.field>span{font-weight:700;font-size:14px}
+.pw{position:relative}.pw button{position:absolute;inset-inline-end:8px;top:50%;translate:0 -50%;border:0;background:none;color:var(--mute);cursor:pointer;padding:8px;font-size:14px;font-weight:700}
+.meter{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.hint{font-size:13px;color:var(--mute)}
+.alt{text-align:center;color:var(--mute)}.alt a{color:var(--night2);font-weight:700}
+.ferr{background:light-dark(#fff3ef,#2a1712);color:light-dark(#9b2f18,#ffb3a3);border-radius:12px;padding:10px 14px;font-weight:500}.ferr:empty{display:none}
+.big{width:100%;min-height:54px;font-size:17px}
+.sent{display:grid;justify-items:center;text-align:center;gap:12px}.sent .ic{width:84px;height:84px;border-radius:26px;background:var(--lime);display:grid;place-items:center}
+/* tables, admin, kitchen */
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:end;white-space:nowrap}.scroll{overflow-x:auto}.neg{color:var(--coral)}.pos{color:var(--ok)}.muted{color:var(--mute)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:18px;scrollbar-width:none}.tabs a{flex:none;padding:9px 16px;border-radius:99px;background:var(--paper);border:1.5px solid var(--line);text-decoration:none;font-weight:700}.tabs a.on{background:var(--night);border-color:var(--night);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:16px}.kpi span{display:block;font-size:14px;color:var(--mute)}.kpi b{font:800 28px Rubik;white-space:nowrap}
+.bars{display:grid;gap:8px}.brow{display:grid;grid-template-columns:64px minmax(0,1fr) 80px;gap:10px;align-items:center;font-size:14px}.brow i{display:block;height:14px;border-radius:7px;background:var(--night2)}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.col{background:var(--soft);border-radius:20px;padding:12px;min-height:220px}.col h3{margin:4px 6px 12px}
+.tk{background:var(--paper);border-radius:16px;padding:14px;margin-bottom:10px;border-inline-start:6px solid var(--night2)}.tk.new{border-color:var(--coral)}.tk .num{font:900 30px Rubik}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.banner{padding:12px 16px;border-radius:12px;margin-bottom:14px;font-weight:600}.banner.off{background:light-dark(#fde8e4,#3a1c17);color:var(--coral)}.banner.on{background:light-dark(#e3f4ec,#123026);color:var(--ok)}
-.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:10px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
-.chips button{flex:none;border-radius:99px}.chips .on{background:var(--green);color:#fff;border-color:var(--green)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px}
-.p{background:var(--card);border-radius:16px;padding:12px;display:grid;gap:8px;align-content:space-between;border:2px solid transparent}
-.p.in{border-color:var(--green)}
-.p .img{aspect-ratio:4/3;border-radius:11px;background:light-dark(#e3ece8,#1b2e28) center/cover;display:grid;place-items:center;font-size:38px}
-.p b{font-size:17px;line-height:1.25}.p .price{font:800 19px Heebo}.p .old{text-decoration:line-through;color:var(--mute);font-size:14px;margin-inline-start:6px}
-.qty{display:flex;align-items:center;gap:6px}.qty button{width:42px;padding:0;font-size:22px}.qty b{min-width:26px;text-align:center}
-.tag{font-size:12px;background:var(--lime);color:var(--green);border-radius:6px;padding:1px 7px;font-weight:700}
-.cartbar{position:fixed;bottom:0;inset-inline:0;background:var(--green);color:#fff;padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));z-index:9;box-shadow:0 -6px 20px #0003}
-.cartbar .in{max-width:1200px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
-.cartbar button{background:var(--lime);color:var(--green);border:0;font-weight:800}
-.sheet{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
-.line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.line:last-child{border:0}
-.total{font:800 24px Heebo}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-bottom:10px}
-.kpi{background:var(--card);border-radius:14px;padding:14px}.kpi span{display:block;font-size:14px;color:var(--mute)}.kpi b{font:800 26px Heebo;white-space:nowrap}
-.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px}.bar i{display:block;height:14px;border-radius:7px;background:var(--green)}
-table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute);font-weight:600}
-td.n,th.n{text-align:end;white-space:nowrap}.scroll{overflow-x:auto}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;scrollbar-width:none}.tabs a{flex:none;padding:8px 14px;border-radius:99px;background:var(--card);text-decoration:none;font-weight:600}.tabs a.on{background:var(--green);color:#fff}
-.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
-.col{background:var(--card);border-radius:14px;padding:10px;min-height:200px}.col h3{margin:4px 6px 10px}
-.tk{background:var(--bg);border-radius:12px;padding:12px;margin-bottom:10px;border-inline-start:5px solid var(--green)}.tk.new{border-color:var(--coral)}.tk .num{font:800 28px Heebo}
-dialog{border:0;border-radius:16px;padding:20px;width:min(94vw,460px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}
-#toast{position:fixed;bottom:90px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:11px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}#toast.on{opacity:1}
+.form{display:grid;gap:12px;max-width:460px}label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+.tag{font-size:12px;background:var(--lime);color:var(--night);border-radius:7px;padding:1px 8px;font-weight:700}
+dialog{border:0;border-radius:22px;padding:22px;width:min(94vw,480px);background:var(--paper);color:var(--ink)}dialog::backdrop{background:#001a15aa;backdrop-filter:blur(3px)}
 .err{color:var(--coral);font-weight:600}.err:empty{display:none}
-.empty{padding:30px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px}
-@media(max-width:600px){.hd h1{font-size:18px}.hd nav a,.hd nav button{padding:6px 11px;font-size:14px}h2{font-size:23px}
- .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+#toast{position:fixed;top:78px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;font-weight:500}#toast.on{opacity:1}
+footer{border-top:1px solid var(--line);padding:22px 0 100px;color:var(--mute);font-size:14px}footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}footer a{color:var(--mute)}
+@media(max-width:860px){.hero .wrap,.two,.auth{grid-template-columns:1fr}.art{max-width:300px}.hero .art{order:-1;max-width:220px;margin-bottom:-10px}.poster{padding-block:28px}.poster .art,.poster .perks{display:none}.auth{min-height:0}}
+@media(max-width:600px){.hd nav a:not(.pill):not(.on){display:none}.brand small{display:none}.steps{grid-template-columns:1fr}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:9px 9px 11px;border-radius:18px}.price{font-size:18px}.add{width:40px;height:40px}.qty button{width:32px;height:32px}
+ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><div class="hd"><h1><a href="#shop">🛍️ קיוסק הישיבה</a></h1><nav id="nav"></nav></div></header>
-<main id="app"><p class="muted">טוען…</p></main>
-<div id="cartbar"></div>
+<header><div class="wrap hd">
+ <a class="brand" href="#shop" aria-label="קיוסק הישיבה, לדף הבית"><svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#d4f36b"/><rect x="18" y="10" width="28" height="44" rx="6" fill="#003a32"/><rect x="18" y="28" width="28" height="3" fill="#d4f36b"/><rect x="38" y="15" width="3" height="8" rx="1.5" fill="#d4f36b"/><rect x="38" y="35" width="3" height="11" rx="1.5" fill="#d4f36b"/></svg><span><b>קיוסק הישיבה</b><small>מזמינים, משלמים מהיתרה, אוספים</small></span></a>
+ <nav id="nav"></nav>
+</div></header>
+<main id="app"><div class="wrap" style="padding:60px 0;color:var(--mute)">טוען…</div></main>
+<footer><div class="wrap"><span>© קיוסק הישיבה</span><span><a href="#kitchen">כניסת צוות מטבח</a> · <a href="#admin">ניהול</a></span></div></footer>
+<div id="fcart"></div>
 <dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
-<div id="toast" role="status"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -85,13 +166,38 @@ const ss={get(k,d){try{return JSON.parse(localStorage.getItem('cheche.'+k))??d}c
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
 const rpc=(f,a)=>q(sb.rpc(f,a||{}));
+const W=w=>`<div class="wrap">${w}</div>`;
 
 let USER=null,ADMIN=false,ME=null,PRODUCTS=[],CATS=[],KS=null,CART=ss.get('cart',{}),FILTER={q:'',cat:'',sort:'default'},recovery=false;
 const route=()=>{const h=location.hash.slice(1).split('/');return {v:h[0]||'shop',sub:h[1]||''}};
 
-function dlg(html,ok,label='שמירה'){const f=$('#dlgf');f.innerHTML=html+`<p class="err" id="dlgerr"></p><div class="row" style="justify-content:flex-end;margin-top:14px"><button value="cancel" formnovalidate>ביטול</button><button class="pri" value="ok">${label}</button></div>`;
+function dlg(html,ok,label='שמירה'){const f=$('#dlgf');f.innerHTML=html+`<p class="err" id="dlgerr"></p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn sm" value="cancel" formnovalidate>ביטול</button><button class="btn pri sm" value="ok">${label}</button></div>`;
   const d=$('#dlg');d.showModal();f.onsubmit=async e=>{if(!e.submitter||e.submitter.value!=='ok')return;e.preventDefault();const v=Object.fromEntries(new FormData(f));
     e.submitter.disabled=true;try{await ok(v);d.close();render()}catch(err){$('#dlgerr').textContent=errMsg(err);e.submitter.disabled=false}}}
+
+/* ---------- product art ---------- */
+const BRAND=[['מקס','#16181d','#3f7ad6'],['פפסי','#1d4fb8','#e53935'],['מירנדה','#f57c00','#1b5e20'],['סבן','#2e9e3e','#e53935'],['אקסל','#c2185b','#212121'],['גולדסטר','#b8860b','#7a1f1f'],['הייניקן','#0b7a3e','#c62828'],['מים','#4fb3e8','#e8f7ff'],['תות','#e53950','#7cb342'],['ענבים','#6a1b9a','#c5e1a5'],['תפוזים','#ff9100','#2e7d32'],['ליים','#7cb342','#e53950'],['סודה','#6ec6e6','#ffffff'],['וודקה','#cfd8dc','#1a237e']];
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const colorsOf=p=>{const b=BRAND.find(([k])=>p.name.includes(k));return b?[b[1],b[2]]:[`hsl(${hue(p.name)} 60% 42%)`,`hsl(${(hue(p.name)+150)%360} 70% 60%)`]};
+const kindOf=p=>{if(p.is_kitchen)return 'bowl';const c=CATS.find(c=>c.id===p.category_id)?.name||'';return /פחית/.test(c)?'can':/אלכוהול|בירה/.test(c)||/בירה/.test(p.name)?'beer':'bottle'};
+function art(p){const [a,b]=colorsOf(p),k=kindOf(p);
+  if(k==='can')return `<svg viewBox="0 0 100 150" aria-hidden="true"><ellipse cx="50" cy="146" rx="30" ry="4" fill="#0002"/><rect x="22" y="14" width="56" height="128" rx="10" fill="${a}"/><rect x="22" y="14" width="56" height="128" rx="10" fill="url(#sh)"/><rect x="26" y="8" width="48" height="10" rx="4" fill="#c9d1d4"/><path d="M22 70 Q50 56 78 70 V92 Q50 78 22 92Z" fill="${b}" opacity=".9"/><circle cx="50" cy="112" r="9" fill="#fff" opacity=".85"/><defs><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs></svg>`;
+  if(k==='beer')return `<svg viewBox="0 0 100 150" aria-hidden="true"><ellipse cx="50" cy="146" rx="24" ry="4" fill="#0002"/><path d="M42 6h16v30c0 8 14 14 14 30v70a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6V66c0-16 14-22 14-30Z" fill="${a}"/><rect x="41" y="2" width="18" height="9" rx="2" fill="#d9c27a"/><rect x="30" y="80" width="40" height="34" rx="6" fill="${b}"/><rect x="34" y="88" width="32" height="5" rx="2" fill="#fff" opacity=".85"/><rect x="38" y="98" width="24" height="4" rx="2" fill="#fff" opacity=".6"/><path d="M36 60c0-10 8-16 8-24" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+  if(k==='bowl')return `<svg viewBox="0 0 100 150" aria-hidden="true"><ellipse cx="50" cy="140" rx="40" ry="6" fill="#0002"/><path d="M10 88h80c0 26-18 46-40 46S10 114 10 88Z" fill="${a}"/><path d="M14 88c6-16 22-26 36-26s30 10 36 26Z" fill="${b}"/><circle cx="36" cy="76" r="6" fill="#fff8"/><circle cx="60" cy="72" r="7" fill="#fff6"/><path d="M40 50c-4-8 4-12 0-20M56 48c-4-8 4-12 0-20" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 100 150" aria-hidden="true"><ellipse cx="50" cy="146" rx="26" ry="4" fill="#0002"/><rect x="40" y="4" width="20" height="12" rx="3" fill="${b}"/><path d="M41 16h18v10c0 6 15 10 15 24v88a8 8 0 0 1-8 8H34a8 8 0 0 1-8-8V50c0-14 15-18 15-24Z" fill="${a}" opacity=".92"/><rect x="26" y="72" width="48" height="38" fill="${b}"/><rect x="32" y="82" width="36" height="6" rx="3" fill="#fff" opacity=".9"/><rect x="38" y="94" width="24" height="5" rx="2.5" fill="#fff" opacity=".6"/><path d="M33 56v70" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/></svg>`}
+const pic=p=>p.image_url&&/^https:\/\//.test(p.image_url)?`<div class="pic img" style="background-image:url('${esc(p.image_url)}')"></div>`:`<div class="pic" style="--glow:${colorsOf(p)[0]}33">${art(p)}</div>`;
+const FRIDGE=`<svg viewBox="0 0 400 400" role="img" aria-label="מקרר קיוסק מואר"><defs><radialGradient id="gl" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#d4f36b" stop-opacity=".55"/><stop offset="1" stop-color="#d4f36b" stop-opacity="0"/></radialGradient><linearGradient id="gs" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#eaffb8"/><stop offset="1" stop-color="#bfe35a"/></linearGradient></defs>
+ <circle cx="200" cy="190" r="190" fill="url(#gl)"/><ellipse cx="200" cy="372" rx="130" ry="14" fill="#0006"/>
+ <rect x="92" y="30" width="216" height="336" rx="26" fill="#0b4f43"/><rect x="108" y="48" width="184" height="292" rx="16" fill="url(#gs)"/>
+ <rect x="108" y="138" width="184" height="7" fill="#7fa83a"/><rect x="108" y="232" width="184" height="7" fill="#7fa83a"/>
+ ${[['#1d4fb8',124],['#f57c00',160],['#2e9e3e',196],['#c2185b',232]].map(([c,x])=>`<rect x="${x}" y="84" width="28" height="54" rx="6" fill="${c}"/><rect x="${x+3}" y="80" width="22" height="6" rx="3" fill="#cfd8dc"/><rect x="${x}" y="104" width="28" height="10" fill="#fff" opacity=".7"/>`).join('')}
+ ${[['#4fb3e8',126],['#ff9100',170],['#6a1b9a',214],['#e53950',254]].map(([c,x])=>`<path d="M${x+8} 158h12v10c0 4 8 6 8 14v50h-28v-50c0-8 8-10 8-14Z" fill="${c}"/><rect x="${x+7}" y="152" width="14" height="8" rx="2" fill="#fff"/>`).join('')}
+ ${[['#0b7a3e',130],['#b8860b',178],['#0b7a3e',226]].map(([c,x])=>`<path d="M${x+10} 248h10v20c0 6 10 8 10 20v44h-30v-44c0-12 10-14 10-20Z" fill="${c}"/><rect x="${x+2}" y="298" width="26" height="14" fill="#f5e6a8"/>`).join('')}
+ <rect x="272" y="150" width="8" height="60" rx="4" fill="#0b4f43" opacity=".5"/><text x="200" y="22" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="20" fill="#d4f36b">24/7</text></svg>`;
+const ICON={check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d4f36b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  cart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 2H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>',
+  search:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  mail:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#003a32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>'};
 
 /* ---------- data ---------- */
 async function loadShop(){[PRODUCTS,CATS,KS]=await Promise.all([q(sb.from('products').select('*').order('sort_order').order('name')),q(sb.from('categories').select('*').order('sort_order').order('name')),rpc('kitchen_status')])}
@@ -102,115 +208,130 @@ async function loadUser(){const {data}=await sb.auth.getUser();USER=data.user||n
 const priceOf=p=>p.member_price!=null?+p.member_price:+p.price;
 const avail=p=>p.active&&p.stock!==0&&!(p.is_kitchen&&KS&&!KS.open);
 const cartItems=()=>Object.entries(CART).map(([id,qt])=>({p:PRODUCTS.find(p=>p.id===id),qt})).filter(x=>x.p&&x.qt>0);
+const cartCount=()=>cartItems().reduce((s,x)=>s+x.qt,0);
 const cartTotal=()=>cartItems().reduce((s,x)=>s+priceOf(x.p)*x.qt,0);
-const saveCart=()=>{ss.set('cart',CART);cartBar()};
+const saveCart=()=>{ss.set('cart',CART);fcart()};
+function heroHtml(){const hasK=PRODUCTS.some(p=>p.is_kitchen&&p.active);
+  const status=hasK?`<span class="kick"><i class="dot${KS.open?'':' off'}"></i>${KS.open?'המטבח פתוח עכשיו':'המטבח סגור כרגע'}${KS.use_hours?` · ${esc(KS.open_time)}–${esc(KS.close_time)}`:''}</span>`:`<span class="kick"><i class="dot"></i>פתוח 24/7 · משלמים מהיתרה</span>`;
+  const side=USER&&ME?`<div class="wallet"><span>שלום ${esc(ME.full_name)}, היתרה שלך</span><b>${ils(ME.balance)}</b></div>`
+    :USER?`<div class="notice" style="margin:0;max-width:30em">החשבון שלך עוד לא מחובר לכרטיס מנוי. בקש מהמנהל לחבר אותו, ואז תוכל לקנות.</div>`
+    :`<div class="ctas"><a class="btn lime" href="#register">הרשמה בחינם</a><a class="btn ghost" href="#login">כבר רשום? התחברות</a></div>`;
+  return `<section class="hero"><div class="wrap"><div>${status}<h1>השתייה הקרה שלך,<br><em>בלחיצה אחת.</em></h1><p class="lead">בוחרים מהטלפון, משלמים מהיתרה ואוספים מהמקרר. בלי מזומן, בלי עודף ובלי לחפש מי אחראי על הקופה.</p>${side}</div><div class="art">${FRIDGE}</div></div></section>`}
 function shopView(){
   let list=PRODUCTS.filter(p=>p.active&&(!FILTER.cat||p.category_id===FILTER.cat)&&(!FILTER.q||p.name.includes(FILTER.q)));
   if(FILTER.sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'he'));if(FILTER.sort==='price_asc')list.sort((a,b)=>priceOf(a)-priceOf(b));if(FILTER.sort==='price_desc')list.sort((a,b)=>priceOf(b)-priceOf(a));
-  const hasKitchen=PRODUCTS.some(p=>p.is_kitchen&&p.active);
-  return `${hasKitchen?`<div class="banner ${KS.open?'on':'off'}">${KS.open?'המטבח פתוח, אפשר להזמין גם מהמטבח':'המטבח סגור כעת, מוצרי מטבח לא ניתנים להזמנה בינתיים'}${KS.use_hours?` · שעות: ${esc(KS.open_time)}–${esc(KS.close_time)}`:''}</div>`:''}
-  ${USER&&ME?`<p class="muted">שלום ${esc(ME.full_name)} · היתרה שלך: <b>${ils(ME.balance)}</b></p>`:USER?`<div class="banner off">החשבון שלך עוד לא מחובר לכרטיס מנוי, ולכן עדיין אי אפשר לקנות. בקש מהמנהל לחבר אותו.</div>`:''}
-  <div class="tools"><input id="q" type="search" placeholder="חיפוש מוצר…" value="${esc(FILTER.q)}" aria-label="חיפוש מוצר"><select id="sort" aria-label="מיון">${[['default','מיון: ברירת מחדל'],['name','שם (א-ב)'],['price_asc','מחיר: מהזול ליקר'],['price_desc','מחיר: מהיקר לזול']].map(([v,l])=>`<option value="${v}"${FILTER.sort===v?' selected':''}>${l}</option>`).join('')}</select></div>
-  <div class="chips"><button class="${FILTER.cat?'':'on'}" data-act="cat" data-id="">הכול</button>${CATS.map(c=>`<button class="${FILTER.cat===c.id?'on':''}" data-act="cat" data-id="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</button>`).join('')}</div>
-  ${list.length?`<div class="grid">${list.map(p=>{const n=CART[p.id]||0,ok=avail(p),cat=CATS.find(c=>c.id===p.category_id);return `<div class="p${n?' in':''}"><div class="img"${p.image_url&&/^https:\/\//.test(p.image_url)?` style="background-image:url('${esc(p.image_url)}')"`:''}>${p.image_url?'':esc(cat?.icon||'🥤')}</div>
-    <div><b>${esc(p.name)}</b>${p.is_kitchen?' <span class="tag">מטבח</span>':''}${p.description?`<div class="muted" style="font-size:14px">${esc(p.description)}</div>`:''}</div>
-    <div class="row" style="justify-content:space-between"><span class="price">${ils(priceOf(p))}${p.member_price!=null?`<span class="old">${ils(p.price)}</span>`:''}</span>
-    ${!ok?`<span class="muted" style="font-size:14px">${p.stock===0?'אזל':'לא זמין כרגע'}</span>`:n?`<div class="qty"><button data-act="dec" data-id="${esc(p.id)}" aria-label="פחות ${esc(p.name)}">−</button><b>${n}</b><button data-act="inc" data-id="${esc(p.id)}" aria-label="עוד ${esc(p.name)}">+</button></div>`:`<button class="pri sm" data-act="inc" data-id="${esc(p.id)}" aria-label="הוסף ${esc(p.name)}">הוספה</button>`}</div></div>`}).join('')}</div>`:'<div class="empty">לא נמצאו מוצרים</div>'}`}
-function cartBar(){const el=$('#cartbar'),it=cartItems(),v=route().v;if(!it.length||!['shop','cart'].includes(v)){el.innerHTML='';return}
-  const n=it.reduce((s,x)=>s+x.qt,0);el.innerHTML=`<div class="cartbar"><div class="in"><span><b>${n}</b> פריטים · <b>${ils(cartTotal())}</b></span>${v==='cart'?'':'<button data-act="gocart">לסל ולתשלום</button>'}</div></div>`}
-function cartView(){const it=cartItems();if(!it.length)return `<h2>הסל</h2><div class="empty">הסל ריק. <a href="#shop">חזרה לחנות</a></div>`;
+  return heroHtml()+W(`<section class="sec">${USER?'':`<div class="steps"><div class="step"><b>1</b><h3>נרשמים</h3><p>חצי דקה עם המייל. אם היה לך כרטיס באתר הקודם, הוא מתחבר לבד.</p></div><div class="step"><b>2</b><h3>טוענים יתרה</h3><p>מפקידים אצל המנהל, והיתרה מופיעה בחשבון מיד.</p></div><div class="step"><b>3</b><h3>קונים בלחיצה</h3><p>בוחרים, משלמים מהיתרה ולוקחים מהמקרר.</p></div></div>`}
+  <div class="bar"><div class="search">${ICON.search}<input id="q" type="search" placeholder="מה בא לך?" value="${esc(FILTER.q)}" aria-label="חיפוש מוצר"></div><select id="sort" aria-label="מיון">${[['default','מומלץ'],['name','לפי שם'],['price_asc','מהזול ליקר'],['price_desc','מהיקר לזול']].map(([v,l])=>`<option value="${v}"${FILTER.sort===v?' selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="cats" role="tablist"><button class="cat${FILTER.cat?'':' on'}" data-act="cat" data-id=""><span class="ic">✨</span>הכול</button>${CATS.map(c=>`<button class="cat${FILTER.cat===c.id?' on':''}" data-act="cat" data-id="${esc(c.id)}"><span class="ic">${esc(c.icon)}</span>${esc(c.name)}</button>`).join('')}</div>
+  ${list.length?`<div class="grid">${list.map(p=>{const n=CART[p.id]||0,ok=avail(p);return `<article class="card${n?' in':''}">${p.is_kitchen?'<span class="badge">מהמטבח</span>':''}${pic(p)}<h3>${esc(p.name)}</h3>${p.description?`<div class="desc">${esc(p.description)}</div>`:''}
+    <div class="foot"><span class="price">${ils(priceOf(p))}${p.member_price!=null?`<span class="was">${ils(p.price)}</span>`:''}</span>
+    ${!ok?`<span class="na">${p.stock===0?'אזל':'לא זמין כרגע'}</span>`:n?`<div class="qty"><button data-act="dec" data-id="${esc(p.id)}" aria-label="פחות ${esc(p.name)}">−</button><b>${n}</b><button data-act="inc" data-id="${esc(p.id)}" aria-label="עוד ${esc(p.name)}">+</button></div>`:`<button class="add" data-act="inc" data-id="${esc(p.id)}" aria-label="הוספת ${esc(p.name)} לסל">+</button>`}</div></article>`}).join('')}</div>`:'<div class="empty">לא מצאנו מוצר כזה. אולי בשם אחר?</div>'}</section>`)}
+function fcart(){const el=$('#fcart'),it=cartItems(),v=route().v;if(!it.length||v!=='shop'){el.innerHTML='';navCount();return}
+  el.innerHTML=`<a class="fcart" href="#cart"><span><b>${cartCount()}</b> בסל · <b>${ils(cartTotal())}</b></span><span class="btn lime sm" style="min-height:44px">לתשלום ←</span></a>`;navCount()}
+function navCount(){const i=$('#navcount');if(i){const n=cartCount();i.textContent=n;i.hidden=!n}}
+function cartView(){const it=cartItems();if(!it.length)return W(`<section class="sec"><h2 class="t">הסל שלך</h2><div class="empty">הסל ריק כרגע.<br><br><a class="btn pri" href="#shop">לחנות</a></div></section>`);
   const kitchen=it.some(x=>x.p.is_kitchen),tot=cartTotal(),bal=ME?+ME.balance:0;
-  return `<h2>הסל</h2><div class="sheet">${it.map(x=>`<div class="line"><span>${esc(x.p.name)} <span class="muted">× ${x.qt}</span></span><span class="row"><span class="qty"><button class="sm" data-act="dec" data-id="${esc(x.p.id)}" aria-label="פחות">−</button><button class="sm" data-act="inc" data-id="${esc(x.p.id)}" aria-label="עוד">+</button></span><b>${ils(priceOf(x.p)*x.qt)}</b></span></div>`).join('')}
-  <div class="line"><span>סה״כ לתשלום</span><span class="total">${ils(tot)}</span></div></div>
-  ${kitchen?`<label>מתי להכין את מוצרי המטבח? (לא חובה)<input type="time" id="sched"></label>`:''}
-  ${!USER?`<div class="banner off">כדי לשלם מהיתרה צריך להתחבר.</div><div class="row"><a class="btn pri" href="#login">התחברות</a><a class="btn" href="#register">הרשמה</a></div>`
-   :!ME?`<div class="banner off">החשבון שלך עוד לא מחובר לכרטיס מנוי. בקש מהמנהל לחבר אותו, ואז תוכל לשלם.</div>`
-   :`<p>היתרה שלך: <b>${ils(bal)}</b> · אחרי הקנייה: <b class="${bal-tot<0?'neg':''}">${ils(bal-tot)}</b></p>${bal<tot?'<div class="banner off">אין מספיק יתרה לקנייה הזו. אפשר להוריד פריטים או לטעון יתרה אצל המנהל.</div>':''}
-   <p class="err" id="payerr"></p><button class="pri" data-act="pay" ${bal<tot?'disabled':''} style="width:100%;font-size:18px;min-height:54px">תשלום ${ils(tot)} מהיתרה</button>`}`}
+  const pay=!USER?`<div class="notice">כדי לשלם מהיתרה צריך להתחבר.</div><div class="ctas"><a class="btn pri" href="#login">התחברות</a><a class="btn" href="#register">הרשמה</a></div>`
+   :!ME?`<div class="notice">החשבון שלך עוד לא מחובר לכרטיס מנוי. בקש מהמנהל לחבר אותו, ואז תוכל לשלם.</div>`
+   :`<div class="sum"><span class="muted">היתרה שלך</span><b>${ils(bal)}</b></div><div class="sum"><span class="muted">אחרי הקנייה</span><b class="${bal-tot<0?'neg':''}">${ils(bal-tot)}</b></div>
+     ${bal<tot?'<div class="notice">אין מספיק יתרה לקנייה הזו. אפשר להוריד פריטים או לטעון יתרה אצל המנהל.</div>':''}<p class="err" id="payerr"></p><button class="btn lime big" data-act="pay" ${bal<tot?'disabled':''}>תשלום ${ils(tot)} מהיתרה</button>`;
+  return W(`<section class="sec"><h2 class="t">הסל שלך</h2><div class="two"><div class="panel">${it.map(x=>`<div class="li">${pic(x.p)}<div><b>${esc(x.p.name)}</b><div class="muted" style="font-size:14px">${ils(priceOf(x.p))} ליחידה</div></div><div style="display:grid;gap:6px;justify-items:end"><b>${ils(priceOf(x.p)*x.qt)}</b><div class="qty"><button data-act="dec" data-id="${esc(x.p.id)}" aria-label="פחות">−</button><b>${x.qt}</b><button data-act="inc" data-id="${esc(x.p.id)}" aria-label="עוד">+</button></div></div></div>`).join('')}
+   ${kitchen?`<label style="margin-top:12px">מתי להכין את מוצרי המטבח? (לא חובה)<input type="time" id="sched"></label>`:''}</div>
+   <div class="panel"><div class="sum big"><span>סה״כ</span><span>${ils(tot)}</span></div>${pay}<p style="text-align:center;margin:12px 0 0"><a href="#shop" class="muted">← להמשיך לקנות</a></p></div></div></section>`)}
 async function pay(btn){btn.disabled=true;btn.textContent='משלם…';
   const items=cartItems().map(x=>({product_id:x.p.id,qty:x.qt})),sched=$('#sched')?.value||null,req=ss.get('req',null)||rid();ss.set('req',req);
   try{const r=await rpc('checkout',{p_items:items,p_scheduled_time:sched,p_request_id:req});CART={};ss.set('req',null);saveCart();await Promise.all([loadMe(),loadShop()]);
     ss.set('lastOrder',r);location.hash='done'}catch(e){$('#payerr').textContent=errMsg(e);btn.disabled=false;btn.textContent='לנסות שוב';ss.set('req',null)}}
-function doneView(){const r=ss.get('lastOrder',null);if(!r)return `<div class="empty"><a href="#shop">לחנות</a></div>`;
-  return `<h2>הקנייה בוצעה ✓</h2><div class="sheet"><div class="line"><span>שולם</span><b>${ils(r.total)}</b></div>${r.balance!=null?`<div class="line"><span>יתרה עכשיו</span><b>${ils(r.balance)}</b></div>`:''}<div class="line"><span>מספר הזמנה</span><b>${esc(String(r.order_id).slice(-6))}</b></div>
-  ${r.ticket_id?`<div class="line"><span>הזמנה למטבח</span><b>#${esc(r.ticket_number??'')} · <span id="tkst">ממתינה</span></b></div>`:''}</div><div class="row"><a class="btn pri" href="#shop">לחנות</a><a class="btn" href="#me">החשבון שלי</a></div>`}
+function doneView(){const r=ss.get('lastOrder',null);if(!r)return W(`<div class="empty" style="margin:40px 0"><a href="#shop">לחנות</a></div>`);
+  return W(`<section class="sec"><div class="panel sent" style="max-width:520px;margin:20px auto"><div class="ic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#003a32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h2 class="t" style="margin:0">בתיאבון!</h2><p class="muted" style="margin:0">הקנייה שולמה מהיתרה. אפשר לקחת מהמקרר.</p>
+   <div style="width:100%"><div class="sum"><span class="muted">שולם</span><b>${ils(r.total)}</b></div>${r.balance!=null?`<div class="sum"><span class="muted">יתרה עכשיו</span><b>${ils(r.balance)}</b></div>`:''}<div class="sum"><span class="muted">מספר הזמנה</span><b>${esc(String(r.order_id).slice(-6))}</b></div>
+   ${r.ticket_id?`<div class="sum"><span class="muted">הזמנה למטבח #${esc(r.ticket_number??'')}</span><b id="tkst">התקבלה</b></div>`:''}</div><div class="ctas"><a class="btn pri" href="#shop">לחנות</a><a class="btn" href="#me">החשבון שלי</a></div></div></section>`)}
 const TKS={new:'התקבלה',preparing:'בהכנה',ready:'מוכנה לאיסוף',done:'נאספה',cancelled:'בוטלה'};
 
 /* ---------- me ---------- */
 async function meView(){if(!USER)return loginView();
-  if(!ME)return `<h2>החשבון שלי</h2><p>${esc(USER.email)}</p><div class="banner off">החשבון עוד לא מחובר לכרטיס מנוי. בקש מהמנהל לחבר אותו.</div><button data-act="logout">התנתקות</button>`;
+  if(!ME)return W(`<section class="sec"><h2 class="t">החשבון שלי</h2><p>${esc(USER.email)}</p><div class="notice">החשבון עוד לא מחובר לכרטיס מנוי. בקש מהמנהל לחבר אותו.</div><button class="btn" data-act="logout">התנתקות</button></section>`);
   const [tx,tk]=await Promise.all([q(sb.from('transactions').select('*').eq('member_id',ME.id).order('created_at',{ascending:false}).limit(60)),q(sb.from('kitchen_tickets').select('*').in('status',['new','preparing','ready']).order('created_at',{ascending:false}))]);
-  return `<h2>${esc(ME.full_name)}</h2><div class="kpis"><div class="kpi"><span>יתרה</span><b>${ils(ME.balance)}</b></div><div class="kpi"><span>מספר כרטיס</span><b>${esc(ME.card_number||'—')}</b></div></div>
-  ${tk.length?`<h3>הזמנות מטבח פתוחות</h3>${tk.map(t=>`<div class="sheet"><b>#${t.number}</b> · ${esc(TKS[t.status])} · ${t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>`).join('')}`:''}
-  <h3>תנועות</h3>${tx.length?`<div class="scroll"><table class="stack"><thead><tr><th>מתי</th><th>פירוט</th><th class="n">סכום</th><th class="n">יתרה אחרי</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${fdt(t.created_at)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${ils(t.amount)}</td><td class="n">${ils(t.balance_after)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">אין עדיין תנועות</div>'}
-  <p style="margin-top:20px"><span class="muted">${esc(USER.email)}</span> <button class="sm" data-act="logout">התנתקות</button></p>`}
+  return W(`<section class="sec"><h2 class="t">שלום ${esc(ME.full_name)}</h2><div class="kpis"><div class="kpi"><span>יתרה</span><b style="color:var(--ok)">${ils(ME.balance)}</b></div><div class="kpi"><span>מספר כרטיס</span><b>${esc(ME.card_number||'—')}</b></div></div>
+  ${tk.length?`<h3>הזמנות מטבח פתוחות</h3>${tk.map(t=>`<div class="panel" style="margin-bottom:10px"><b>#${t.number}</b> · ${esc(TKS[t.status])} · ${t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>`).join('')}`:''}
+  <h3>התנועות שלי</h3>${tx.length?`<div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>פירוט</th><th class="n">סכום</th><th class="n">יתרה אחרי</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${fdt(t.created_at)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${t.amount>0?'+':''}${ils(t.amount)}</td><td class="n">${ils(t.balance_after)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">אין עדיין תנועות</div>'}
+  <p style="margin-top:22px"><span class="muted">${esc(USER.email)}</span> · <button class="btn sm" data-act="logout">התנתקות</button></p></section>`)}
 
 /* ---------- auth ---------- */
-function loginView(){return `<h2>התחברות</h2><form class="form" id="loginf"><label>מייל<input name="email" type="email" required autocomplete="email"></label><label>סיסמה<input name="password" type="password" required autocomplete="current-password"></label><p class="err" id="ferr"></p><button class="pri">התחברות</button>
-  <p><a href="#forgot">שכחתי סיסמה</a> · אין לך חשבון? <a href="#register">הרשמה</a></p></form>`}
-function registerView(){return `<h2>הרשמה</h2><p class="muted">אם היה לך חשבון באתר הקודם, הירשם עם אותו מייל: הכרטיס והיתרה שלך יתחברו לבד.</p><form class="form" id="regf"><label>מייל<input name="email" type="email" required autocomplete="email"></label><label>סיסמה (8 תווים לפחות)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><p class="err" id="ferr"></p><button class="pri">הרשמה</button><p>כבר רשום? <a href="#login">התחברות</a></p></form>`}
-function forgotView(){return `<h2>איפוס סיסמה</h2><form class="form" id="forgotf"><label>מייל<input name="email" type="email" required></label><p class="err" id="ferr"></p><button class="pri">שליחת קישור לאיפוס</button></form>`}
-function resetView(){return `<h2>סיסמה חדשה</h2><form class="form" id="resetf"><label>סיסמה חדשה (8 תווים לפחות)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><p class="err" id="ferr"></p><button class="pri">שמירה</button></form>`}
+const PERKS=[['בלי מזומן ובלי עודף','משלמים מהיתרה בלחיצה, והקבלה נשמרת בחשבון.'],['רואים כל שקל','יתרה, קניות והפקדות, הכול בהיסטוריה שלך.'],['הזמנות מהמטבח','מזמינים מראש ורואים מתי ההזמנה מוכנה.']];
+const poster=(title,sub)=>`<aside class="poster"><h1>${title}</h1><p style="margin:0;color:#cfe3dc;font-size:18px">${sub}</p><ul class="perks">${PERKS.map(([a,b])=>`<li>${ICON.check}<span><b style="color:#fff">${a}</b><br>${b}</span></li>`).join('')}</ul><div class="art">${FRIDGE}</div></aside>`;
+const pwField=(name,label,auto,meter)=>`<label class="field"><span>${label}</span><div class="pw"><input name="${name}" type="password" ${meter?'minlength="8"':''} required autocomplete="${auto}" ${meter?'data-meter':''}><button type="button" data-act="eye" aria-label="הצגת הסיסמה">הצג</button></div>${meter?'<div class="meter" aria-hidden="true"><i></i></div><span class="hint" id="pwhint">8 תווים לפחות. כדאי לשלב אותיות, מספרים וסימן.</span>':''}</label>`;
+const emailField=`<label class="field"><span>מייל</span><input name="email" type="email" required autocomplete="email" inputmode="email" placeholder="name@example.com" dir="ltr" style="text-align:right"></label>`;
+function loginView(){return `<div class="auth">${poster('ברוך שובך.<br><em>המקרר מחכה.</em>','מתחברים ומשלמים מהיתרה בשנייה.')}<div class="formside"><form class="fcard" id="loginf" novalidate><h2>התחברות</h2><p class="sub">עם המייל והסיסמה שנרשמת איתם.</p>${emailField}${pwField('password','סיסמה','current-password')}<div class="ferr" id="ferr" role="alert"></div><button class="btn pri big">התחברות</button><p class="alt"><a href="#forgot">שכחתי סיסמה</a></p><p class="alt">עוד אין לך חשבון? <a href="#register">להרשמה</a></p></form></div></div>`}
+function registerView(){return `<div class="auth">${poster('מצטרפים בחצי דקה.<br><em>קונים בלחיצה.</em>','חשבון אחד ליתרה, לקניות ולהזמנות מהמטבח.')}<div class="formside"><form class="fcard" id="regf" novalidate><h2>הרשמה</h2><p class="sub">היה לך כרטיס באתר הקודם? הירשם עם אותו מייל, והכרטיס והיתרה יתחברו לבד.</p>${emailField}${pwField('password','בחירת סיסמה','new-password',true)}<div class="ferr" id="ferr" role="alert"></div><button class="btn pri big">יצירת חשבון</button><p class="alt">כבר רשום? <a href="#login">להתחברות</a></p></form></div></div>`}
+function forgotView(){return `<div class="auth">${poster('קורה לכולם.<br><em>נחזיר אותך פנימה.</em>','נשלח קישור לאיפוס הסיסמה למייל שלך.')}<div class="formside"><form class="fcard" id="forgotf" novalidate><h2>איפוס סיסמה</h2><p class="sub">הכנס את המייל שאיתו נרשמת.</p>${emailField}<div class="ferr" id="ferr" role="alert"></div><button class="btn pri big">שליחת קישור</button><p class="alt"><a href="#login">חזרה להתחברות</a></p></form></div></div>`}
+function resetView(){return `<div class="auth">${poster('עוד צעד אחד.<br><em>סיסמה חדשה.</em>','בחר סיסמה חדשה לחשבון שלך.')}<div class="formside"><form class="fcard" id="resetf" novalidate><h2>סיסמה חדשה</h2>${pwField('password','סיסמה חדשה','new-password',true)}<div class="ferr" id="ferr" role="alert"></div><button class="btn pri big">שמירה והתחברות</button></form></div></div>`}
+const sentView=(title,body)=>W(`<section class="sec"><div class="panel sent" style="max-width:520px;margin:30px auto"><div class="ic">${ICON.mail}</div><h2 class="t" style="margin:0">${title}</h2><p class="muted" style="margin:0">${body}</p><p class="hint">לא מוצא? בדוק בתיקיית הספאם או בקידומי מכירות.</p><a class="btn" href="#login">להתחברות</a></div></section>`);
 const siteUrl=()=>location.origin+location.pathname;
-document.addEventListener('submit',async e=>{const f=e.target;if(!['loginf','regf','forgotf','resetf'].includes(f.id))return;e.preventDefault();const v=Object.fromEntries(new FormData(f)),b=f.querySelector('button.pri');b.disabled=true;$('#ferr').textContent='';
-  try{if(f.id==='loginf'){await q(sb.auth.signInWithPassword({email:v.email.trim(),password:v.password}));await loadUser();location.hash=cartItems().length?'cart':'shop'}
-    if(f.id==='regf'){const d=await q(sb.auth.signUp({email:v.email.trim(),password:v.password,options:{emailRedirectTo:siteUrl()}}));if(d.session){await loadUser();location.hash='shop'}else{$('#app').innerHTML=`<h2>כמעט סיימנו</h2><p>שלחנו מייל אישור ל-${esc(v.email)}. לחץ על הקישור במייל, ואז התחבר.</p>`}}
-    if(f.id==='forgotf'){await q(sb.auth.resetPasswordForEmail(v.email.trim(),{redirectTo:siteUrl()+'#reset'}));$('#app').innerHTML='<h2>נשלח</h2><p>אם המייל רשום, יגיע אליו קישור לאיפוס הסיסמה.</p>'}
+const strength=v=>{let s=0;if(v.length>=8)s++;if(v.length>=12)s++;if(/[a-zA-Zא-ת]/.test(v)&&/\d/.test(v))s++;if(/[^a-zA-Zא-ת0-9]/.test(v))s++;return s};
+document.addEventListener('submit',async e=>{const f=e.target;if(!['loginf','regf','forgotf','resetf'].includes(f.id))return;e.preventDefault();const v=Object.fromEntries(new FormData(f)),b=f.querySelector('button.big'),er=$('#ferr');er.textContent='';
+  if(v.email!=null&&!/^\S+@\S+\.\S+$/.test(v.email.trim())){er.textContent='המייל לא נראה תקין';return}
+  if(v.password!=null&&!v.password){er.textContent='חסרה סיסמה';return}
+  if((f.id==='regf'||f.id==='resetf')&&v.password.length<8){er.textContent='הסיסמה צריכה להיות באורך 8 תווים לפחות';return}
+  const lbl=b.textContent;b.disabled=true;b.textContent='רגע…';
+  try{if(f.id==='loginf'){await q(sb.auth.signInWithPassword({email:v.email.trim(),password:v.password}));await loadUser();toast('התחברת. שמח לראות אותך!');location.hash=cartItems().length?'cart':'shop'}
+    if(f.id==='regf'){const d=await q(sb.auth.signUp({email:v.email.trim(),password:v.password,options:{emailRedirectTo:siteUrl()}}));if(d.session){await loadUser();location.hash='shop'}else $('#app').innerHTML=sentView('בדוק את המייל',`שלחנו קישור אישור ל-<b dir="ltr">${esc(v.email.trim())}</b>. לוחצים עליו, ואפשר להתחבר.`)}
+    if(f.id==='forgotf'){await q(sb.auth.resetPasswordForEmail(v.email.trim(),{redirectTo:siteUrl()+'#reset'}));$('#app').innerHTML=sentView('הקישור בדרך','אם המייל רשום אצלנו, יגיע אליו קישור לאיפוס הסיסמה בדקות הקרובות.')}
     if(f.id==='resetf'){await q(sb.auth.updateUser({password:v.password}));recovery=false;toast('הסיסמה עודכנה');location.hash='shop'}
-  }catch(err){const m=errMsg(err);$('#ferr').textContent=/Invalid login/i.test(m)?'מייל או סיסמה לא נכונים':/not confirmed/i.test(m)?'צריך קודם לאשר את המייל (בדוק את תיבת הדואר)':/already registered/i.test(m)?'המייל הזה כבר רשום. אפשר להתחבר או לאפס סיסמה.':/rate limit/i.test(m)?'נשלחו יותר מדי מיילים. נסה שוב בעוד שעה.':m;b.disabled=false}});
+  }catch(err){const m=errMsg(err);er.textContent=/Invalid login/i.test(m)?'המייל או הסיסמה לא נכונים':/not confirmed/i.test(m)?'צריך קודם לאשר את המייל. בדוק את תיבת הדואר.':/already registered/i.test(m)?'המייל הזה כבר רשום. אפשר להתחבר או לאפס סיסמה.':/rate limit|too many/i.test(m)?'נשלחו יותר מדי בקשות. נסה שוב בעוד כמה דקות.':/weak|password/i.test(m)?'הסיסמה חלשה מדי. נסה סיסמה ארוכה יותר.':m;b.disabled=false;b.textContent=lbl}});
 
 /* ---------- kitchen ---------- */
 const KT=()=>{try{return sessionStorage.getItem('kt')}catch(e){return null}};
 let kTimer=null;
 async function kitchenView(){clearInterval(kTimer);
-  if(!KT())return `<h2>כניסה למטבח</h2><form class="form" id="kloginf"><label>סיסמת המטבח<input name="password" type="password" required autocomplete="off"></label><p class="err" id="ferr"></p><button class="pri">כניסה</button></form>`;
+  if(!KT())return `<div class="auth">${poster('צוות המטבח.<br><em>ההזמנות כאן.</em>','כניסה בסיסמת המטבח, בלי חשבון.')}<div class="formside"><form class="fcard" id="kloginf"><h2>כניסה למטבח</h2>${pwField('password','סיסמת המטבח','off')}<div class="ferr" id="ferr" role="alert"></div><button class="btn pri big">כניסה</button></form></div></div>`;
   let b;try{b=await rpc('kitchen_board',{p_token:KT()})}catch(e){try{sessionStorage.removeItem('kt')}catch(_){}return kitchenView()}
   kTimer=setInterval(()=>{if(route().v==='kitchen'&&!document.querySelector('dialog[open]'))render()},8000);
   const cols=[['new','חדשות'],['preparing','בהכנה'],['ready','מוכנות לאיסוף']],next={new:['preparing','להתחיל הכנה'],preparing:['ready','מוכן'],ready:['done','נאסף']};
-  return `<div class="row" style="justify-content:space-between"><h2>המטבח</h2><div class="row"><span class="banner ${b.status.open?'on':'off'}" style="margin:0">${b.status.open?'פתוח':'סגור'}</span><button data-act="ktoggle" data-id="${b.status.manual_closed?'0':'1'}">${b.status.manual_closed?'לפתוח את המטבח':'לסגור את המטבח'}</button><button class="sm" data-act="klogout">יציאה</button></div></div>
+  return W(`<section class="sec"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 class="t" style="margin:0">המטבח</h2><div class="row"><span class="kick" style="background:var(--soft);border-color:var(--line)"><i class="dot${b.status.open?'':' off'}"></i>${b.status.open?'פתוח':'סגור'}</span><button class="btn sm ${b.status.manual_closed?'pri':''}" data-act="ktoggle" data-id="${b.status.manual_closed?'0':'1'}">${b.status.manual_closed?'לפתוח את המטבח':'לסגור את המטבח'}</button><button class="btn sm" data-act="klogout">יציאה</button></div></div>
   <div class="board">${cols.map(([s,l])=>{const ts=b.tickets.filter(t=>t.status===s);return `<div class="col"><h3>${l} (${ts.length})</h3>${ts.map(t=>`<div class="tk ${s}"><div class="row" style="justify-content:space-between"><span class="num">#${t.number}</span><span class="muted">${fdt(t.created_at)}</span></div>
     <b>${esc(t.member_name)}</b>${t.scheduled_time?` · <span class="tag">להכין ל-${esc(t.scheduled_time)}</span>`:''}<ul>${t.items.map(i=>`<li>${esc(i.name)} × ${i.qty}</li>`).join('')}</ul>
-    <div class="row"><button class="pri sm" data-act="kmove" data-id="${esc(t.id)}" data-s="${next[s][0]}">${next[s][1]}</button>${s==='new'?`<button class="sm" data-act="kmove" data-id="${esc(t.id)}" data-s="cancelled">ביטול</button>`:''}</div></div>`).join('')||'<p class="muted">אין</p>'}</div>`}).join('')}</div>`}
+    <div class="row"><button class="btn pri sm" data-act="kmove" data-id="${esc(t.id)}" data-s="${next[s][0]}">${next[s][1]}</button>${s==='new'?`<button class="btn sm" data-act="kmove" data-id="${esc(t.id)}" data-s="cancelled">ביטול</button>`:''}</div></div>`).join('')||'<p class="muted">אין</p>'}</div>`}).join('')}</div></section>`)}
 document.addEventListener('submit',async e=>{if(e.target.id!=='kloginf')return;e.preventDefault();const v=Object.fromEntries(new FormData(e.target));
   try{const r=await rpc('kitchen_login',{p_password:v.password});try{sessionStorage.setItem('kt',r.token)}catch(_){}render()}catch(err){$('#ferr').textContent=errMsg(err)}});
 
 /* ---------- admin ---------- */
 const ATABS=[['dash','לוח בקרה'],['products','מוצרים'],['cats','קטגוריות'],['members','מנויים'],['orders','הזמנות'],['kitchen','מטבח'],['log','יומן']];
 async function adminView(sub){
-  if(!USER)return `<h2>אדמין</h2><p>צריך להתחבר עם חשבון האדמין.</p>`+loginView().replace('<h2>התחברות</h2>','');
-  if(!ADMIN)return `<h2>אין הרשאה</h2><p>החשבון ${esc(USER.email)} הוא לא אדמין.</p>`;
+  if(!USER)return loginView();
+  if(!ADMIN)return W(`<section class="sec"><h2 class="t">אין הרשאה</h2><p>החשבון ${esc(USER.email)} הוא לא אדמין.</p></section>`);
   sub=sub||'dash';const body=await (AV[sub]||AV.dash)();
-  return `<h2>ניהול</h2><div class="tabs">${ATABS.map(([k,l])=>`<a href="#admin/${k}" class="${k===sub?'on':''}">${l}</a>`).join('')}</div>${body}`}
+  return W(`<section class="sec"><h2 class="t">ניהול</h2><div class="tabs">${ATABS.map(([k,l])=>`<a href="#admin/${k}" class="${k===sub?'on':''}">${l}</a>`).join('')}</div>${body}</section>`)}
 const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()};
+const txTable=tx=>`<div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>פירוט</th><th class="n">סכום</th><th class="n">יתרה אחרי</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${fdt(t.created_at)}</td><td>${esc(t.member_name)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${t.amount>0?'+':''}${ils(t.amount)}</td><td class="n">${ils(t.balance_after)}</td></tr>`).join('')}</tbody></table></div>`;
 const AV={
   async dash(){const since=new Date(Date.now()-6*864e5);since.setHours(0,0,0,0);
     const [orders,members,tx]=await Promise.all([q(sb.from('orders').select('id,total,created_at,member_name,items').order('created_at',{ascending:false}).limit(1000)),q(sb.from('members').select('balance')),q(sb.from('transactions').select('*').order('created_at',{ascending:false}).limit(10))]);
     const today=dayKey(new Date()),td=orders.filter(o=>dayKey(o.created_at)===today),days=[...Array(7)].map((_,i)=>{const d=new Date(since);d.setDate(d.getDate()+i);return d});
     const per=days.map(d=>{const k=dayKey(d);return {l:d.toLocaleDateString('he-IL',{weekday:'short'}),v:orders.filter(o=>dayKey(o.created_at)===k).reduce((s,o)=>s+ +o.total,0)}}),mx=Math.max(1,...per.map(p=>p.v));
     return `<div class="kpis"><div class="kpi"><span>הכנסות היום</span><b>${ils(td.reduce((s,o)=>s+ +o.total,0))}</b></div><div class="kpi"><span>הזמנות היום</span><b>${td.length}</b></div><div class="kpi"><span>סך כל ההכנסות</span><b>${ils(orders.reduce((s,o)=>s+ +o.total,0))}</b></div><div class="kpi"><span>יתרות משתמשים</span><b>${ils(members.reduce((s,m)=>s+ +m.balance,0))}</b></div></div>
-    <h3>הכנסות ב-7 הימים האחרונים</h3><div class="bars">${per.map(p=>`<div class="bar"><span>${p.l}</span><i style="width:${p.v/mx*100}%"></i><span class="n">${ils(p.v)}</span></div>`).join('')}</div>
-    <h3>הזמנות אחרונות</h3><div class="scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>מה</th><th class="n">סכום</th></tr></thead><tbody>${orders.slice(0,8).map(o=>`<tr><td>${fdt(o.created_at)}</td><td>${esc(o.member_name)}</td><td>${o.items.map(i=>esc(i.name)+(i.qty>1?' ×'+i.qty:'')).join(', ')}</td><td class="n">${ils(o.total)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="panel"><h3 style="margin-top:0">הכנסות ב-7 הימים האחרונים</h3><div class="bars">${per.map(p=>`<div class="brow"><span>${p.l}</span><i style="width:${p.v/mx*100}%"></i><span class="n">${ils(p.v)}</span></div>`).join('')}</div></div>
+    <h3>הזמנות אחרונות</h3><div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>מה</th><th class="n">סכום</th></tr></thead><tbody>${orders.slice(0,8).map(o=>`<tr><td>${fdt(o.created_at)}</td><td>${esc(o.member_name)}</td><td>${o.items.map(i=>esc(i.name)+(i.qty>1?' ×'+i.qty:'')).join(', ')}</td><td class="n">${ils(o.total)}</td></tr>`).join('')}</tbody></table></div>
     <h3>תנועות אחרונות</h3>${txTable(tx)}`},
   async products(){const ps=await q(sb.from('products').select('*').order('sort_order').order('name'));
-    return `<button class="pri" data-act="pedit" data-id="">+ מוצר חדש</button><div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>מוצר</th><th>קטגוריה</th><th class="n">מחיר</th><th class="n">מחיר מנוי</th><th class="n">מלאי</th><th>מצב</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.is_kitchen?' <span class="tag">מטבח</span>':''}</td><td>${esc(CATS.find(c=>c.id===p.category_id)?.name||'')}</td><td class="n">${ils(p.price)}</td><td class="n">${p.member_price!=null?ils(p.member_price):''}</td><td class="n">${p.stock<0?'ללא הגבלה':p.stock}</td><td>${p.active?'פעיל':'<span class="muted">מוסתר</span>'}</td><td><button class="sm" data-act="pedit" data-id="${esc(p.id)}">עריכה</button></td></tr>`).join('')}</tbody></table></div>`},
-  async cats(){return `<button class="pri" data-act="cedit" data-id="">+ קטגוריה</button><div class="scroll" style="margin-top:12px"><table><thead><tr><th>סמל</th><th>שם</th><th class="n">סדר</th><th></th></tr></thead><tbody>${CATS.map(c=>`<tr><td>${esc(c.icon)}</td><td>${esc(c.name)}</td><td class="n">${c.sort_order}</td><td><button class="sm" data-act="cedit" data-id="${esc(c.id)}">עריכה</button></td></tr>`).join('')}</tbody></table></div>`},
+    return `<button class="btn pri" data-act="pedit" data-id="">+ מוצר חדש</button><div class="panel scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>מוצר</th><th>קטגוריה</th><th class="n">מחיר</th><th class="n">מחיר מנוי</th><th class="n">מלאי</th><th>מצב</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.is_kitchen?' <span class="tag">מטבח</span>':''}</td><td>${esc(CATS.find(c=>c.id===p.category_id)?.name||'')}</td><td class="n">${ils(p.price)}</td><td class="n">${p.member_price!=null?ils(p.member_price):''}</td><td class="n">${p.stock<0?'ללא הגבלה':p.stock}</td><td>${p.active?'פעיל':'<span class="muted">מוסתר</span>'}</td><td><button class="btn sm" data-act="pedit" data-id="${esc(p.id)}">עריכה</button></td></tr>`).join('')}</tbody></table></div>`},
+  async cats(){return `<button class="btn pri" data-act="cedit" data-id="">+ קטגוריה</button><div class="panel scroll" style="margin-top:12px"><table><thead><tr><th>סמל</th><th>שם</th><th class="n">סדר</th><th></th></tr></thead><tbody>${CATS.map(c=>`<tr><td>${esc(c.icon)}</td><td>${esc(c.name)}</td><td class="n">${c.sort_order}</td><td><button class="btn sm" data-act="cedit" data-id="${esc(c.id)}">עריכה</button></td></tr>`).join('')}</tbody></table></div>`},
   async members(){const ms=await q(sb.from('members').select('*').order('full_name'));AV._ms=ms;
-    return `<button class="pri" data-act="medit" data-id="">+ מנוי חדש</button><div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>שם</th><th>כרטיס</th><th>מייל לחיבור</th><th>חשבון באתר</th><th class="n">יתרה</th><th></th></tr></thead><tbody>${ms.map(m=>`<tr><td><b>${esc(m.full_name)}</b>${m.active?'':' <span class="muted">(מושבת)</span>'}</td><td>${esc(m.card_number||'')}</td><td>${esc(m.email||'')}</td><td>${m.user_id?'מחובר ✓':'<span class="muted">עוד לא נרשם</span>'}</td><td class="n ${m.balance<0?'neg':''}"><b>${ils(m.balance)}</b></td><td><div class="row"><button class="sm pri" data-act="madj" data-id="${esc(m.id)}">הפקדה / משיכה</button><button class="sm" data-act="medit" data-id="${esc(m.id)}">עריכה</button><button class="sm" data-act="mtx" data-id="${esc(m.id)}">תנועות</button></div></td></tr>`).join('')}</tbody></table></div>
+    return `<button class="btn pri" data-act="medit" data-id="">+ מנוי חדש</button><div class="panel scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>שם</th><th>כרטיס</th><th>מייל לחיבור</th><th>חשבון באתר</th><th class="n">יתרה</th><th></th></tr></thead><tbody>${ms.map(m=>`<tr><td><b>${esc(m.full_name)}</b>${m.active?'':' <span class="muted">(מושבת)</span>'}</td><td>${esc(m.card_number||'')}</td><td>${esc(m.email||'')}</td><td>${m.user_id?'מחובר ✓':'<span class="muted">עוד לא נרשם</span>'}</td><td class="n ${m.balance<0?'neg':''}"><b>${ils(m.balance)}</b></td><td><div class="row"><button class="btn sm pri" data-act="madj" data-id="${esc(m.id)}">הפקדה / משיכה</button><button class="btn sm" data-act="medit" data-id="${esc(m.id)}">עריכה</button><button class="btn sm" data-act="mtx" data-id="${esc(m.id)}">תנועות</button></div></td></tr>`).join('')}</tbody></table></div>
     <p class="muted">מנוי מתחבר לחשבון באתר לבד כשמישהו נרשם עם המייל שרשום אצלו. אפשר גם לבחור חשבון ידנית בעריכה.</p>`},
   async orders(){const [ks,os]=await Promise.all([q(sb.from('kitchen_settings').select('purchases_audited_at').single()),q(sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300))]);
     const since=ks.purchases_audited_at,pend=os.filter(o=>!since||o.created_at>since);
-    return `<div class="sheet"><b>בדיקת רכישות:</b> ${pend.length} הזמנות בסך ${ils(pend.reduce((s,o)=>s+ +o.total,0))} מאז הבדיקה האחרונה${since?' ('+fdt(since)+')':''}. <button class="sm pri" data-act="audit">סימון שנבדק עד עכשיו</button></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>מה</th><th class="n">סכום</th><th></th></tr></thead><tbody>${os.map(o=>`<tr${since&&o.created_at<=since?' class="muted"':''}><td>${fdt(o.created_at)}</td><td>${esc(o.member_name)}</td><td>${o.items.map(i=>esc(i.name)+(i.qty>1?' ×'+i.qty:'')).join(', ')}</td><td class="n">${ils(o.total)}</td><td>${!since||o.created_at>since?'<span class="tag">חדש</span>':''}</td></tr>`).join('')}</tbody></table></div>`},
+    return `<div class="panel" style="margin-bottom:12px"><b>בדיקת רכישות:</b> ${pend.length} הזמנות בסך ${ils(pend.reduce((s,o)=>s+ +o.total,0))} מאז הבדיקה האחרונה${since?' ('+fdt(since)+')':''}. <button class="btn sm pri" data-act="audit">סימון שנבדק עד עכשיו</button></div>
+    <div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>מה</th><th class="n">סכום</th><th></th></tr></thead><tbody>${os.map(o=>`<tr${since&&o.created_at<=since?' class="muted"':''}><td>${fdt(o.created_at)}</td><td>${esc(o.member_name)}</td><td>${o.items.map(i=>esc(i.name)+(i.qty>1?' ×'+i.qty:'')).join(', ')}</td><td class="n">${ils(o.total)}</td><td>${!since||o.created_at>since?'<span class="tag">חדש</span>':''}</td></tr>`).join('')}</tbody></table></div>`},
   async kitchen(){const s=await q(sb.from('kitchen_settings').select('*').single());
-    return `<form class="form" id="ksetf"><label class="row" style="color:var(--ink)"><input type="checkbox" name="manual_closed" style="width:22px;min-height:0" ${s.manual_closed?'checked':''}> המטבח סגור ידנית</label>
+    return `<div class="panel"><form class="form" id="ksetf"><label class="row" style="color:var(--ink)"><input type="checkbox" name="manual_closed" style="width:22px;min-height:0" ${s.manual_closed?'checked':''}> המטבח סגור ידנית</label>
     <label class="row" style="color:var(--ink)"><input type="checkbox" name="use_hours" style="width:22px;min-height:0" ${s.use_hours?'checked':''}> לפתוח ולסגור לפי שעות</label>
-    <div class="row"><label>פתיחה<input type="time" name="open_time" value="${esc(s.open_time)}"></label><label>סגירה<input type="time" name="close_time" value="${esc(s.close_time)}"></label></div><button class="pri">שמירה</button></form>
-    <h3>סיסמת המטבח</h3><p class="muted">עובדי המטבח נכנסים ל-<b>${esc(siteUrl())}#kitchen</b> עם הסיסמה הזו, בלי חשבון. החלפת סיסמה מנתקת את כל מי שמחובר למטבח.</p><button data-act="kpass">קביעת סיסמה חדשה</button>`},
+    <div class="row"><label>פתיחה<input type="time" name="open_time" value="${esc(s.open_time)}"></label><label>סגירה<input type="time" name="close_time" value="${esc(s.close_time)}"></label></div><button class="btn pri">שמירה</button></form></div>
+    <h3>סיסמת המטבח</h3><p class="muted">עובדי המטבח נכנסים ל-<b dir="ltr">${esc(siteUrl())}#kitchen</b> עם הסיסמה הזו, בלי חשבון. החלפת סיסמה מנתקת את כל מי שמחובר למטבח.</p><button class="btn" data-act="kpass">קביעת סיסמה חדשה</button>`},
   async log(){const l=await q(sb.from('audit_log').select('*').order('created_at',{ascending:false}).limit(200));
     const L={balance_adjusted:'עדכון יתרה',member_deleted:'מחיקת מנוי',kitchen_settings_updated:'הגדרות מטבח',kitchen_login_success:'כניסה למטבח',kitchen_login_failed:'ניסיון כניסה כושל למטבח',admin_login_failed:'ניסיון כניסת אדמין כושל',kitchen_password_changed:'החלפת סיסמת מטבח'};
-    return `<div class="scroll"><table class="stack"><thead><tr><th>מתי</th><th>פעולה</th><th>מי</th><th>על מה</th><th>פרטים</th></tr></thead><tbody>${l.map(a=>`<tr><td>${fdt(a.created_at)}</td><td>${esc(L[a.action]||a.action)}</td><td>${esc(a.actor_email||'')}</td><td>${esc(a.target||'')}</td><td style="font-size:13px">${esc(a.details?JSON.stringify(a.details):'')}</td></tr>`).join('')}</tbody></table></div>`}
+    return `<div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>פעולה</th><th>מי</th><th>על מה</th><th>פרטים</th></tr></thead><tbody>${l.map(a=>`<tr><td>${fdt(a.created_at)}</td><td>${esc(L[a.action]||a.action)}</td><td>${esc(a.actor_email||'')}</td><td>${esc(a.target||'')}</td><td style="font-size:13px">${esc(a.details?JSON.stringify(a.details):'')}</td></tr>`).join('')}</tbody></table></div>`}
 };
-const txTable=tx=>`<div class="scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>פירוט</th><th class="n">סכום</th><th class="n">יתרה אחרי</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${fdt(t.created_at)}</td><td>${esc(t.member_name)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${t.amount>0?'+':''}${ils(t.amount)}</td><td class="n">${ils(t.balance_after)}</td></tr>`).join('')}</tbody></table></div>`;
 document.addEventListener('submit',async e=>{if(e.target.id!=='ksetf')return;e.preventDefault();const f=new FormData(e.target);
   try{await q(sb.from('kitchen_settings').update({manual_closed:f.has('manual_closed'),use_hours:f.has('use_hours'),open_time:f.get('open_time'),close_time:f.get('close_time')}).eq('id',1));KS=await rpc('kitchen_status');toast('נשמר · המטבח '+(KS.open?'פתוח':'סגור'))}catch(err){toast(errMsg(err))}});
 
@@ -219,8 +340,8 @@ const A={
   cat(id){FILTER.cat=id;render()},
   inc(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;const n=(CART[id]||0)+1;if(p.stock>=0&&n>p.stock)return toast('לא נשאר יותר במלאי');CART[id]=n;saveCart();render()},
   dec(id){CART[id]=Math.max(0,(CART[id]||0)-1);if(!CART[id])delete CART[id];saveCart();render()},
-  gocart(){location.hash='cart'},
   pay(_,b){pay(b)},
+  eye(_,b){const i=b.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'הסתר':'הצג';b.setAttribute('aria-label',show?'הסתרת הסיסמה':'הצגת הסיסמה')},
   async logout(){await sb.auth.signOut();USER=null;ADMIN=false;ME=null;location.hash='shop';render()},
   klogout(){try{sessionStorage.removeItem('kt')}catch(e){}render()},
   async ktoggle(v){try{KS=await rpc('kitchen_set_open',{p_token:KT(),p_closed:v==='1'});render()}catch(e){toast(errMsg(e))}},
@@ -233,7 +354,7 @@ const A={
       <div class="row"><label style="flex:1">מלאי (‎-1 = ללא הגבלה)<input name="stock" inputmode="numeric" value="${esc(p.stock)}"></label><label style="flex:1">סדר<input name="sort_order" inputmode="numeric" value="${esc(p.sort_order)}"></label></div>
       <label>תיאור<input name="description" value="${esc(p.description)}"></label><label>קישור לתמונה (https)<input name="image_url" value="${esc(p.image_url)}"></label>
       <label class="row" style="color:var(--ink)"><input type="checkbox" name="active" style="width:22px;min-height:0" ${p.active?'checked':''}> מוצג בחנות</label><label class="row" style="color:var(--ink)"><input type="checkbox" name="is_kitchen" style="width:22px;min-height:0" ${p.is_kitchen?'checked':''}> מוצר מטבח</label>
-      ${id?`<button type="button" class="sm" data-act="pdel" data-id="${esc(id)}" style="justify-self:start;color:var(--coral)">מחיקת המוצר</button>`:''}</div>`,
+      ${id?`<button type="button" class="btn sm" data-act="pdel" data-id="${esc(id)}" style="justify-self:start;color:var(--coral)">מחיקת המוצר</button>`:''}</div>`,
       async v=>{const price=parseFloat(v.price);if(!(price>=0))throw new Error('מחיר לא תקין');const row={name:v.name.trim(),price,member_price:v.member_price===''?null:parseFloat(v.member_price),category_id:v.category_id||null,stock:parseInt(v.stock||'-1',10),sort_order:parseInt(v.sort_order||'0',10),description:v.description,image_url:v.image_url.trim(),active:'active' in v,is_kitchen:'is_kitchen' in v};
         if(row.image_url&&!/^https:\/\//.test(row.image_url))throw new Error('קישור התמונה צריך להתחיל ב-https://');
         if(id)await q(sb.from('products').update(row).eq('id',id));else await q(sb.from('products').insert(row));await loadShop()})},
@@ -262,19 +383,23 @@ const A={
 let rendering=0;
 async function render(){const my=++rendering,{v,sub}=route();clearInterval(kTimer);
   if(recovery&&v!=='reset'){location.hash='reset';return}
-  $('#nav').innerHTML=`<a href="#shop" class="${v==='shop'?'on':''}">חנות</a>${USER?`<a href="#me" class="${v==='me'?'on':''}">${ME?ils(ME.balance):'החשבון שלי'}</a>`:`<a href="#login" class="${v==='login'?'on':''}">התחברות</a>`}${ADMIN?`<a href="#admin" class="${v==='admin'?'on':''}">ניהול</a>`:''}`;
-  let html;try{html=v==='cart'?cartView():v==='done'?doneView():v==='login'?(USER?(location.hash='me',''):loginView()):v==='register'?registerView():v==='forgot'?forgotView():v==='reset'?resetView()
-    :v==='me'?await meView():v==='kitchen'?await kitchenView():v==='admin'?await adminView(sub):shopView()}catch(e){html=`<div class="banner off">שגיאה: ${esc(errMsg(e))}</div>`}
-  if(my!==rendering)return;const y=scrollY;$('#app').innerHTML=html;scrollTo(0,y);cartBar();
+  const n=cartCount();
+  $('#nav').innerHTML=`<a href="#shop" class="${v==='shop'?'on':''}">חנות</a>${ADMIN?`<a href="#admin" class="${v==='admin'?'on':''}">ניהול</a>`:''}${USER?`<a href="#me" class="${v==='me'?'on':''} pill">${ME?ils(ME.balance):'החשבון שלי'}</a>`:`<a href="#login" class="${v==='login'?'on':''}">התחברות</a><a href="#register" class="pill">הרשמה</a>`}<a href="#cart" class="cartbtn" aria-label="הסל">${ICON.cart}<i id="navcount"${n?'':' hidden'}>${n}</i></a>`;
+  let html;try{html=v==='cart'?cartView():v==='done'?doneView():v==='login'?(USER?(location.hash='me',''):loginView()):v==='register'?(USER?(location.hash='me',''):registerView()):v==='forgot'?forgotView():v==='reset'?resetView()
+    :v==='me'?await meView():v==='kitchen'?await kitchenView():v==='admin'?await adminView(sub):shopView()}catch(e){html=W(`<div class="notice" style="margin-top:24px">שגיאה: ${esc(errMsg(e))}</div>`)}
+  if(my!==rendering)return;const y=scrollY;$('#app').innerHTML=html;scrollTo(0,y);fcart();
+  document.querySelector('footer').hidden=['login','register','forgot','reset'].includes(v)||(v==='kitchen'&&!KT());
   if(v==='done'){const r=ss.get('lastOrder',null);if(r&&r.ticket_id)pollTicket(r.ticket_id)}}
 async function pollTicket(id){const el=$('#tkst');if(!el)return;try{const t=await rpc('ticket_status',{p_id:id});if(t)el.textContent=TKS[t.status]||t.status;if(t&&['done','cancelled'].includes(t.status))return}catch(e){}setTimeout(()=>pollTicket(id),6000)}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();const f=A[b.dataset.act];if(f)f(b.dataset.id,b)});
-document.addEventListener('input',e=>{if(e.target.id==='q'){FILTER.q=e.target.value.trim();const pos=e.target.selectionStart;render().then(()=>{const i=$('#q');if(i){i.focus();i.setSelectionRange(pos,pos)}})}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='q'){FILTER.q=t.value.trim();const pos=t.selectionStart;render().then(()=>{const i=$('#q');if(i){i.focus();i.setSelectionRange(pos,pos)}})}
+  if(t.dataset.meter!=null){const s=strength(t.value),m=t.closest('.field').querySelector('.meter i'),h=$('#pwhint');m.style.width=(s/4*100)+'%';m.style.background=['#ff6b4a','#ff6b4a','#f5b400','#7cc243','#0a7a52'][s];if(h)h.textContent=t.value.length<8?'8 תווים לפחות. כדאי לשלב אותיות, מספרים וסימן.':['','חלשה','סבירה','טובה','חזקה מאוד'][s]?'חוזק: '+['','חלשה','סבירה','טובה','חזקה מאוד'][s]:''}});
 document.addEventListener('change',e=>{if(e.target.id==='sort'){FILTER.sort=e.target.value;render()}});
 sb.auth.onAuthStateChange(async(ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='reset'}if(ev==='SIGNED_OUT'||ev==='SIGNED_IN'||ev==='USER_UPDATED'){await loadUser();render()}});
 setInterval(async()=>{if(route().v==='shop'&&!document.hidden){try{await loadShop();render()}catch(e){}}},60000);
-(async()=>{try{await Promise.all([loadShop(),loadUser()])}catch(e){$('#app').innerHTML=`<div class="banner off">אין חיבור לשרת: ${esc(errMsg(e))}</div>`;return}render()})();
+(async()=>{try{await Promise.all([loadShop(),loadUser()])}catch(e){$('#app').innerHTML=W(`<div class="notice" style="margin-top:24px">אין חיבור לשרת: ${esc(errMsg(e))}</div>`);return}render()})();
 }
 </script>
 </body>
