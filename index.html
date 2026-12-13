@@ -32,6 +32,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--night
 .hd nav a.on,.hd nav a:hover{background:#ffffff1c;color:#fff}
 .hd nav a.pill{background:var(--lime);color:var(--night);font-weight:700}
 .cartbtn{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:99px;background:#ffffff1c;text-decoration:none;color:#fff}
+.cartbtn i[hidden]{display:none}
 .cartbtn i{position:absolute;top:-2px;inset-inline-start:-2px;background:var(--coral);color:#fff;font:700 12px Heebo;font-style:normal;min-width:20px;height:20px;border-radius:99px;display:grid;place-items:center;padding:0 5px}
 /* hero */
 .hero{background:radial-gradient(900px 420px at 18% 30%,#d4f36b33,transparent 60%),linear-gradient(160deg,var(--night) 0%,#002620 100%);color:#fff;overflow:hidden}
@@ -193,7 +194,7 @@ const FRIDGE=`<svg viewBox="0 0 400 400" role="img" aria-label="מקרר קיו�
  ${[['#1d4fb8',124],['#f57c00',160],['#2e9e3e',196],['#c2185b',232]].map(([c,x])=>`<rect x="${x}" y="84" width="28" height="54" rx="6" fill="${c}"/><rect x="${x+3}" y="80" width="22" height="6" rx="3" fill="#cfd8dc"/><rect x="${x}" y="104" width="28" height="10" fill="#fff" opacity=".7"/>`).join('')}
  ${[['#4fb3e8',126],['#ff9100',170],['#6a1b9a',214],['#e53950',254]].map(([c,x])=>`<path d="M${x+8} 158h12v10c0 4 8 6 8 14v50h-28v-50c0-8 8-10 8-14Z" fill="${c}"/><rect x="${x+7}" y="152" width="14" height="8" rx="2" fill="#fff"/>`).join('')}
  ${[['#0b7a3e',130],['#b8860b',178],['#0b7a3e',226]].map(([c,x])=>`<path d="M${x+10} 248h10v20c0 6 10 8 10 20v44h-30v-44c0-12 10-14 10-20Z" fill="${c}"/><rect x="${x+2}" y="298" width="26" height="14" fill="#f5e6a8"/>`).join('')}
- <rect x="272" y="150" width="8" height="60" rx="4" fill="#0b4f43" opacity=".5"/><text x="200" y="22" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="20" fill="#d4f36b">24/7</text></svg>`;
+ <rect x="272" y="150" width="8" height="60" rx="4" fill="#0b4f43" opacity=".5"/></svg>`;
 const ICON={check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d4f36b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
   cart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 2H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>',
   search:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -212,7 +213,7 @@ const cartCount=()=>cartItems().reduce((s,x)=>s+x.qt,0);
 const cartTotal=()=>cartItems().reduce((s,x)=>s+priceOf(x.p)*x.qt,0);
 const saveCart=()=>{ss.set('cart',CART);fcart()};
 function heroHtml(){const hasK=PRODUCTS.some(p=>p.is_kitchen&&p.active);
-  const status=hasK?`<span class="kick"><i class="dot${KS.open?'':' off'}"></i>${KS.open?'המטבח פתוח עכשיו':'המטבח סגור כרגע'}${KS.use_hours?` · ${esc(KS.open_time)}–${esc(KS.close_time)}`:''}</span>`:`<span class="kick"><i class="dot"></i>פתוח 24/7 · משלמים מהיתרה</span>`;
+  const status=hasK?`<span class="kick"><i class="dot${KS.open?'':' off'}"></i>${KS.open?'המטבח פתוח עכשיו':'המטבח סגור כרגע'}${KS.use_hours?` · ${esc(KS.open_time)}–${esc(KS.close_time)}`:''}</span>`:`<span class="kick"><i class="dot"></i>בלי מזומן · משלמים מהיתרה</span>`;
   const side=USER&&ME?`<div class="wallet"><span>שלום ${esc(ME.full_name)}, היתרה שלך</span><b>${ils(ME.balance)}</b></div>`
     :USER?`<div class="notice" style="margin:0;max-width:30em">החשבון שלך עוד לא מחובר לכרטיס מנוי. בקש מהמנהל לחבר אותו, ואז תוכל לקנות.</div>`
     :`<div class="ctas"><a class="btn lime" href="#register">הרשמה בחינם</a><a class="btn ghost" href="#login">כבר רשום? התחברות</a></div>`;
