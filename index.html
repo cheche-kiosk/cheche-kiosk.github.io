@@ -31,6 +31,9 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--night
 .hd nav a{color:#d9ece5;text-decoration:none;padding:8px 14px;border-radius:99px;font-weight:500;font-size:15px;white-space:nowrap}
 .hd nav a.on,.hd nav a:hover{background:#ffffff1c;color:#fff}
 .hd nav a.pill{background:var(--lime);color:var(--night);font-weight:700}
+[data-bal]{font-variant-numeric:tabular-nums;display:inline-block}.balpop{animation:balpop .5s ease-out}
+@keyframes balpop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.balpop{animation:none}}
 .cartbtn{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:99px;background:#ffffff1c;text-decoration:none;color:#fff}
 .cartbtn i[hidden]{display:none}
 .cartbtn i{position:absolute;top:-2px;inset-inline-start:-2px;background:var(--coral);color:#fff;font:700 12px Heebo;font-style:normal;min-width:20px;height:20px;border-radius:99px;display:grid;place-items:center;padding:0 5px}
@@ -219,7 +222,7 @@ const cartTotal=()=>cartItems().reduce((s,x)=>s+priceOf(x.p)*x.qt,0);
 const saveCart=()=>{ss.set('cart',CART);fcart()};
 function heroHtml(){const hasK=PRODUCTS.some(p=>p.is_kitchen&&p.active);
   const status=hasK?`<span class="kick"><i class="dot${KS.open?'':' off'}"></i>${KS.open?'המטבח פתוח עכשיו':'המטבח סגור כרגע'}${KS.use_hours?` · ${esc(KS.open_time)}–${esc(KS.close_time)}`:''}</span>`:`<span class="kick"><i class="dot"></i>בלי מזומן · משלמים מהיתרה</span>`;
-  const side=USER&&ME?`<div class="wallet"><span>שלום ${esc(ME.full_name)}, היתרה שלך</span><b>${ils(ME.balance)}</b></div>`
+  const side=USER&&ME?`<div class="wallet"><span>שלום ${esc(ME.full_name)}, היתרה שלך</span><b><span data-bal>${ils(ME.balance)}</span></b></div>`
     :USER?`<div class="notice" style="margin:0;max-width:30em">החשבון שלך עוד לא מחובר לכרטיס מנוי. בקש מהמנהל לחבר אותו, ואז תוכל לקנות.</div>`
     :`<div class="ctas"><a class="btn lime" href="#register">הרשמה בחינם</a><a class="btn ghost" href="#login">כבר רשום? התחברות</a></div>`;
   return `<section class="hero"><div class="wrap"><div>${status}<h1>השתייה הקרה שלך,<br><em>בלחיצה אחת.</em></h1><p class="lead">בוחרים מהטלפון, משלמים מהיתרה ואוספים מהמקרר. בלי מזומן, בלי עודף ובלי לחפש מי אחראי על הקופה.</p>${side}</div><div class="art">${FRIDGE}</div></div></section>`}
@@ -258,7 +261,7 @@ const TKS={new:'התקבלה',preparing:'בהכנה',ready:'מוכנה לאיס�
 async function meView(){if(!USER)return loginView();
   if(!ME)return W(`<section class="sec"><h2 class="t">החשבון שלי</h2><p>${esc(USER.email)}</p><div class="notice">החשבון עוד לא מחובר לכרטיס מנוי. בקש מהמנהל לחבר אותו.</div><button class="btn" data-act="logout">התנתקות</button></section>`);
   const [tx,tk]=await Promise.all([q(sb.from('transactions').select('*').eq('member_id',ME.id).order('created_at',{ascending:false}).limit(60)),q(sb.from('kitchen_tickets').select('*').in('status',['new','preparing','ready']).order('created_at',{ascending:false}))]);
-  return W(`<section class="sec"><h2 class="t">שלום ${esc(ME.full_name)}</h2><div class="kpis"><div class="kpi"><span>יתרה</span><b style="color:var(--ok)">${ils(ME.balance)}</b></div><div class="kpi"><span>מספר כרטיס</span><b>${esc(ME.card_number||'—')}</b></div></div>
+  return W(`<section class="sec"><h2 class="t">שלום ${esc(ME.full_name)}</h2><div class="kpis"><div class="kpi"><span>יתרה</span><b style="color:var(--ok)"><span data-bal>${ils(ME.balance)}</span></b></div><div class="kpi"><span>מספר כרטיס</span><b>${esc(ME.card_number||'—')}</b></div></div>
   ${tk.length?`<h3>הזמנות מטבח פתוחות</h3>${tk.map(t=>`<div class="panel" style="margin-bottom:10px"><b>#${t.number}</b> · ${esc(TKS[t.status])} · ${t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>`).join('')}`:''}
   <h3>התנועות שלי</h3>${tx.length?`<div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>פירוט</th><th class="n">סכום</th><th class="n">יתרה אחרי</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${fdt(t.created_at)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${t.amount>0?'+':''}${ils(t.amount)}</td><td class="n">${ils(t.balance_after)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">אין עדיין תנועות</div>'}
   <p style="margin-top:22px"><span class="muted">${esc(USER.email)}</span> · <button class="btn sm" data-act="logout">התנתקות</button></p></section>`)}
@@ -411,12 +414,20 @@ let rendering=0;
 async function render(){const my=++rendering,{v,sub}=route();clearInterval(kTimer);
   if(recovery&&v!=='reset'){location.hash='reset';return}
   const n=cartCount();
-  $('#nav').innerHTML=`<a href="#shop" class="${v==='shop'?'on':''}">חנות</a>${ADMIN?`<a href="#admin" class="${v==='admin'?'on':''}">ניהול</a>`:''}${USER?`<a href="#me" class="${v==='me'?'on':''} pill">${ME?ils(ME.balance):'החשבון שלי'}</a>`:`<a href="#login" class="${v==='login'?'on':''}">התחברות</a><a href="#register" class="pill">הרשמה</a>`}<a href="#cart" class="cartbtn" aria-label="הסל">${ICON.cart}<i id="navcount"${n?'':' hidden'}>${n}</i></a>`;
+  $('#nav').innerHTML=`<a href="#shop" class="${v==='shop'?'on':''}">חנות</a>${ADMIN?`<a href="#admin" class="${v==='admin'?'on':''}">ניהול</a>`:''}${USER?`<a href="#me" class="${v==='me'?'on':''} pill">${ME?`<span data-bal>${ils(ME.balance)}</span>`:'החשבון שלי'}</a>`:`<a href="#login" class="${v==='login'?'on':''}">התחברות</a><a href="#register" class="pill">הרשמה</a>`}<a href="#cart" class="cartbtn" aria-label="הסל">${ICON.cart}<i id="navcount"${n?'':' hidden'}>${n}</i></a>`;
   let html;try{html=v==='cart'?cartView():v==='done'?doneView():v==='login'?(USER?(location.hash='me',''):loginView()):v==='register'?(USER?(location.hash='me',''):registerView()):v==='forgot'?forgotView():v==='reset'?resetView()
     :v==='me'?await meView():v==='kitchen'?await kitchenView():v==='admin'?await adminView(sub):shopView()}catch(e){html=W(`<div class="notice" style="margin-top:24px">שגיאה: ${esc(errMsg(e))}</div>`)}
   if(my!==rendering)return;const y=scrollY;$('#app').innerHTML=html;scrollTo(0,y);fcart();
   document.querySelector('footer').hidden=['login','register','forgot','reset'].includes(v)||(v==='kitchen'&&!KT());
-  if(v==='done'){const r=ss.get('lastOrder',null);if(r&&r.ticket_id)pollTicket(r.ticket_id)}}
+  if(v==='done'){const r=ss.get('lastOrder',null);if(r&&r.ticket_id)pollTicket(r.ticket_id)}
+  if(!USER)balFor=null;else if(ME&&balFor!==USER.id){balFor=USER.id;countUp(+ME.balance||0)}}
+/* balance counts up from 0 once per visit / sign-in */
+var balFor=null,balRun=0;
+function countUp(to){if(to<=0||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const id=++balRun,t0=performance.now(),dur=Math.min(2200,900+to*6);
+  const step=now=>{if(id!==balRun)return;const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3),v=k<1?Math.floor(to*e):to;
+    for(const el of document.querySelectorAll('[data-bal]')){el.textContent=ils(v);if(k>=1){el.classList.remove('balpop');void el.offsetWidth;el.classList.add('balpop')}}
+    if(k<1)requestAnimationFrame(step)};
+  for(const el of document.querySelectorAll('[data-bal]'))el.textContent=ils(0);requestAnimationFrame(step)}
 async function pollTicket(id){const el=$('#tkst');if(!el)return;try{const t=await rpc('ticket_status',{p_id:id});if(t)el.textContent=TKS[t.status]||t.status;if(t&&['done','cancelled'].includes(t.status))return}catch(e){}setTimeout(()=>pollTicket(id),6000)}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();const f=A[b.dataset.act];if(f)f(b.dataset.id,b)});
