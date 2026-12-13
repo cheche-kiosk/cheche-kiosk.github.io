@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>קיוסק הישיבה</title>
+<meta name="theme-color" content="#00463c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1714);--ink:light-dark(#0f1f1b,#e8f1ee);--mute:light-dark(#5b6b67,#9db0aa);--line:light-dark(#dfe7e4,#22332e);--card:light-dark(#f4f8f6,#13221e);--green:#00463c;--lime:#e6f5c8;--coral:light-dark(#c4402b,#ff8a75);--ok:light-dark(#0a7a52,#5fd3a2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{background:var(--green);color:#fff;position:sticky;top:0;z-index:10}
+.hd{display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px);max-width:1200px;margin:auto}
+.hd h1{font:800 21px Heebo;margin:0;flex:1}.hd h1 a{text-decoration:none}
+.hd nav{display:flex;gap:6px;flex-wrap:wrap}.hd nav a,.hd nav button{color:#fff;background:#ffffff1a;border:0;border-radius:99px;padding:8px 14px;font:600 15px Heebo;text-decoration:none;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
+.hd nav .on{background:var(--lime);color:var(--green)}
+main{max-width:1200px;margin:auto;padding:18px max(4vw,14px) 120px}
+h2{font:800 26px/1.15 Heebo;margin:4px 0 14px}h3{font:700 19px Heebo;margin:22px 0 10px}
+.muted{color:var(--mute)}.neg{color:var(--coral)}.pos{color:var(--ok)}
+button,.btn{font:600 16px Heebo;min-height:44px;padding:8px 16px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri,.btn.pri{background:var(--green);color:#fff;border-color:var(--green)}
+button.sm{min-height:34px;padding:4px 11px;font-size:14px}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #7cc4a8;outline-offset:2px}
+input,select,textarea{font:16px Heebo;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.form{display:grid;gap:12px;max-width:420px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.banner{padding:12px 16px;border-radius:12px;margin-bottom:14px;font-weight:600}.banner.off{background:light-dark(#fde8e4,#3a1c17);color:var(--coral)}.banner.on{background:light-dark(#e3f4ec,#123026);color:var(--ok)}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.chips button{flex:none;border-radius:99px}.chips .on{background:var(--green);color:#fff;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px}
+.p{background:var(--card);border-radius:16px;padding:12px;display:grid;gap:8px;align-content:space-between;border:2px solid transparent}
+.p.in{border-color:var(--green)}
+.p .img{aspect-ratio:4/3;border-radius:11px;background:light-dark(#e3ece8,#1b2e28) center/cover;display:grid;place-items:center;font-size:38px}
+.p b{font-size:17px;line-height:1.25}.p .price{font:800 19px Heebo}.p .old{text-decoration:line-through;color:var(--mute);font-size:14px;margin-inline-start:6px}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:42px;padding:0;font-size:22px}.qty b{min-width:26px;text-align:center}
+.tag{font-size:12px;background:var(--lime);color:var(--green);border-radius:6px;padding:1px 7px;font-weight:700}
+.cartbar{position:fixed;bottom:0;inset-inline:0;background:var(--green);color:#fff;padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));z-index:9;box-shadow:0 -6px 20px #0003}
+.cartbar .in{max-width:1200px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.cartbar button{background:var(--lime);color:var(--green);border:0;font-weight:800}
+.sheet{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+.line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.line:last-child{border:0}
+.total{font:800 24px Heebo}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-bottom:10px}
+.kpi{background:var(--card);border-radius:14px;padding:14px}.kpi span{display:block;font-size:14px;color:var(--mute)}.kpi b{font:800 26px Heebo;white-space:nowrap}
+.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px}.bar i{display:block;height:14px;border-radius:7px;background:var(--green)}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:end;white-space:nowrap}.scroll{overflow-x:auto}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;scrollbar-width:none}.tabs a{flex:none;padding:8px 14px;border-radius:99px;background:var(--card);text-decoration:none;font-weight:600}.tabs a.on{background:var(--green);color:#fff}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.col{background:var(--card);border-radius:14px;padding:10px;min-height:200px}.col h3{margin:4px 6px 10px}
+.tk{background:var(--bg);border-radius:12px;padding:12px;margin-bottom:10px;border-inline-start:5px solid var(--green)}.tk.new{border-color:var(--coral)}.tk .num{font:800 28px Heebo}
+dialog{border:0;border-radius:16px;padding:20px;width:min(94vw,460px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}
+#toast{position:fixed;bottom:90px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:11px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}#toast.on{opacity:1}
+.err{color:var(--coral);font-weight:600}.err:empty{display:none}
+.empty{padding:30px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px}
+@media(max-width:600px){.hd h1{font-size:18px}.hd nav a,.hd nav button{padding:6px 11px;font-size:14px}h2{font-size:23px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="hd"><h1><a href="#shop">🛍️ קיוסק הישיבה</a></h1><nav id="nav"></nav></div></header>
+<main id="app"><p class="muted">טוען…</p></main>
+<div id="cartbar"></div>
+<dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL='https://myvkbzurhxpqrmmrijmf.supabase.co',SB_KEY='sb_publishable_XaEK7lClGru7h72ycM8SdA_6TcfaCUD';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ils=n=>{n=Math.round((+n||0)*100)/100;return (n<0?'−':'')+'₪'+Math.abs(n).toLocaleString('he-IL',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
+const fdt=s=>{if(!s)return '';const d=new Date(s);return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)};
+const errMsg=e=>(e&&(e.message||e.error_description))||String(e);
+const ss={get(k,d){try{return JSON.parse(localStorage.getItem('cheche.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('cheche.'+k,JSON.stringify(v))}catch(e){}}};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+async function q(p){const {data,error}=await p;if(error)throw error;return data}
+const rpc=(f,a)=>q(sb.rpc(f,a||{}));
+
+let USER=null,ADMIN=false,ME=null,PRODUCTS=[],CATS=[],KS=null,CART=ss.get('cart',{}),FILTER={q:'',cat:'',sort:'default'},recovery=false;
+const route=()=>{const h=location.hash.slice(1).split('/');return {v:h[0]||'shop',sub:h[1]||''}};
+
+function dlg(html,ok,label='שמירה'){const f=$('#dlgf');f.innerHTML=html+`<p class="err" id="dlgerr"></p><div class="row" style="justify-content:flex-end;margin-top:14px"><button value="cancel" formnovalidate>ביטול</button><button class="pri" value="ok">${label}</button></div>`;
+  const d=$('#dlg');d.showModal();f.onsubmit=async e=>{if(!e.submitter||e.submitter.value!=='ok')return;e.preventDefault();const v=Object.fromEntries(new FormData(f));
+    e.submitter.disabled=true;try{await ok(v);d.close();render()}catch(err){$('#dlgerr').textContent=errMsg(err);e.submitter.disabled=false}}}
+
+/* ---------- data ---------- */
+async function loadShop(){[PRODUCTS,CATS,KS]=await Promise.all([q(sb.from('products').select('*').order('sort_order').order('name')),q(sb.from('categories').select('*').order('sort_order').order('name')),rpc('kitchen_status')])}
+async function loadMe(){ME=USER?await rpc('my_member'):null}
+async function loadUser(){const {data}=await sb.auth.getUser();USER=data.user||null;ADMIN=USER?await rpc('is_admin').catch(()=>false):false;await loadMe().catch(()=>{ME=null})}
+
+/* ---------- shop ---------- */
+const priceOf=p=>p.member_price!=null?+p.member_price:+p.price;
+const avail=p=>p.active&&p.stock!==0&&!(p.is_kitchen&&KS&&!KS.open);
+const cartItems=()=>Object.entries(CART).map(([id,qt])=>({p:PRODUCTS.find(p=>p.id===id),qt})).filter(x=>x.p&&x.qt>0);
+const cartTotal=()=>cartItems().reduce((s,x)=>s+priceOf(x.p)*x.qt,0);
+const saveCart=()=>{ss.set('cart',CART);cartBar()};
+function shopView(){
+  let list=PRODUCTS.filter(p=>p.active&&(!FILTER.cat||p.category_id===FILTER.cat)&&(!FILTER.q||p.name.includes(FILTER.q)));
+  if(FILTER.sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'he'));if(FILTER.sort==='price_asc')list.sort((a,b)=>priceOf(a)-priceOf(b));if(FILTER.sort==='price_desc')list.sort((a,b)=>priceOf(b)-priceOf(a));
+  const hasKitchen=PRODUCTS.some(p=>p.is_kitchen&&p.active);
+  return `${hasKitchen?`<div class="banner ${KS.open?'on':'off'}">${KS.open?'המטבח פתוח, אפשר להזמין גם מהמטבח':'המטבח סגור כעת, מוצרי מטבח לא ניתנים להזמנה בינתיים'}${KS.use_hours?` · שעות: ${esc(KS.open_time)}–${esc(KS.close_time)}`:''}</div>`:''}
+  ${USER&&ME?`<p class="muted">שלום ${esc(ME.full_name)} · היתרה שלך: <b>${ils(ME.balance)}</b></p>`:USER?`<div class="banner off">החשבון שלך עוד לא מחובר לכרטיס מנוי, ולכן עדיין אי אפשר לקנות. בקש מהמנהל לחבר אותו.</div>`:''}
+  <div class="tools"><input id="q" type="search" placeholder="חיפוש מוצר…" value="${esc(FILTER.q)}" aria-label="חיפוש מוצר"><select id="sort" aria-label="מיון">${[['default','מיון: ברירת מחדל'],['name','שם (א-ב)'],['price_asc','מחיר: מהזול ליקר'],['price_desc','מחיר: מהיקר לזול']].map(([v,l])=>`<option value="${v}"${FILTER.sort===v?' selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="chips"><button class="${FILTER.cat?'':'on'}" data-act="cat" data-id="">הכול</button>${CATS.map(c=>`<button class="${FILTER.cat===c.id?'on':''}" data-act="cat" data-id="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</button>`).join('')}</div>
+  ${list.length?`<div class="grid">${list.map(p=>{const n=CART[p.id]||0,ok=avail(p),cat=CATS.find(c=>c.id===p.category_id);return `<div class="p${n?' in':''}"><div class="img"${p.image_url&&/^https:\/\//.test(p.image_url)?` style="background-image:url('${esc(p.image_url)}')"`:''}>${p.image_url?'':esc(cat?.icon||'🥤')}</div>
+    <div><b>${esc(p.name)}</b>${p.is_kitchen?' <span class="tag">מטבח</span>':''}${p.description?`<div class="muted" style="font-size:14px">${esc(p.description)}</div>`:''}</div>
+    <div class="row" style="justify-content:space-between"><span class="price">${ils(priceOf(p))}${p.member_price!=null?`<span class="old">${ils(p.price)}</span>`:''}</span>
+    ${!ok?`<span class="muted" style="font-size:14px">${p.stock===0?'אזל':'לא זמין כרגע'}</span>`:n?`<div class="qty"><button data-act="dec" data-id="${esc(p.id)}" aria-label="פחות ${esc(p.name)}">−</button><b>${n}</b><button data-act="inc" data-id="${esc(p.id)}" aria-label="עוד ${esc(p.name)}">+</button></div>`:`<button class="pri sm" data-act="inc" data-id="${esc(p.id)}" aria-label="הוסף ${esc(p.name)}">הוספה</button>`}</div></div>`}).join('')}</div>`:'<div class="empty">לא נמצאו מוצרים</div>'}`}
+function cartBar(){const el=$('#cartbar'),it=cartItems(),v=route().v;if(!it.length||!['shop','cart'].includes(v)){el.innerHTML='';return}
+  const n=it.reduce((s,x)=>s+x.qt,0);el.innerHTML=`<div class="cartbar"><div class="in"><span><b>${n}</b> פריטים · <b>${ils(cartTotal())}</b></span>${v==='cart'?'':'<button data-act="gocart">לסל ולתשלום</button>'}</div></div>`}
+function cartView(){const it=cartItems();if(!it.length)return `<h2>הסל</h2><div class="empty">הסל ריק. <a href="#shop">חזרה לחנות</a></div>`;
+  const kitchen=it.some(x=>x.p.is_kitchen),tot=cartTotal(),bal=ME?+ME.balance:0;
+  return `<h2>הסל</h2><div class="sheet">${it.map(x=>`<div class="line"><span>${esc(x.p.name)} <span class="muted">× ${x.qt}</span></span><span class="row"><span class="qty"><button class="sm" data-act="dec" data-id="${esc(x.p.id)}" aria-label="פחות">−</button><button class="sm" data-act="inc" data-id="${esc(x.p.id)}" aria-label="עוד">+</button></span><b>${ils(priceOf(x.p)*x.qt)}</b></span></div>`).join('')}
+  <div class="line"><span>סה״כ לתשלום</span><span class="total">${ils(tot)}</span></div></div>
+  ${kitchen?`<label>מתי להכין את מוצרי המטבח? (לא חובה)<input type="time" id="sched"></label>`:''}
+  ${!USER?`<div class="banner off">כדי לשלם מהיתרה צריך להתחבר.</div><div class="row"><a class="btn pri" href="#login">התחברות</a><a class="btn" href="#register">הרשמה</a></div>`
+   :!ME?`<div class="banner off">החשבון שלך עוד לא מחובר לכרטיס מנוי. בקש מהמנהל לחבר אותו, ואז תוכל לשלם.</div>`
+   :`<p>היתרה שלך: <b>${ils(bal)}</b> · אחרי הקנייה: <b class="${bal-tot<0?'neg':''}">${ils(bal-tot)}</b></p>${bal<tot?'<div class="banner off">אין מספיק יתרה לקנייה הזו. אפשר להוריד פריטים או לטעון יתרה אצל המנהל.</div>':''}
+   <p class="err" id="payerr"></p><button class="pri" data-act="pay" ${bal<tot?'disabled':''} style="width:100%;font-size:18px;min-height:54px">תשלום ${ils(tot)} מהיתרה</button>`}`}
+async function pay(btn){btn.disabled=true;btn.textContent='משלם…';
+  const items=cartItems().map(x=>({product_id:x.p.id,qty:x.qt})),sched=$('#sched')?.value||null,req=ss.get('req',null)||rid();ss.set('req',req);
+  try{const r=await rpc('checkout',{p_items:items,p_scheduled_time:sched,p_request_id:req});CART={};ss.set('req',null);saveCart();await Promise.all([loadMe(),loadShop()]);
+    ss.set('lastOrder',r);location.hash='done'}catch(e){$('#payerr').textContent=errMsg(e);btn.disabled=false;btn.textContent='לנסות שוב';ss.set('req',null)}}
+function doneView(){const r=ss.get('lastOrder',null);if(!r)return `<div class="empty"><a href="#shop">לחנות</a></div>`;
+  return `<h2>הקנייה בוצעה ✓</h2><div class="sheet"><div class="line"><span>שולם</span><b>${ils(r.total)}</b></div>${r.balance!=null?`<div class="line"><span>יתרה עכשיו</span><b>${ils(r.balance)}</b></div>`:''}<div class="line"><span>מספר הזמנה</span><b>${esc(String(r.order_id).slice(-6))}</b></div>
+  ${r.ticket_id?`<div class="line"><span>הזמנה למטבח</span><b>#${esc(r.ticket_number??'')} · <span id="tkst">ממתינה</span></b></div>`:''}</div><div class="row"><a class="btn pri" href="#shop">לחנות</a><a class="btn" href="#me">החשבון שלי</a></div>`}
+const TKS={new:'התקבלה',preparing:'בהכנה',ready:'מוכנה לאיסוף',done:'נאספה',cancelled:'בוטלה'};
+
+/* ---------- me ---------- */
+async function meView(){if(!USER)return loginView();
+  if(!ME)return `<h2>החשבון שלי</h2><p>${esc(USER.email)}</p><div class="banner off">החשבון עוד לא מחובר לכרטיס מנוי. בקש מהמנהל לחבר אותו.</div><button data-act="logout">התנתקות</button>`;
+  const [tx,tk]=await Promise.all([q(sb.from('transactions').select('*').eq('member_id',ME.id).order('created_at',{ascending:false}).limit(60)),q(sb.from('kitchen_tickets').select('*').in('status',['new','preparing','ready']).order('created_at',{ascending:false}))]);
+  return `<h2>${esc(ME.full_name)}</h2><div class="kpis"><div class="kpi"><span>יתרה</span><b>${ils(ME.balance)}</b></div><div class="kpi"><span>מספר כרטיס</span><b>${esc(ME.card_number||'—')}</b></div></div>
+  ${tk.length?`<h3>הזמנות מטבח פתוחות</h3>${tk.map(t=>`<div class="sheet"><b>#${t.number}</b> · ${esc(TKS[t.status])} · ${t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>`).join('')}`:''}
+  <h3>תנועות</h3>${tx.length?`<div class="scroll"><table class="stack"><thead><tr><th>מתי</th><th>פירוט</th><th class="n">סכום</th><th class="n">יתרה אחרי</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${fdt(t.created_at)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${ils(t.amount)}</td><td class="n">${ils(t.balance_after)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">אין עדיין תנועות</div>'}
+  <p style="margin-top:20px"><span class="muted">${esc(USER.email)}</span> <button class="sm" data-act="logout">התנתקות</button></p>`}
+
+/* ---------- auth ---------- */
+function loginView(){return `<h2>התחברות</h2><form class="form" id="loginf"><label>מייל<input name="email" type="email" required autocomplete="email"></label><label>סיסמה<input name="password" type="password" required autocomplete="current-password"></label><p class="err" id="ferr"></p><button class="pri">התחברות</button>
+  <p><a href="#forgot">שכחתי סיסמה</a> · אין לך חשבון? <a href="#register">הרשמה</a></p></form>`}
+function registerView(){return `<h2>הרשמה</h2><p class="muted">אם היה לך חשבון באתר הקודם, הירשם עם אותו מייל: הכרטיס והיתרה שלך יתחברו לבד.</p><form class="form" id="regf"><label>מייל<input name="email" type="email" required autocomplete="email"></label><label>סיסמה (8 תווים לפחות)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><p class="err" id="ferr"></p><button class="pri">הרשמה</button><p>כבר רשום? <a href="#login">התחברות</a></p></form>`}
+function forgotView(){return `<h2>איפוס סיסמה</h2><form class="form" id="forgotf"><label>מייל<input name="email" type="email" required></label><p class="err" id="ferr"></p><button class="pri">שליחת קישור לאיפוס</button></form>`}
+function resetView(){return `<h2>סיסמה חדשה</h2><form class="form" id="resetf"><label>סיסמה חדשה (8 תווים לפחות)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><p class="err" id="ferr"></p><button class="pri">שמירה</button></form>`}
+const siteUrl=()=>location.origin+location.pathname;
+document.addEventListener('submit',async e=>{const f=e.target;if(!['loginf','regf','forgotf','resetf'].includes(f.id))return;e.preventDefault();const v=Object.fromEntries(new FormData(f)),b=f.querySelector('button.pri');b.disabled=true;$('#ferr').textContent='';
+  try{if(f.id==='loginf'){await q(sb.auth.signInWithPassword({email:v.email.trim(),password:v.password}));await loadUser();location.hash=cartItems().length?'cart':'shop'}
+    if(f.id==='regf'){const d=await q(sb.auth.signUp({email:v.email.trim(),password:v.password,options:{emailRedirectTo:siteUrl()}}));if(d.session){await loadUser();location.hash='shop'}else{$('#app').innerHTML=`<h2>כמעט סיימנו</h2><p>שלחנו מייל אישור ל-${esc(v.email)}. לחץ על הקישור במייל, ואז התחבר.</p>`}}
+    if(f.id==='forgotf'){await q(sb.auth.resetPasswordForEmail(v.email.trim(),{redirectTo:siteUrl()+'#reset'}));$('#app').innerHTML='<h2>נשלח</h2><p>אם המייל רשום, יגיע אליו קישור לאיפוס הסיסמה.</p>'}
+    if(f.id==='resetf'){await q(sb.auth.updateUser({password:v.password}));recovery=false;toast('הסיסמה עודכנה');location.hash='shop'}
+  }catch(err){const m=errMsg(err);$('#ferr').textContent=/Invalid login/i.test(m)?'מייל או סיסמה לא נכונים':/not confirmed/i.test(m)?'צריך קודם לאשר את המייל (בדוק את תיבת הדואר)':/already registered/i.test(m)?'המייל הזה כבר רשום. אפשר להתחבר או לאפס סיסמה.':/rate limit/i.test(m)?'נשלחו יותר מדי מיילים. נסה שוב בעוד שעה.':m;b.disabled=false}});
+
+/* ---------- kitchen ---------- */
+const KT=()=>{try{return sessionStorage.getItem('kt')}catch(e){return null}};
+let kTimer=null;
+async function kitchenView(){clearInterval(kTimer);
+  if(!KT())return `<h2>כניסה למטבח</h2><form class="form" id="kloginf"><label>סיסמת המטבח<input name="password" type="password" required autocomplete="off"></label><p class="err" id="ferr"></p><button class="pri">כניסה</button></form>`;
+  let b;try{b=await rpc('kitchen_board',{p_token:KT()})}catch(e){try{sessionStorage.removeItem('kt')}catch(_){}return kitchenView()}
+  kTimer=setInterval(()=>{if(route().v==='kitchen'&&!document.querySelector('dialog[open]'))render()},8000);
+  const cols=[['new','חדשות'],['preparing','בהכנה'],['ready','מוכנות לאיסוף']],next={new:['preparing','להתחיל הכנה'],preparing:['ready','מוכן'],ready:['done','נאסף']};
+  return `<div class="row" style="justify-content:space-between"><h2>המטבח</h2><div class="row"><span class="banner ${b.status.open?'on':'off'}" style="margin:0">${b.status.open?'פתוח':'סגור'}</span><button data-act="ktoggle" data-id="${b.status.manual_closed?'0':'1'}">${b.status.manual_closed?'לפתוח את המטבח':'לסגור את המטבח'}</button><button class="sm" data-act="klogout">יציאה</button></div></div>
+  <div class="board">${cols.map(([s,l])=>{const ts=b.tickets.filter(t=>t.status===s);return `<div class="col"><h3>${l} (${ts.length})</h3>${ts.map(t=>`<div class="tk ${s}"><div class="row" style="justify-content:space-between"><span class="num">#${t.number}</span><span class="muted">${fdt(t.created_at)}</span></div>
+    <b>${esc(t.member_name)}</b>${t.scheduled_time?` · <span class="tag">להכין ל-${esc(t.scheduled_time)}</span>`:''}<ul>${t.items.map(i=>`<li>${esc(i.name)} × ${i.qty}</li>`).join('')}</ul>
+    <div class="row"><button class="pri sm" data-act="kmove" data-id="${esc(t.id)}" data-s="${next[s][0]}">${next[s][1]}</button>${s==='new'?`<button class="sm" data-act="kmove" data-id="${esc(t.id)}" data-s="cancelled">ביטול</button>`:''}</div></div>`).join('')||'<p class="muted">אין</p>'}</div>`}).join('')}</div>`}
+document.addEventListener('submit',async e=>{if(e.target.id!=='kloginf')return;e.preventDefault();const v=Object.fromEntries(new FormData(e.target));
+  try{const r=await rpc('kitchen_login',{p_password:v.password});try{sessionStorage.setItem('kt',r.token)}catch(_){}render()}catch(err){$('#ferr').textContent=errMsg(err)}});
+
+/* ---------- admin ---------- */
+const ATABS=[['dash','לוח בקרה'],['products','מוצרים'],['cats','קטגוריות'],['members','מנויים'],['orders','הזמנות'],['kitchen','מטבח'],['log','יומן']];
+async function adminView(sub){
+  if(!USER)return `<h2>אדמין</h2><p>צריך להתחבר עם חשבון האדמין.</p>`+loginView().replace('<h2>התחברות</h2>','');
+  if(!ADMIN)return `<h2>אין הרשאה</h2><p>החשבון ${esc(USER.email)} הוא לא אדמין.</p>`;
+  sub=sub||'dash';const body=await (AV[sub]||AV.dash)();
+  return `<h2>ניהול</h2><div class="tabs">${ATABS.map(([k,l])=>`<a href="#admin/${k}" class="${k===sub?'on':''}">${l}</a>`).join('')}</div>${body}`}
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()};
+const AV={
+  async dash(){const since=new Date(Date.now()-6*864e5);since.setHours(0,0,0,0);
+    const [orders,members,tx]=await Promise.all([q(sb.from('orders').select('id,total,created_at,member_name,items').order('created_at',{ascending:false}).limit(1000)),q(sb.from('members').select('balance')),q(sb.from('transactions').select('*').order('created_at',{ascending:false}).limit(10))]);
+    const today=dayKey(new Date()),td=orders.filter(o=>dayKey(o.created_at)===today),days=[...Array(7)].map((_,i)=>{const d=new Date(since);d.setDate(d.getDate()+i);return d});
+    const per=days.map(d=>{const k=dayKey(d);return {l:d.toLocaleDateString('he-IL',{weekday:'short'}),v:orders.filter(o=>dayKey(o.created_at)===k).reduce((s,o)=>s+ +o.total,0)}}),mx=Math.max(1,...per.map(p=>p.v));
+    return `<div class="kpis"><div class="kpi"><span>הכנסות היום</span><b>${ils(td.reduce((s,o)=>s+ +o.total,0))}</b></div><div class="kpi"><span>הזמנות היום</span><b>${td.length}</b></div><div class="kpi"><span>סך כל ההכנסות</span><b>${ils(orders.reduce((s,o)=>s+ +o.total,0))}</b></div><div class="kpi"><span>יתרות משתמשים</span><b>${ils(members.reduce((s,m)=>s+ +m.balance,0))}</b></div></div>
+    <h3>הכנסות ב-7 הימים האחרונים</h3><div class="bars">${per.map(p=>`<div class="bar"><span>${p.l}</span><i style="width:${p.v/mx*100}%"></i><span class="n">${ils(p.v)}</span></div>`).join('')}</div>
+    <h3>הזמנות אחרונות</h3><div class="scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>מה</th><th class="n">סכום</th></tr></thead><tbody>${orders.slice(0,8).map(o=>`<tr><td>${fdt(o.created_at)}</td><td>${esc(o.member_name)}</td><td>${o.items.map(i=>esc(i.name)+(i.qty>1?' ×'+i.qty:'')).join(', ')}</td><td class="n">${ils(o.total)}</td></tr>`).join('')}</tbody></table></div>
+    <h3>תנועות אחרונות</h3>${txTable(tx)}`},
+  async products(){const ps=await q(sb.from('products').select('*').order('sort_order').order('name'));
+    return `<button class="pri" data-act="pedit" data-id="">+ מוצר חדש</button><div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>מוצר</th><th>קטגוריה</th><th class="n">מחיר</th><th class="n">מחיר מנוי</th><th class="n">מלאי</th><th>מצב</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.is_kitchen?' <span class="tag">מטבח</span>':''}</td><td>${esc(CATS.find(c=>c.id===p.category_id)?.name||'')}</td><td class="n">${ils(p.price)}</td><td class="n">${p.member_price!=null?ils(p.member_price):''}</td><td class="n">${p.stock<0?'ללא הגבלה':p.stock}</td><td>${p.active?'פעיל':'<span class="muted">מוסתר</span>'}</td><td><button class="sm" data-act="pedit" data-id="${esc(p.id)}">עריכה</button></td></tr>`).join('')}</tbody></table></div>`},
+  async cats(){return `<button class="pri" data-act="cedit" data-id="">+ קטגוריה</button><div class="scroll" style="margin-top:12px"><table><thead><tr><th>סמל</th><th>שם</th><th class="n">סדר</th><th></th></tr></thead><tbody>${CATS.map(c=>`<tr><td>${esc(c.icon)}</td><td>${esc(c.name)}</td><td class="n">${c.sort_order}</td><td><button class="sm" data-act="cedit" data-id="${esc(c.id)}">עריכה</button></td></tr>`).join('')}</tbody></table></div>`},
+  async members(){const ms=await q(sb.from('members').select('*').order('full_name'));AV._ms=ms;
+    return `<button class="pri" data-act="medit" data-id="">+ מנוי חדש</button><div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>שם</th><th>כרטיס</th><th>מייל לחיבור</th><th>חשבון באתר</th><th class="n">יתרה</th><th></th></tr></thead><tbody>${ms.map(m=>`<tr><td><b>${esc(m.full_name)}</b>${m.active?'':' <span class="muted">(מושבת)</span>'}</td><td>${esc(m.card_number||'')}</td><td>${esc(m.email||'')}</td><td>${m.user_id?'מחובר ✓':'<span class="muted">עוד לא נרשם</span>'}</td><td class="n ${m.balance<0?'neg':''}"><b>${ils(m.balance)}</b></td><td><div class="row"><button class="sm pri" data-act="madj" data-id="${esc(m.id)}">הפקדה / משיכה</button><button class="sm" data-act="medit" data-id="${esc(m.id)}">עריכה</button><button class="sm" data-act="mtx" data-id="${esc(m.id)}">תנועות</button></div></td></tr>`).join('')}</tbody></table></div>
+    <p class="muted">מנוי מתחבר לחשבון באתר לבד כשמישהו נרשם עם המייל שרשום אצלו. אפשר גם לבחור חשבון ידנית בעריכה.</p>`},
+  async orders(){const [ks,os]=await Promise.all([q(sb.from('kitchen_settings').select('purchases_audited_at').single()),q(sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300))]);
+    const since=ks.purchases_audited_at,pend=os.filter(o=>!since||o.created_at>since);
+    return `<div class="sheet"><b>בדיקת רכישות:</b> ${pend.length} הזמנות בסך ${ils(pend.reduce((s,o)=>s+ +o.total,0))} מאז הבדיקה האחרונה${since?' ('+fdt(since)+')':''}. <button class="sm pri" data-act="audit">סימון שנבדק עד עכשיו</button></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>מה</th><th class="n">סכום</th><th></th></tr></thead><tbody>${os.map(o=>`<tr${since&&o.created_at<=since?' class="muted"':''}><td>${fdt(o.created_at)}</td><td>${esc(o.member_name)}</td><td>${o.items.map(i=>esc(i.name)+(i.qty>1?' ×'+i.qty:'')).join(', ')}</td><td class="n">${ils(o.total)}</td><td>${!since||o.created_at>since?'<span class="tag">חדש</span>':''}</td></tr>`).join('')}</tbody></table></div>`},
+  async kitchen(){const s=await q(sb.from('kitchen_settings').select('*').single());
+    return `<form class="form" id="ksetf"><label class="row" style="color:var(--ink)"><input type="checkbox" name="manual_closed" style="width:22px;min-height:0" ${s.manual_closed?'checked':''}> המטבח סגור ידנית</label>
+    <label class="row" style="color:var(--ink)"><input type="checkbox" name="use_hours" style="width:22px;min-height:0" ${s.use_hours?'checked':''}> לפתוח ולסגור לפי שעות</label>
+    <div class="row"><label>פתיחה<input type="time" name="open_time" value="${esc(s.open_time)}"></label><label>סגירה<input type="time" name="close_time" value="${esc(s.close_time)}"></label></div><button class="pri">שמירה</button></form>
+    <h3>סיסמת המטבח</h3><p class="muted">עובדי המטבח נכנסים ל-<b>${esc(siteUrl())}#kitchen</b> עם הסיסמה הזו, בלי חשבון. החלפת סיסמה מנתקת את כל מי שמחובר למטבח.</p><button data-act="kpass">קביעת סיסמה חדשה</button>`},
+  async log(){const l=await q(sb.from('audit_log').select('*').order('created_at',{ascending:false}).limit(200));
+    const L={balance_adjusted:'עדכון יתרה',member_deleted:'מחיקת מנוי',kitchen_settings_updated:'הגדרות מטבח',kitchen_login_success:'כניסה למטבח',kitchen_login_failed:'ניסיון כניסה כושל למטבח',admin_login_failed:'ניסיון כניסת אדמין כושל',kitchen_password_changed:'החלפת סיסמת מטבח'};
+    return `<div class="scroll"><table class="stack"><thead><tr><th>מתי</th><th>פעולה</th><th>מי</th><th>על מה</th><th>פרטים</th></tr></thead><tbody>${l.map(a=>`<tr><td>${fdt(a.created_at)}</td><td>${esc(L[a.action]||a.action)}</td><td>${esc(a.actor_email||'')}</td><td>${esc(a.target||'')}</td><td style="font-size:13px">${esc(a.details?JSON.stringify(a.details):'')}</td></tr>`).join('')}</tbody></table></div>`}
+};
+const txTable=tx=>`<div class="scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>פירוט</th><th class="n">סכום</th><th class="n">יתרה אחרי</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${fdt(t.created_at)}</td><td>${esc(t.member_name)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${t.amount>0?'+':''}${ils(t.amount)}</td><td class="n">${ils(t.balance_after)}</td></tr>`).join('')}</tbody></table></div>`;
+document.addEventListener('submit',async e=>{if(e.target.id!=='ksetf')return;e.preventDefault();const f=new FormData(e.target);
+  try{await q(sb.from('kitchen_settings').update({manual_closed:f.has('manual_closed'),use_hours:f.has('use_hours'),open_time:f.get('open_time'),close_time:f.get('close_time')}).eq('id',1));KS=await rpc('kitchen_status');toast('נשמר · המטבח '+(KS.open?'פתוח':'סגור'))}catch(err){toast(errMsg(err))}});
+
+/* ---------- actions ---------- */
+const A={
+  cat(id){FILTER.cat=id;render()},
+  inc(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;const n=(CART[id]||0)+1;if(p.stock>=0&&n>p.stock)return toast('לא נשאר יותר במלאי');CART[id]=n;saveCart();render()},
+  dec(id){CART[id]=Math.max(0,(CART[id]||0)-1);if(!CART[id])delete CART[id];saveCart();render()},
+  gocart(){location.hash='cart'},
+  pay(_,b){pay(b)},
+  async logout(){await sb.auth.signOut();USER=null;ADMIN=false;ME=null;location.hash='shop';render()},
+  klogout(){try{sessionStorage.removeItem('kt')}catch(e){}render()},
+  async ktoggle(v){try{KS=await rpc('kitchen_set_open',{p_token:KT(),p_closed:v==='1'});render()}catch(e){toast(errMsg(e))}},
+  async kmove(id,b){b.disabled=true;try{await rpc('kitchen_update_ticket',{p_token:KT(),p_id:id,p_status:b.dataset.s});render()}catch(e){toast(errMsg(e));b.disabled=false}},
+  async audit(){await q(sb.from('kitchen_settings').update({purchases_audited_at:new Date().toISOString()}).eq('id',1));toast('סומן כנבדק');render()},
+  kpass(){dlg(`<h3 style="margin-top:0">סיסמה חדשה למטבח</h3><label>סיסמה (6 תווים לפחות)<input name="pw" minlength="6" required autocomplete="new-password"></label>`,async v=>{await rpc('admin_set_kitchen_password',{p_password:v.pw});toast('סיסמת המטבח נשמרה')})},
+  async pedit(id){const p=id?PRODUCTS.find(x=>x.id===id)||(await q(sb.from('products').select('*').eq('id',id).single())):{name:'',price:'',member_price:null,category_id:CATS[0]?.id,stock:-1,active:true,is_kitchen:false,sort_order:0,description:'',image_url:''};
+    dlg(`<h3 style="margin-top:0">${id?'עריכת מוצר':'מוצר חדש'}</h3><div class="form"><label>שם<input name="name" required value="${esc(p.name)}"></label><div class="row"><label style="flex:1">מחיר<input name="price" inputmode="decimal" required value="${esc(p.price)}"></label><label style="flex:1">מחיר מנוי (לא חובה)<input name="member_price" inputmode="decimal" value="${esc(p.member_price??'')}"></label></div>
+      <label>קטגוריה<select name="category_id"><option value="">ללא</option>${CATS.map(c=>`<option value="${esc(c.id)}"${c.id===p.category_id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <div class="row"><label style="flex:1">מלאי (‎-1 = ללא הגבלה)<input name="stock" inputmode="numeric" value="${esc(p.stock)}"></label><label style="flex:1">סדר<input name="sort_order" inputmode="numeric" value="${esc(p.sort_order)}"></label></div>
+      <label>תיאור<input name="description" value="${esc(p.description)}"></label><label>קישור לתמונה (https)<input name="image_url" value="${esc(p.image_url)}"></label>
+      <label class="row" style="color:var(--ink)"><input type="checkbox" name="active" style="width:22px;min-height:0" ${p.active?'checked':''}> מוצג בחנות</label><label class="row" style="color:var(--ink)"><input type="checkbox" name="is_kitchen" style="width:22px;min-height:0" ${p.is_kitchen?'checked':''}> מוצר מטבח</label>
+      ${id?`<button type="button" class="sm" data-act="pdel" data-id="${esc(id)}" style="justify-self:start;color:var(--coral)">מחיקת המוצר</button>`:''}</div>`,
+      async v=>{const price=parseFloat(v.price);if(!(price>=0))throw new Error('מחיר לא תקין');const row={name:v.name.trim(),price,member_price:v.member_price===''?null:parseFloat(v.member_price),category_id:v.category_id||null,stock:parseInt(v.stock||'-1',10),sort_order:parseInt(v.sort_order||'0',10),description:v.description,image_url:v.image_url.trim(),active:'active' in v,is_kitchen:'is_kitchen' in v};
+        if(row.image_url&&!/^https:\/\//.test(row.image_url))throw new Error('קישור התמונה צריך להתחיל ב-https://');
+        if(id)await q(sb.from('products').update(row).eq('id',id));else await q(sb.from('products').insert(row));await loadShop()})},
+  async pdel(id){if(!$('#dlgerr').dataset.c){$('#dlgerr').dataset.c=1;$('#dlgerr').textContent='ללחוץ שוב כדי למחוק את המוצר לצמיתות. אפשר במקום זה לבטל את "מוצג בחנות".';return}
+    try{await q(sb.from('products').delete().eq('id',id));$('#dlg').close();await loadShop();render()}catch(e){$('#dlgerr').textContent=errMsg(e)}},
+  cedit(id){const c=CATS.find(x=>x.id===id)||{name:'',icon:'',sort_order:0};
+    dlg(`<h3 style="margin-top:0">${id?'עריכת קטגוריה':'קטגוריה חדשה'}</h3><div class="form"><label>שם<input name="name" required value="${esc(c.name)}"></label><label>סמל (אימוג׳י)<input name="icon" value="${esc(c.icon)}"></label><label>סדר<input name="sort_order" inputmode="numeric" value="${esc(c.sort_order)}"></label></div>`,
+      async v=>{const row={name:v.name.trim(),icon:v.icon,sort_order:parseInt(v.sort_order||'0',10)};if(id)await q(sb.from('categories').update(row).eq('id',id));else await q(sb.from('categories').insert(row));await loadShop()})},
+  async medit(id){const m=id?AV._ms.find(x=>x.id===id):{full_name:'',card_number:'',email:'',notes:'',active:true,user_id:null};const users=await rpc('admin_users').catch(()=>[]);
+    dlg(`<h3 style="margin-top:0">${id?'עריכת מנוי':'מנוי חדש'}</h3><div class="form"><label>שם<input name="full_name" required value="${esc(m.full_name)}"></label><label>מספר כרטיס<input name="card_number" value="${esc(m.card_number||'')}"></label>
+      <label>מייל (יתחבר לבד כשיירשם איתו)<input name="email" type="email" value="${esc(m.email||'')}"></label>
+      <label>חשבון באתר<select name="user_id"><option value="">לא מחובר</option>${users.map(u=>`<option value="${esc(u.id)}"${u.id===m.user_id?' selected':''}>${esc(u.email)}</option>`).join('')}</select></label>
+      <label>הערות<input name="notes" value="${esc(m.notes||'')}"></label><label class="row" style="color:var(--ink)"><input type="checkbox" name="active" style="width:22px;min-height:0" ${m.active?'checked':''}> פעיל (יכול לקנות)</label>
+      ${id?'':'<label>יתרת פתיחה<input name="opening" inputmode="decimal" value="0"></label>'}</div>`,
+      async v=>{const row={full_name:v.full_name.trim(),card_number:v.card_number.trim()||null,email:v.email.trim()||null,user_id:v.user_id||null,notes:v.notes,active:'active' in v};
+        if(id)await q(sb.from('members').update(row).eq('id',id));else{const [n]=await q(sb.from('members').insert(row).select());const o=parseFloat(v.opening||'0');if(o)await rpc('admin_adjust_balance',{p_member:n.id,p_amount:o,p_note:'יתרת פתיחה'})}})},
+  madj(id){const m=AV._ms.find(x=>x.id===id);
+    dlg(`<h3 style="margin-top:0">${esc(m.full_name)} · יתרה ${ils(m.balance)}</h3><div class="form"><label>סכום<input name="amt" inputmode="decimal" required placeholder="למשל 100"></label>
+      <div class="row"><label class="row" style="color:var(--ink)"><input type="radio" name="dir" value="1" checked style="width:20px;min-height:0"> הפקדה</label><label class="row" style="color:var(--ink)"><input type="radio" name="dir" value="-1" style="width:20px;min-height:0"> משיכה / תיקון</label></div><label>הערה<input name="note"></label></div>`,
+      async v=>{const a=parseFloat(String(v.amt).replace(',','.'));if(!(a>0))throw new Error('סכום לא תקין');const r=await rpc('admin_adjust_balance',{p_member:id,p_amount:a*+v.dir,p_note:v.note});toast('היתרה של '+m.full_name+': '+ils(r.balance))},'אישור')},
+  async mtx(id){const m=AV._ms.find(x=>x.id===id),tx=await q(sb.from('transactions').select('*').eq('member_id',id).order('created_at',{ascending:false}).limit(100));
+    dlg(`<h3 style="margin-top:0">${esc(m.full_name)}</h3>${tx.length?txTable(tx):'<p class="muted">אין תנועות</p>'}`,async()=>{},'סגירה')}
+};
+
+/* ---------- render ---------- */
+let rendering=0;
+async function render(){const my=++rendering,{v,sub}=route();clearInterval(kTimer);
+  if(recovery&&v!=='reset'){location.hash='reset';return}
+  $('#nav').innerHTML=`<a href="#shop" class="${v==='shop'?'on':''}">חנות</a>${USER?`<a href="#me" class="${v==='me'?'on':''}">${ME?ils(ME.balance):'החשבון שלי'}</a>`:`<a href="#login" class="${v==='login'?'on':''}">התחברות</a>`}${ADMIN?`<a href="#admin" class="${v==='admin'?'on':''}">ניהול</a>`:''}`;
+  let html;try{html=v==='cart'?cartView():v==='done'?doneView():v==='login'?(USER?(location.hash='me',''):loginView()):v==='register'?registerView():v==='forgot'?forgotView():v==='reset'?resetView()
+    :v==='me'?await meView():v==='kitchen'?await kitchenView():v==='admin'?await adminView(sub):shopView()}catch(e){html=`<div class="banner off">שגיאה: ${esc(errMsg(e))}</div>`}
+  if(my!==rendering)return;const y=scrollY;$('#app').innerHTML=html;scrollTo(0,y);cartBar();
+  if(v==='done'){const r=ss.get('lastOrder',null);if(r&&r.ticket_id)pollTicket(r.ticket_id)}}
+async function pollTicket(id){const el=$('#tkst');if(!el)return;try{const t=await rpc('ticket_status',{p_id:id});if(t)el.textContent=TKS[t.status]||t.status;if(t&&['done','cancelled'].includes(t.status))return}catch(e){}setTimeout(()=>pollTicket(id),6000)}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();const f=A[b.dataset.act];if(f)f(b.dataset.id,b)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){FILTER.q=e.target.value.trim();const pos=e.target.selectionStart;render().then(()=>{const i=$('#q');if(i){i.focus();i.setSelectionRange(pos,pos)}})}});
+document.addEventListener('change',e=>{if(e.target.id==='sort'){FILTER.sort=e.target.value;render()}});
+sb.auth.onAuthStateChange(async(ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='reset'}if(ev==='SIGNED_OUT'||ev==='SIGNED_IN'||ev==='USER_UPDATED'){await loadUser();render()}});
+setInterval(async()=>{if(route().v==='shop'&&!document.hidden){try{await loadShop();render()}catch(e){}}},60000);
+(async()=>{try{await Promise.all([loadShop(),loadUser()])}catch(e){$('#app').innerHTML=`<div class="banner off">אין חיבור לשרת: ${esc(errMsg(e))}</div>`;return}render()})();
+}
+</script>
+</body>
+</html>
