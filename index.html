@@ -203,7 +203,8 @@ const ICON={check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" s
 /* ---------- data ---------- */
 async function loadShop(){[PRODUCTS,CATS,KS]=await Promise.all([q(sb.from('products').select('*').order('sort_order').order('name')),q(sb.from('categories').select('*').order('sort_order').order('name')),rpc('kitchen_status')])}
 async function loadMe(){ME=USER?await rpc('my_member'):null}
-async function loadUser(){const {data}=await sb.auth.getUser();USER=data.user||null;ADMIN=USER?await rpc('is_admin').catch(()=>false):false;await loadMe().catch(()=>{ME=null})}
+async function loadUser(){const {data}=await sb.auth.getSession();USER=data.session?.user||null;if(!USER){ADMIN=false;ME=null;return}
+  const [a,m]=await Promise.all([rpc('is_admin').catch(()=>false),rpc('my_member').catch(()=>null)]);ADMIN=!!a;ME=m}
 
 /* ---------- shop ---------- */
 const priceOf=p=>p.member_price!=null?+p.member_price:+p.price;
@@ -398,9 +399,11 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='q'){FILTER.q=t.value.trim();const pos=t.selectionStart;render().then(()=>{const i=$('#q');if(i){i.focus();i.setSelectionRange(pos,pos)}})}
   if(t.dataset.meter!=null){const s=strength(t.value),m=t.closest('.field').querySelector('.meter i'),h=$('#pwhint');m.style.width=(s/4*100)+'%';m.style.background=['#ff6b4a','#ff6b4a','#f5b400','#7cc243','#0a7a52'][s];if(h)h.textContent=t.value.length<8?'8 תווים לפחות. כדאי לשלב אותיות, מספרים וסימן.':['','חלשה','סבירה','טובה','חזקה מאוד'][s]?'חוזק: '+['','חלשה','סבירה','טובה','חזקה מאוד'][s]:''}});
 document.addEventListener('change',e=>{if(e.target.id==='sort'){FILTER.sort=e.target.value;render()}});
-sb.auth.onAuthStateChange(async(ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='reset'}if(ev==='SIGNED_OUT'||ev==='SIGNED_IN'||ev==='USER_UPDATED'){await loadUser();render()}});
+/* never await Supabase calls inside this callback: the auth lock is held while it runs, so it would deadlock */
+let lastUid;sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='reset'}
+  const uid=session?.user?.id||null;if((ev==='SIGNED_OUT'||ev==='SIGNED_IN'||ev==='USER_UPDATED')&&(uid!==lastUid||ev==='USER_UPDATED')){lastUid=uid;setTimeout(async()=>{await loadUser().catch(()=>{});render()},0)}});
 setInterval(async()=>{if(route().v==='shop'&&!document.hidden){try{await loadShop();render()}catch(e){}}},60000);
-(async()=>{try{await Promise.all([loadShop(),loadUser()])}catch(e){$('#app').innerHTML=W(`<div class="notice" style="margin-top:24px">אין חיבור לשרת: ${esc(errMsg(e))}</div>`);return}render()})();
+(async()=>{try{await Promise.all([loadShop(),loadUser()]);lastUid=USER?.id||null}catch(e){$('#app').innerHTML=W(`<div class="notice" style="margin-top:24px">אין חיבור לשרת: ${esc(errMsg(e))}</div>`);return}render()})();
 }
 </script>
 </body>
