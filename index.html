@@ -75,7 +75,9 @@ input:focus,select:focus{outline:0;border-color:var(--night2);box-shadow:0 0 0 4
 .card:hover{box-shadow:0 14px 34px #00352d14;transform:translateY(-2px)}
 .card.in{border-color:var(--night2);box-shadow:0 0 0 3px #00594b1f}
 .pic{aspect-ratio:1/1;border-radius:16px;display:grid;place-items:end center;overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--glow) 0%,transparent 62%),var(--soft)}
-.pic svg{width:62%;height:86%}.pic.img{background-size:cover;background-position:center}
+.pic svg{width:62%;height:86%}.pic.img{background-size:cover;background-position:center;background-color:#fff}
+.thumb .pic{width:56px;border-radius:12px}.thumb .pic svg{width:70%}.thumb{display:flex;align-items:center;gap:10px}
+.upbusy{opacity:.55;pointer-events:none}
 .card h3{margin:2px 0 0;font-size:17px;line-height:1.25;font-weight:700}
 .card .desc{font-size:13px;color:var(--mute);margin-top:-4px}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
@@ -318,7 +320,7 @@ const AV={
     <h3>הזמנות אחרונות</h3><div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>מה</th><th class="n">סכום</th></tr></thead><tbody>${orders.slice(0,8).map(o=>`<tr><td>${fdt(o.created_at)}</td><td>${esc(o.member_name)}</td><td>${o.items.map(i=>esc(i.name)+(i.qty>1?' ×'+i.qty:'')).join(', ')}</td><td class="n">${ils(o.total)}</td></tr>`).join('')}</tbody></table></div>
     <h3>תנועות אחרונות</h3>${txTable(tx)}`},
   async products(){const ps=await q(sb.from('products').select('*').order('sort_order').order('name'));
-    return `<button class="btn pri" data-act="pedit" data-id="">+ מוצר חדש</button><div class="panel scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>מוצר</th><th>קטגוריה</th><th class="n">מחיר</th><th class="n">מחיר מנוי</th><th class="n">מלאי</th><th>מצב</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.is_kitchen?' <span class="tag">מטבח</span>':''}</td><td>${esc(CATS.find(c=>c.id===p.category_id)?.name||'')}</td><td class="n">${ils(p.price)}</td><td class="n">${p.member_price!=null?ils(p.member_price):''}</td><td class="n">${p.stock<0?'ללא הגבלה':p.stock}</td><td>${p.active?'פעיל':'<span class="muted">מוסתר</span>'}</td><td><button class="btn sm" data-act="pedit" data-id="${esc(p.id)}">עריכה</button></td></tr>`).join('')}</tbody></table></div>`},
+    return `<button class="btn pri" data-act="pedit" data-id="">+ מוצר חדש</button><div class="panel scroll" style="margin-top:12px"><p class="muted" style="margin:10px 0 0">תמונה: לוחצים על "תמונה" ובוחרים קובץ מהטלפון או מהמחשב. האתר חותך לריבוע ומקטין לבד.</p><input type="file" id="pfile" accept="image/*" hidden><table class="stack"><thead><tr><th>מוצר</th><th>קטגוריה</th><th class="n">מחיר</th><th class="n">מחיר מנוי</th><th class="n">מלאי</th><th>מצב</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td><div class="thumb">${pic(p)}<span><b>${esc(p.name)}</b>${p.is_kitchen?' <span class="tag">מטבח</span>':''}</span></div></td><td>${esc(CATS.find(c=>c.id===p.category_id)?.name||'')}</td><td class="n">${ils(p.price)}</td><td class="n">${p.member_price!=null?ils(p.member_price):''}</td><td class="n">${p.stock<0?'ללא הגבלה':p.stock}</td><td>${p.active?'פעיל':'<span class="muted">מוסתר</span>'}</td><td><div class="row"><button class="btn sm pri" data-act="pimg" data-id="${esc(p.id)}">${p.image_url?'החלפת תמונה':'תמונה'}</button>${p.image_url?`<button class="btn sm" data-act="pimgdel" data-id="${esc(p.id)}">הסרת תמונה</button>`:''}<button class="btn sm" data-act="pedit" data-id="${esc(p.id)}">עריכה</button></div></td></tr>`).join('')}</tbody></table></div>`},
   async cats(){return `<button class="btn pri" data-act="cedit" data-id="">+ קטגוריה</button><div class="panel scroll" style="margin-top:12px"><table><thead><tr><th>סמל</th><th>שם</th><th class="n">סדר</th><th></th></tr></thead><tbody>${CATS.map(c=>`<tr><td>${esc(c.icon)}</td><td>${esc(c.name)}</td><td class="n">${c.sort_order}</td><td><button class="btn sm" data-act="cedit" data-id="${esc(c.id)}">עריכה</button></td></tr>`).join('')}</tbody></table></div>`},
   async members(){const ms=await q(sb.from('members').select('*').order('full_name'));AV._ms=ms;
     return `<button class="btn pri" data-act="medit" data-id="">+ מנוי חדש</button><div class="panel scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>שם</th><th>כרטיס</th><th>מייל לחיבור</th><th>חשבון באתר</th><th class="n">יתרה</th><th></th></tr></thead><tbody>${ms.map(m=>`<tr><td><b>${esc(m.full_name)}</b>${m.active?'':' <span class="muted">(מושבת)</span>'}</td><td>${esc(m.card_number||'')}</td><td>${esc(m.email||'')}</td><td>${m.user_id?'מחובר ✓':'<span class="muted">עוד לא נרשם</span>'}</td><td class="n ${m.balance<0?'neg':''}"><b>${ils(m.balance)}</b></td><td><div class="row"><button class="btn sm pri" data-act="madj" data-id="${esc(m.id)}">הפקדה / משיכה</button><button class="btn sm" data-act="medit" data-id="${esc(m.id)}">עריכה</button><button class="btn sm" data-act="mtx" data-id="${esc(m.id)}">תנועות</button></div></td></tr>`).join('')}</tbody></table></div>
@@ -338,6 +340,24 @@ const AV={
 };
 document.addEventListener('submit',async e=>{if(e.target.id!=='ksetf')return;e.preventDefault();const f=new FormData(e.target);
   try{await q(sb.from('kitchen_settings').update({manual_closed:f.has('manual_closed'),use_hours:f.has('use_hours'),open_time:f.get('open_time'),close_time:f.get('close_time')}).eq('id',1));KS=await rpc('kitchen_status');toast('נשמר · המטבח '+(KS.open?'פתוח':'סגור'))}catch(err){toast(errMsg(err))}});
+
+/* ---------- product photos ---------- */
+const BUCKET='products',PUB=SB_URL+'/storage/v1/object/public/'+BUCKET+'/';
+async function squareImage(file,size=800){
+  let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){src=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('הקובץ הזה לא נפתח כתמונה. נסה JPG או PNG.'));i.src=URL.createObjectURL(file)})}
+  const w=src.width,h=src.height,side=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=Math.min(size,side);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(src,(w-side)/2,(h-side)/2,side,side,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/webp',.86));if(blob&&blob.type==='image/webp')return blob;
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.88))}
+async function removeStored(url){if(url&&url.startsWith(PUB))await sb.storage.from(BUCKET).remove([decodeURIComponent(url.slice(PUB.length))]).catch(()=>{})}
+document.addEventListener('change',async e=>{if(e.target.id!=='pfile'||!e.target.files[0])return;const id=e.target.dataset.id,file=e.target.files[0],p=PRODUCTS.find(x=>x.id===id)||(await q(sb.from('products').select('*').eq('id',id).single()));
+  if(file.size>25e6)return toast('הקובץ גדול מדי (מעל 25MB)');
+  const app=$('#app');app.classList.add('upbusy');toast('מעלה את התמונה של '+p.name+'…');
+  try{const blob=await squareImage(file),ext=blob.type==='image/webp'?'webp':'jpg',path=`${id}/${Date.now()}.${ext}`;
+    await q(sb.storage.from(BUCKET).upload(path,blob,{contentType:blob.type,cacheControl:'31536000',upsert:false}));
+    const url=PUB+path.split('/').map(encodeURIComponent).join('/');await q(sb.from('products').update({image_url:url}).eq('id',id));await removeStored(p.image_url);
+    await loadShop();toast('התמונה של '+p.name+' עודכנה');render()}
+  catch(err){toast('ההעלאה נכשלה: '+errMsg(err))}finally{app.classList.remove('upbusy')}});
 
 /* ---------- actions ---------- */
 const A={
@@ -362,6 +382,9 @@ const A={
       async v=>{const price=parseFloat(v.price);if(!(price>=0))throw new Error('מחיר לא תקין');const row={name:v.name.trim(),price,member_price:v.member_price===''?null:parseFloat(v.member_price),category_id:v.category_id||null,stock:parseInt(v.stock||'-1',10),sort_order:parseInt(v.sort_order||'0',10),description:v.description,image_url:v.image_url.trim(),active:'active' in v,is_kitchen:'is_kitchen' in v};
         if(row.image_url&&!/^https:\/\//.test(row.image_url))throw new Error('קישור התמונה צריך להתחיל ב-https://');
         if(id)await q(sb.from('products').update(row).eq('id',id));else await q(sb.from('products').insert(row));await loadShop()})},
+  pimg(id){const f=$('#pfile');f.value='';f.dataset.id=id;f.click()},
+  async pimgdel(id,b){const p=PRODUCTS.find(x=>x.id===id)||{};if(!confirm('להסיר את התמונה של '+(p.name||'המוצר')+'? המוצר יוצג שוב עם האיור.'))return;b.disabled=true;
+    try{await q(sb.from('products').update({image_url:''}).eq('id',id));await removeStored(p.image_url);await loadShop();toast('התמונה הוסרה');render()}catch(e){toast(errMsg(e));b.disabled=false}},
   async pdel(id){if(!$('#dlgerr').dataset.c){$('#dlgerr').dataset.c=1;$('#dlgerr').textContent='ללחוץ שוב כדי למחוק את המוצר לצמיתות. אפשר במקום זה לבטל את "מוצג בחנות".';return}
     try{await q(sb.from('products').delete().eq('id',id));$('#dlg').close();await loadShop();render()}catch(e){$('#dlgerr').textContent=errMsg(e)}},
   cedit(id){const c=CATS.find(x=>x.id===id)||{name:'',icon:'',sort_order:0};
