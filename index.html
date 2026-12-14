@@ -199,7 +199,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 100px;color:var(--mute);f
  <nav id="nav"></nav>
 </div></header>
 <main id="app"><div class="wrap" style="padding:60px 0;color:var(--mute)">טוען…</div></main>
-<footer><div class="wrap"><span>© קיוסק הישיבה</span><span><a href="#" class="ftapp" data-act="install">התקנת האפליקציה</a> · <a href="#kitchen">כניסת צוות מטבח</a> · <a href="#admin">ניהול</a></span></div></footer>
+<footer><div class="wrap"><span>© קיוסק הישיבה</span><span><a href="#" class="ftapp" data-act="install">התקנת האפליקציה</a> · <a href="#admin">ניהול</a></span></div></footer>
 <div id="fcart"></div>
 <dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -420,21 +420,6 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!['loginf','reg
     if(f.id==='resetf'){await q(sb.auth.updateUser({password:v.password}));recovery=false;toast('הסיסמה עודכנה');location.hash='shop'}
   }catch(err){const m=errMsg(err);er.textContent=/Invalid login/i.test(m)?'המייל או הסיסמה לא נכונים':/not confirmed/i.test(m)?'צריך קודם לאשר את המייל. חפש את מייל האישור בתיקיית הספאם, סמן "דווח שאין זה ספאם" ולחץ על הכפתור שבו.':/already registered/i.test(m)?'המייל הזה כבר רשום. אפשר להתחבר או לאפס סיסמה.':/rate limit|too many/i.test(m)?'נשלחו יותר מדי בקשות. נסה שוב בעוד כמה דקות.':/weak|password/i.test(m)?'הסיסמה חלשה מדי. נסה סיסמה ארוכה יותר.':m;b.disabled=false;b.textContent=lbl}});
 
-/* ---------- kitchen ---------- */
-const KT=()=>{try{return sessionStorage.getItem('kt')}catch(e){return null}};
-let kTimer=null;
-async function kitchenView(){clearInterval(kTimer);
-  if(!KT())return `<div class="auth">${poster('צוות המטבח.<br><em>ההזמנות כאן.</em>','כניסה בסיסמת המטבח, בלי חשבון.')}<div class="formside"><form class="fcard" id="kloginf"><h2>כניסה למטבח</h2>${pwField('password','סיסמת המטבח','off')}<div class="ferr" id="ferr" role="alert"></div><button class="btn pri big">כניסה</button></form></div></div>`;
-  let b;try{b=await rpc('kitchen_board',{p_token:KT()})}catch(e){try{sessionStorage.removeItem('kt')}catch(_){}return kitchenView()}
-  kTimer=setInterval(()=>{if(route().v==='kitchen'&&!document.querySelector('dialog[open]'))render()},8000);
-  const cols=[['new','חדשות'],['preparing','בהכנה'],['ready','מוכנות לאיסוף']],next={new:['preparing','להתחיל הכנה'],preparing:['ready','מוכן'],ready:['done','נאסף']};
-  return W(`<section class="sec"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 class="t" style="margin:0">המטבח</h2><div class="row"><span class="kick" style="background:var(--soft);border-color:var(--line)"><i class="dot${b.status.open?'':' off'}"></i>${b.status.open?'פתוח':'סגור'}</span><button class="btn sm ${b.status.manual_closed?'pri':''}" data-act="ktoggle" data-id="${b.status.manual_closed?'0':'1'}">${b.status.manual_closed?'לפתוח את המטבח':'לסגור את המטבח'}</button><button class="btn sm" data-act="klogout">יציאה</button></div></div>
-  <div class="board">${cols.map(([s,l])=>{const ts=b.tickets.filter(t=>t.status===s);return `<div class="col"><h3>${l} (${ts.length})</h3>${ts.map(t=>`<div class="tk ${s}"><div class="row" style="justify-content:space-between"><span class="num">#${t.number}</span><span class="muted">${fdt(t.created_at)}</span></div>
-    <b>${esc(t.member_name)}</b>${t.scheduled_time?` · <span class="tag">להכין ל-${esc(t.scheduled_time)}</span>`:''}<ul>${t.items.map(i=>`<li>${esc(i.name)} × ${i.qty}</li>`).join('')}</ul>
-    <div class="row"><button class="btn pri sm" data-act="kmove" data-id="${esc(t.id)}" data-s="${next[s][0]}">${next[s][1]}</button>${s==='new'?`<button class="btn sm" data-act="kmove" data-id="${esc(t.id)}" data-s="cancelled">ביטול</button>`:''}</div></div>`).join('')||'<p class="muted">אין</p>'}</div>`}).join('')}</div></section>`)}
-document.addEventListener('submit',async e=>{if(e.target.id!=='kloginf')return;e.preventDefault();const v=Object.fromEntries(new FormData(e.target));
-  try{const r=await rpc('kitchen_login',{p_password:v.password});try{sessionStorage.setItem('kt',r.token)}catch(_){}render()}catch(err){$('#ferr').textContent=errMsg(err)}});
-
 /* ---------- admin ---------- */
 const ATABS=[['dash','לוח בקרה'],['products','מוצרים'],['cats','קטגוריות'],['members','מנויים'],['orders','הזמנות'],['kitchen','מטבח'],['log','יומן']];
 async function adminView(sub){
@@ -480,11 +465,9 @@ const AV={
     const since=ks.purchases_audited_at,pend=os.filter(o=>!since||o.created_at>since);
     return `<div class="panel" style="margin-bottom:12px"><b>בדיקת רכישות:</b> ${pend.length} הזמנות בסך ${ils(pend.reduce((s,o)=>s+ +o.total,0))} מאז הבדיקה האחרונה${since?' ('+fdt(since)+')':''}. <button class="btn sm pri" data-act="audit">סימון שנבדק עד עכשיו</button></div>
     <div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>מה</th><th class="n">סכום</th><th></th></tr></thead><tbody>${os.map(o=>`<tr${since&&o.created_at<=since?' class="muted"':''}><td>${fdt(o.created_at)}</td><td>${esc(o.member_name)}</td><td>${o.items.map(i=>esc(i.name)+(i.qty>1?' ×'+i.qty:'')).join(', ')}</td><td class="n">${ils(o.total)}</td><td>${!since||o.created_at>since?'<span class="tag">חדש</span>':''}</td></tr>`).join('')}</tbody></table></div>`},
-  async kitchen(){const s=await q(sb.from('kitchen_settings').select('*').single());
-    return `<div class="panel"><form class="form" id="ksetf"><label class="row" style="color:var(--ink)"><input type="checkbox" name="manual_closed" style="width:22px;min-height:0" ${s.manual_closed?'checked':''}> המטבח סגור ידנית</label>
-    <label class="row" style="color:var(--ink)"><input type="checkbox" name="use_hours" style="width:22px;min-height:0" ${s.use_hours?'checked':''}> לפתוח ולסגור לפי שעות</label>
-    <div class="row"><label>פתיחה<input type="time" name="open_time" value="${esc(s.open_time)}"></label><label>סגירה<input type="time" name="close_time" value="${esc(s.close_time)}"></label></div><button class="btn pri">שמירה</button></form></div>
-    <h3>סיסמת המטבח</h3><p class="muted">עובדי המטבח נכנסים ל-<b dir="ltr">${esc(siteUrl())}#kitchen</b> עם הסיסמה הזו, בלי חשבון. החלפת סיסמה מנתקת את כל מי שמחובר למטבח.</p><button class="btn" data-act="kpass">קביעת סיסמה חדשה</button>`},
+  async kitchen(){return `<div class="panel" style="display:grid;gap:12px;max-width:620px"><h3 style="margin:0">המטבח עבר לאפליקציה של הטבחים</h3>
+    <p class="muted" style="margin:0">טבחים, מנות ותשלום לטבח, שעות עבודה ומשמרות, הזמנות בזמן אמת ודוחות. המטבח פתוח ללקוחות כשיש טבח במשמרת. כאן נשאר רק הסימון "מוצר מטבח" במוצרים.</p>
+    <div class="row"><a class="btn pri" href="kitchen/#admin" target="_blank" rel="noopener">לניהול המטבח ←</a><span class="kick" style="background:var(--soft);border-color:var(--line)"><i class="dot${KS&&KS.open?'':' off'}"></i>${KS&&KS.open?'פתוח עכשיו'+(KS.until?' עד '+esc(KS.until):''):'סגור עכשיו'+(KS&&KS.next?' · נפתח ב-'+esc(KS.next):'')}</span></div></div>`},
   async log(){const G=LOGF.type,QS=LOGF.q.trim(),types=LOGT[G]?LOGT[G].a:null;
     let qy=sb.from('audit_log').select('*').order('created_at',{ascending:false}).range(0,LOGF.n);
     if(types)qy=qy.in('action',types);if(QS){const z=QS.replace(/[%,()*"\\]/g,' ');qy=qy.or(`target.ilike."%${z}%",actor_email.ilike."%${z}%"`)}
@@ -496,9 +479,6 @@ const AV={
     ${more?`<div style="text-align:center;margin-top:14px"><button class="btn" data-act="logmore">להציג עוד</button></div>`:''}
     <p class="muted" style="font-size:13px;margin-top:14px">היומן נשמר לתמיד בשרת. מוצגות ${l.length} פעולות${more?' (יש עוד)':''}.</p>`}
 };
-document.addEventListener('submit',async e=>{if(e.target.id!=='ksetf')return;e.preventDefault();const f=new FormData(e.target);
-  try{await q(sb.from('kitchen_settings').update({manual_closed:f.has('manual_closed'),use_hours:f.has('use_hours'),open_time:f.get('open_time'),close_time:f.get('close_time')}).eq('id',1));KS=await rpc('kitchen_status');toast('נשמר · המטבח '+(KS.open?'פתוח':'סגור'))}catch(err){toast(errMsg(err))}});
-
 /* ---------- product photos ---------- */
 const BUCKET='products',PUB=SB_URL+'/storage/v1/object/public/'+BUCKET+'/';
 async function squareImage(file,size=800){
@@ -549,10 +529,7 @@ const A={
   eye(_,b){const i=b.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'הסתר':'הצג';b.setAttribute('aria-label',show?'הסתרת הסיסמה':'הצגת הסיסמה')},
   async logout(){await sb.auth.signOut();USER=null;ADMIN=false;ME=null;location.hash='shop';render()},
   klogout(){try{sessionStorage.removeItem('kt')}catch(e){}render()},
-  async ktoggle(v){try{KS=await rpc('kitchen_set_open',{p_token:KT(),p_closed:v==='1'});render()}catch(e){toast(errMsg(e))}},
-  async kmove(id,b){b.disabled=true;try{await rpc('kitchen_update_ticket',{p_token:KT(),p_id:id,p_status:b.dataset.s});render()}catch(e){toast(errMsg(e));b.disabled=false}},
   async audit(){await q(sb.from('kitchen_settings').update({purchases_audited_at:new Date().toISOString()}).eq('id',1));toast('סומן כנבדק');render()},
-  kpass(){dlg(`<h3 style="margin-top:0">סיסמה חדשה למטבח</h3><label>סיסמה (6 תווים לפחות)<input name="pw" minlength="6" required autocomplete="new-password"></label>`,async v=>{await rpc('admin_set_kitchen_password',{p_password:v.pw});toast('סיסמת המטבח נשמרה')})},
   async pedit(id){const p=id?PRODUCTS.find(x=>x.id===id)||(await q(sb.from('products').select('*').eq('id',id).single())):{name:'',price:'',member_price:null,category_id:CATS[0]?.id,stock:-1,active:true,is_kitchen:false,sort_order:0,description:'',image_url:''};
     dlg(`<h3 style="margin-top:0">${id?'עריכת מוצר':'מוצר חדש'}</h3><div class="form"><label>שם<input name="name" required value="${esc(p.name)}"></label><div class="row"><label style="flex:1">מחיר<input name="price" inputmode="decimal" required value="${esc(p.price)}"></label><label style="flex:1">מחיר מנוי (לא חובה)<input name="member_price" inputmode="decimal" value="${esc(p.member_price??'')}"></label></div>
       <label>קטגוריה<select name="category_id"><option value="">ללא</option>${CATS.map(c=>`<option value="${esc(c.id)}"${c.id===p.category_id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
@@ -583,14 +560,14 @@ const A={
 
 /* ---------- render ---------- */
 let rendering=0;
-async function render(){const my=++rendering,{v,sub}=route();clearInterval(kTimer);
+async function render(){const my=++rendering,{v,sub}=route();
   if(recovery&&v!=='reset'){location.hash='reset';return}
   const n=cartCount();
   $('#nav').innerHTML=`<a href="#shop" class="${v==='shop'?'on':''}">חנות</a>${ADMIN?`<a href="#admin" class="${v==='admin'?'on':''}">ניהול</a>`:''}${USER?`<a href="#me" class="${v==='me'?'on':''} pill">${ME?`<i data-bal>${ils(ME.balance)}</i>`:'החשבון שלי'}</a>`:`<a href="#login" class="${v==='login'?'on':''}">התחברות</a><a href="#register" class="pill">הרשמה</a>`}<a href="#cart" class="cartbtn" aria-label="הסל">${ICON.cart}<i id="navcount"${n?'':' hidden'}>${n}</i></a>`;
   let html;try{html=v==='cart'?cartView():v==='done'?doneView():v==='login'?(USER?(location.hash='me',''):loginView()):v==='register'?(USER?(location.hash='me',''):registerView()):v==='forgot'?forgotView():v==='reset'?resetView()
-    :v==='me'?await meView():v==='kitchen'?await kitchenView():v==='admin'?await adminView(sub):shopView()}catch(e){html=W(`<div class="notice" style="margin-top:24px">שגיאה: ${esc(errMsg(e))}</div>`)}
+    :v==='me'?await meView():v==='kitchen'?(location.replace('kitchen/'),''):v==='admin'?await adminView(sub):shopView()}catch(e){html=W(`<div class="notice" style="margin-top:24px">שגיאה: ${esc(errMsg(e))}</div>`)}
   if(my!==rendering)return;const y=scrollY;$('#app').innerHTML=html;scrollTo(0,y);fcart();
-  document.querySelector('footer').hidden=['login','register','forgot','reset'].includes(v)||(v==='kitchen'&&!KT());
+  document.querySelector('footer').hidden=['login','register','forgot','reset'].includes(v);
   trkStop();if((v==='done'||v==='me')&&$('#trks'))trkPoll();
   if(!USER)balFor=null;else if(ME&&balFor!==USER.id){balFor=USER.id;countUp(+ME.balance||0)}}
 /* balance counts up from 0 once per visit / sign-in */
