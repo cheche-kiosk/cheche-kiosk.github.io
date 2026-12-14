@@ -116,6 +116,9 @@ dialog h3{margin:0 0 16px;font-size:22px}
 .join b{display:block;font-size:16px}.join span{color:var(--mute);font-size:14px}
 .wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;background:#1fa855;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}.wa:hover{background:#178a45}
 .spam{background:light-dark(#fff6e0,#2b2208);border:2px solid var(--amber);border-radius:16px;padding:14px 16px}.spam b{color:light-dark(#8a5a00,#ffd166);font:800 19px Rubik}
+.appbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;background:transparent;border:1.5px dashed var(--line);color:var(--night2);border-radius:999px;padding:0 16px;font:700 15px Heebo,sans-serif;cursor:pointer}.appbtn:hover{border-color:var(--night2)}
+.isteps{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}.isteps li{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px}
+.isteps li::before{counter-increment:s;content:counter(s);flex:none;width:28px;height:28px;border-radius:99px;background:var(--night);color:var(--lime);display:grid;place-items:center;font:800 14px Rubik}
 .gate{max-width:540px;margin:clamp(10px,5vh,50px) auto 0;display:grid;gap:14px;text-align:center;justify-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:26px;padding:clamp(26px,5vw,44px)}
 .gate .gi{width:92px;height:92px;border-radius:28px;background:var(--lime);display:grid;place-items:center;font-size:50px;line-height:1}
 .gate h2{font:800 clamp(24px,3vw,30px) Rubik;margin:4px 0 0}.gate p{margin:0;color:var(--mute)}.gate .wa{width:100%;max-width:320px}
@@ -330,7 +333,7 @@ const poster=()=>`<aside class="poster"><h1>המטבח של<br><em>הקיוסק.
 const authShell=inner=>`<div class="auth">${poster()}<div class="formside"><div class="fcard">${inner}</div></div></div>`;
 function loginView(){return authShell(`<h2>כניסה לטבחים</h2><p class="sub">עם המייל והסיסמה שנרשמתם איתם.</p><form id="lf" class="form"><label>מייל<input name="email" type="email" required autocomplete="email" dir="ltr" placeholder="name@example.com"></label><label>סיסמה<input name="password" type="password" required autocomplete="current-password"></label><p class="err" id="ferr"></p><button class="btn pri big">כניסה</button></form>
   <p class="alt"><a href="#forgot">שכחתי סיסמה</a> · <a href="#register">פעם ראשונה? הרשמה</a></p>
-  <div class="join"><div><b>רוצים לעבוד אצלנו כטבחים?</b><span>שלחו הודעה ליוסי, והוא יוסיף אתכם.</span></div><a class="wa" href="${WA_JOB}" target="_blank" rel="noopener">${WA_SVG}ווטסאפ ליוסי</a></div>`)}
+  <div class="join"><div><b>רוצים לעבוד אצלנו כטבחים?</b><span>שלחו הודעה ליוסי, והוא יוסיף אתכם.</span></div><a class="wa" href="${WA_JOB}" target="_blank" rel="noopener">${WA_SVG}ווטסאפ ליוסי</a></div>${standalone?'':`<button type="button" class="appbtn" data-act="install">${IC.dl}להתקנת אפליקציית המטבח בטלפון</button>`}`)}
 function registerView(){return authShell(`<h2>הרשמה</h2><p class="sub">נרשמים עם המייל שנתתם ליוסי. אחרי האישור במייל תוכלו להיכנס.</p><form id="rf" class="form"><label>מייל<input name="email" type="email" required autocomplete="email" dir="ltr" placeholder="name@example.com"></label><label>סיסמה (8 תווים לפחות)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><p class="err" id="ferr"></p><button class="btn pri big">הרשמה</button></form><p class="alt">כבר רשומים? <a href="#login">כניסה</a></p>`)}
 function forgotView(){return authShell(`<h2>שכחתי סיסמה</h2><p class="sub">נשלח למייל קישור לבחירת סיסמה חדשה.</p><form id="ff" class="form"><label>מייל<input name="email" type="email" required dir="ltr" placeholder="name@example.com"></label><p class="err" id="ferr"></p><button class="btn pri big">שלחו לי קישור</button></form><p class="alt"><a href="#login">חזרה לכניסה</a></p>`)}
 function resetView(){return authShell(`<h2>סיסמה חדשה</h2><p class="sub">בחרו סיסמה של 8 תווים לפחות.</p><form id="pf" class="form"><label>סיסמה חדשה<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><p class="err" id="ferr"></p><button class="btn pri big">שמירה</button></form>`)}
@@ -591,10 +594,11 @@ let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDef
 /* ---------------- shell ---------------- */
 function navUpdate(){const v=route().v,nw=KDS?KDS.tickets.filter(t=>t.status==='new').length:0;
   const out=USER?`<button class="hbtn" data-act="logout" title="יציאה" aria-label="יציאה">${IC.out}</button>`:'';
-  if(!USER||!canKitchen()){$('#nav').innerHTML=$('#bnav').innerHTML=$('#shiftpill').innerHTML='';$('#bnav').hidden=true;$('#hacts').innerHTML=out;return}
+  const inst=standalone?'':`<button class="hbtn" data-act="install" title="התקנת האפליקציה" aria-label="התקנת האפליקציה">${IC.dl}</button>`;
+  if(!USER||!canKitchen()){$('#nav').innerHTML=$('#bnav').innerHTML=$('#shiftpill').innerHTML='';$('#bnav').hidden=true;$('#hacts').innerHTML=inst+out;return}
   const html=[['kds','הזמנות'],['shifts','משמרות'],['dishes','מנות'],...(isCook()?[['earn','רווחים']]:[]),...(isAdmin()?[['admin','ניהול']]:[])].map(([k,l])=>`<a href="#${k}" class="${v===k?'on':''}"${v===k?' aria-current="page"':''}><span class="ni">${IC[k]}</span><span>${l}</span>${k==='kds'&&nw?`<i class="badge">${nw}</i>`:''}</a>`).join('');
   $('#nav').innerHTML=$('#bnav').innerHTML=html;$('#bnav').hidden=false;
-  $('#hacts').innerHTML=`${deferredInstall&&!standalone?`<button class="hbtn" data-act="install" title="התקנת האפליקציה" aria-label="התקנת האפליקציה">${IC.dl}</button>`:''}${out}`;
+  $('#hacts').innerHTML=inst+out;
   const st=CM.status||{};$('#shiftpill').innerHTML=`<span class="shiftpill" title="${CM.on_shift?'במשמרת':st.open?'המטבח פתוח':'לא במשמרת'}"><i class="dot${CM.on_shift?'':' off'}"></i><span>${CM.on_shift?'במשמרת':st.open?'המטבח פתוח':'לא במשמרת'}</span></span>`}
 async function render(){const r=route();let v=r.v,html='';
   if(recovery&&v!=='reset')location.hash=v='reset';
@@ -653,7 +657,11 @@ const A={
   stup(b){const i=+b.dataset.id;if(!i)return;const all=$$('#sted textarea').map(t=>({t:t.value}));[all[i-1],all[i]]=[all[i],all[i-1]];$('#sted').outerHTML=stepsEditor(all)},
   per(b){PER.k=b.dataset.id;render()},grp(b){RP.g=b.dataset.id;render()},csv,
   cedit(b){cookDialog(b.dataset.id)},
-  async install(){if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;navUpdate()}}};
+  async install(){if(deferredInstall){deferredInstall.prompt();const c=await deferredInstall.userChoice;deferredInstall=null;navUpdate();if(c&&c.outcome==='accepted')toast('מעולה! האייקון "מטבח" יופיע במסך הבית');return}
+    const samsung=/SamsungBrowser/i.test(navigator.userAgent),android=/android/i.test(navigator.userAgent);
+    dlg(`<h3>התקנת אפליקציית המטבח</h3>${isIOS?`<ol class="isteps"><li><span>פותחים את הכתובת הזו בספארי</span></li><li><span>לוחצים על <b>שיתוף</b> ⬆️</span></li><li><span>בוחרים <b>"הוספה למסך הבית"</b> ואז <b>"הוסף"</b></span></li></ol>`
+      :`<ol class="isteps">${samsung?'<li><span>לוחצים על התפריט ☰ למטה</span></li><li><span>בוחרים <b>"הוספת דף אל"</b> ואז <b>"מסך הבית"</b></span></li>':'<li><span>לוחצים על התפריט <b>⋮</b> למעלה בכרום</span></li><li><span>בוחרים <b>"התקנת אפליקציה"</b> (או <b>"הוספה למסך הבית"</b> ואז <b>"התקנה"</b>)</span></li>'}<li><span>האייקון <b>"מטבח"</b> יופיע במסך הבית</span></li></ol>
+      ${android?'<p class="notice info" style="margin:14px 0 0">הדף נפתח בתוך אפליקציית הקיוסק? מחקו את אייקון הקיוסק מהמסך, פתחו את <b dir="ltr">cheche-kiosk.github.io/kitchen</b> בכרום והתקינו. אחר כך התקינו שוב את הקיוסק מהאתר שלו.</p>':''}`}`,null,'',{cancel:'הבנתי'})}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(!f)return;e.preventDefault();f(b)});
 addEventListener('hashchange',()=>{if($('#dlg').open)$('#dlg').close();render()});
 
