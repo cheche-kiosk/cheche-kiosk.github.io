@@ -6,6 +6,12 @@
 <title>קיוסק הישיבה</title>
 <meta name="description" content="קיוסק הישיבה: שתייה, חטיפים ומטבח. מזמינים מהטלפון ומשלמים מהיתרה, בלי מזומן ובלי תור.">
 <meta name="theme-color" content="#003a32">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הקיוסק">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23003a32'/%3E%3Crect x='18' y='10' width='28' height='44' rx='6' fill='%23d4f36b'/%3E%3Crect x='18' y='28' width='28' height='3' fill='%23003a32'/%3E%3Crect x='38' y='15' width='3' height='8' rx='1.5' fill='%23003a32'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
@@ -31,7 +37,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--night
 .hd nav a{color:#d9ece5;text-decoration:none;padding:8px 14px;border-radius:99px;font-weight:500;font-size:15px;white-space:nowrap}
 .hd nav a.on,.hd nav a:hover{background:#ffffff1c;color:#fff}
 .hd nav a.pill{background:var(--lime);color:var(--night);font-weight:700}
-[data-bal]{font-variant-numeric:tabular-nums;display:inline-block}.balpop{animation:balpop .5s ease-out}
+i[data-bal]{font:inherit;color:inherit;font-variant-numeric:tabular-nums;display:inline-block}.balpop{animation:balpop .5s ease-out}
 @keyframes balpop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.balpop{animation:none}}
 .cartbtn{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:99px;background:#ffffff1c;text-decoration:none;color:#fff}
@@ -46,6 +52,12 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--night
 .hero h1 em{font-style:normal;color:var(--lime)}
 .hero p.lead{font-size:clamp(16px,1.6vw,19px);color:#cfe3dc;max-width:34em;margin:0 0 22px}
 .ctas{display:flex;gap:10px;flex-wrap:wrap}
+.appbtn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:transparent;border:1px dashed #ffffff55;color:#e7f3ee;border-radius:999px;padding:8px 16px 8px 14px;font:600 14px Heebo,sans-serif;cursor:pointer}
+.appbtn:hover{border-color:var(--lime);color:var(--lime)}.appbtn svg{flex:none}
+.standalone .appbtn,.standalone .ftapp{display:none}
+.isteps{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none;counter-reset:s}.isteps li{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px}
+.isteps li::before{counter-increment:s;content:counter(s);flex:none;width:28px;height:28px;border-radius:99px;background:var(--night);color:var(--lime);display:grid;place-items:center;font:800 14px Rubik}
+.isteps svg{vertical-align:-5px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px Heebo;min-height:48px;padding:10px 22px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-1px)}.btn:active{transform:none}
 .btn.lime{background:var(--lime);color:var(--night);border-color:var(--lime);box-shadow:0 8px 24px #d4f36b40}
@@ -125,7 +137,16 @@ h2.t{font:800 clamp(26px,3.4vw,36px) Rubik;margin:0 0 16px}
 /* tables, admin, kitchen */
 table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute);font-weight:500}
 td.n,th.n{text-align:end;white-space:nowrap}.scroll{overflow-x:auto}.neg{color:var(--coral)}.pos{color:var(--ok)}.muted{color:var(--mute)}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:18px;scrollbar-width:none}.tabs a{flex:none;padding:9px 16px;border-radius:99px;background:var(--paper);border:1.5px solid var(--line);text-decoration:none;font-weight:700}.tabs a.on{background:var(--night);border-color:var(--night);color:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:18px;scrollbar-width:none}
+.logbar{display:grid;gap:10px;margin-bottom:6px}.lchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.lchip{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 14px Heebo,sans-serif;cursor:pointer;white-space:nowrap}.lchip.on{background:var(--night);border-color:var(--night);color:var(--lime)}
+.lsearch{display:flex;gap:8px}.lsearch input{flex:1}
+.lday{display:flex;justify-content:space-between;align-items:baseline;margin:20px 4px 8px;font-size:16px}.lday span{font:500 13px Heebo,sans-serif;color:var(--mute)}
+.lgrp{padding:4px 14px}.lrow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.lrow:last-child{border-bottom:0}
+.lic{flex:none;width:36px;height:36px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:17px}
+.lrow.bad .lic{background:#ff6b4a22}.lrow.bad .lt b{color:var(--coral)}.lrow.warn .lic{background:#f5b40022}
+.lmain{flex:1;min-width:0}.lt{font-size:15px}.ld{font-size:14px;color:var(--ink);opacity:.85;margin-top:2px;overflow-wrap:anywhere}.lm{font-size:12.5px;color:var(--mute);margin-top:3px}
+.lamt{flex:none;font:800 17px Rubik;white-space:nowrap;padding-top:6px}.tabs a{flex:none;padding:9px 16px;border-radius:99px;background:var(--paper);border:1.5px solid var(--line);text-decoration:none;font-weight:700}.tabs a.on{background:var(--night);border-color:var(--night);color:#fff}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:14px}
 .kpi{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:16px}.kpi span{display:block;font-size:14px;color:var(--mute)}.kpi b{font:800 28px Rubik;white-space:nowrap}
 .bars{display:grid;gap:8px}.brow{display:grid;grid-template-columns:64px minmax(0,1fr) 80px;gap:10px;align-items:center;font-size:14px}.brow i{display:block;height:14px;border-radius:7px;background:var(--night2)}
@@ -153,7 +174,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 100px;color:var(--mute);f
  <nav id="nav"></nav>
 </div></header>
 <main id="app"><div class="wrap" style="padding:60px 0;color:var(--mute)">טוען…</div></main>
-<footer><div class="wrap"><span>© קיוסק הישיבה</span><span><a href="#kitchen">כניסת צוות מטבח</a> · <a href="#admin">ניהול</a></span></div></footer>
+<footer><div class="wrap"><span>© קיוסק הישיבה</span><span><a href="#" class="ftapp" data-act="install">התקנת האפליקציה</a> · <a href="#kitchen">כניסת צוות מטבח</a> · <a href="#admin">ניהול</a></span></div></footer>
 <div id="fcart"></div>
 <dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -222,10 +243,10 @@ const cartTotal=()=>cartItems().reduce((s,x)=>s+priceOf(x.p)*x.qt,0);
 const saveCart=()=>{ss.set('cart',CART);fcart()};
 function heroHtml(){const hasK=PRODUCTS.some(p=>p.is_kitchen&&p.active);
   const status=hasK?`<span class="kick"><i class="dot${KS.open?'':' off'}"></i>${KS.open?'המטבח פתוח עכשיו':'המטבח סגור כרגע'}${KS.use_hours?` · ${esc(KS.open_time)}–${esc(KS.close_time)}`:''}</span>`:`<span class="kick"><i class="dot"></i>בלי מזומן · משלמים מהיתרה</span>`;
-  const side=USER&&ME?`<div class="wallet"><span>שלום ${esc(ME.full_name)}, היתרה שלך</span><b><span data-bal>${ils(ME.balance)}</span></b></div>`
+  const side=USER&&ME?`<div class="wallet"><span>שלום ${esc(ME.full_name)}, היתרה שלך</span><b><i data-bal>${ils(ME.balance)}</i></b></div>`
     :USER?`<div class="notice" style="margin:0;max-width:30em">החשבון שלך עוד לא מחובר לכרטיס מנוי. בקש מהמנהל לחבר אותו, ואז תוכל לקנות.</div>`
     :`<div class="ctas"><a class="btn lime" href="#register">הרשמה בחינם</a><a class="btn ghost" href="#login">כבר רשום? התחברות</a></div>`;
-  return `<section class="hero"><div class="wrap"><div>${status}<h1>השתייה הקרה שלך,<br><em>בלחיצה אחת.</em></h1><p class="lead">בוחרים מהטלפון, משלמים מהיתרה ואוספים מהמקרר. בלי מזומן, בלי עודף ובלי לחפש מי אחראי על הקופה.</p>${side}</div><div class="art">${FRIDGE}</div></div></section>`}
+  return `<section class="hero"><div class="wrap"><div>${status}<h1>השתייה הקרה שלך,<br><em>בלחיצה אחת.</em></h1><p class="lead">בוחרים מהטלפון, משלמים מהיתרה ואוספים מהמקרר. בלי מזומן, בלי עודף ובלי לחפש מי אחראי על הקופה.</p>${side}<div><button class="appbtn" data-act="install"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg>להוריד את האפליקציה של הקיוסק</button></div></div><div class="art">${FRIDGE}</div></div></section>`}
 function shopView(){
   let list=PRODUCTS.filter(p=>p.active&&(!FILTER.cat||p.category_id===FILTER.cat)&&(!FILTER.q||p.name.includes(FILTER.q)));
   if(FILTER.sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'he'));if(FILTER.sort==='price_asc')list.sort((a,b)=>priceOf(a)-priceOf(b));if(FILTER.sort==='price_desc')list.sort((a,b)=>priceOf(b)-priceOf(a));
@@ -261,7 +282,7 @@ const TKS={new:'התקבלה',preparing:'בהכנה',ready:'מוכנה לאיס�
 async function meView(){if(!USER)return loginView();
   if(!ME)return W(`<section class="sec"><h2 class="t">החשבון שלי</h2><p>${esc(USER.email)}</p><div class="notice">החשבון עוד לא מחובר לכרטיס מנוי. בקש מהמנהל לחבר אותו.</div><button class="btn" data-act="logout">התנתקות</button></section>`);
   const [tx,tk]=await Promise.all([q(sb.from('transactions').select('*').eq('member_id',ME.id).order('created_at',{ascending:false}).limit(60)),q(sb.from('kitchen_tickets').select('*').in('status',['new','preparing','ready']).order('created_at',{ascending:false}))]);
-  return W(`<section class="sec"><h2 class="t">שלום ${esc(ME.full_name)}</h2><div class="kpis"><div class="kpi"><span>יתרה</span><b style="color:var(--ok)"><span data-bal>${ils(ME.balance)}</span></b></div><div class="kpi"><span>מספר כרטיס</span><b>${esc(ME.card_number||'—')}</b></div></div>
+  return W(`<section class="sec"><h2 class="t">שלום ${esc(ME.full_name)}</h2><div class="kpis"><div class="kpi"><span>יתרה</span><b style="color:var(--ok)"><i data-bal>${ils(ME.balance)}</i></b></div><div class="kpi"><span>מספר כרטיס</span><b>${esc(ME.card_number||'—')}</b></div></div>
   ${tk.length?`<h3>הזמנות מטבח פתוחות</h3>${tk.map(t=>`<div class="panel" style="margin-bottom:10px"><b>#${t.number}</b> · ${esc(TKS[t.status])} · ${t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>`).join('')}`:''}
   <h3>התנועות שלי</h3>${tx.length?`<div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>פירוט</th><th class="n">סכום</th><th class="n">יתרה אחרי</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${fdt(t.created_at)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${t.amount>0?'+':''}${ils(t.amount)}</td><td class="n">${ils(t.balance_after)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">אין עדיין תנועות</div>'}
   <p style="margin-top:22px"><span class="muted">${esc(USER.email)}</span> · <button class="btn sm" data-act="logout">התנתקות</button></p></section>`)}
@@ -311,6 +332,20 @@ async function adminView(sub){
   if(!ADMIN)return W(`<section class="sec"><h2 class="t">אין הרשאה</h2><p>החשבון ${esc(USER.email)} הוא לא אדמין.</p></section>`);
   sub=sub||'dash';const body=await (AV[sub]||AV.dash)();
   return W(`<section class="sec"><h2 class="t">ניהול</h2><div class="tabs">${ATABS.map(([k,l])=>`<a href="#admin/${k}" class="${k===sub?'on':''}">${l}</a>`).join('')}</div>${body}</section>`)}
+const LOGF={type:'all',q:'',n:100,last:[]};
+const LOGT={all:{l:'הכול'},money:{l:'כסף',a:['balance_adjusted']},members:{l:'מנויים',a:['member_deleted','member_created','member_updated']},kitchen:{l:'מטבח',a:['kitchen_settings_updated','kitchen_login_success','kitchen_password_changed']},security:{l:'אבטחה',a:['kitchen_login_failed','admin_login_failed','kitchen_password_changed']}};
+const LOGI={balance_adjusted:['💰','עדכון יתרה',''],member_deleted:['🗑️','מחיקת מנוי','warn'],kitchen_settings_updated:['⚙️','שינוי הגדרות המטבח',''],kitchen_login_success:['🍳','כניסה למטבח',''],kitchen_login_failed:['⚠️','ניסיון כניסה כושל למטבח','bad'],admin_login_failed:['⚠️','ניסיון כניסה כושל לניהול','bad'],kitchen_password_changed:['🔑','הוחלפה סיסמת המטבח','warn']};
+const KSF={manual_closed:'סגירה ידנית',use_hours:'שעות פעילות',open_time:'שעת פתיחה',close_time:'שעת סגירה'};
+const logWho=e=>!e?'':(USER&&e===USER.email?'אתה':e);
+const logDet=a=>{const d=a.details;if(a.action==='balance_adjusted'&&d&&typeof d==='object'){const m=+d.amount||0;return {who:a.target,amt:m,txt:(d.note?'„'+d.note+'”':'')+(d.balance_after!=null?(d.note?' · ':'')+'יתרה אחרי: '+ils(d.balance_after):'')}}
+  if(a.action==='kitchen_settings_updated'){const f=typeof d==='string'?d.split(','):d&&typeof d==='object'?Object.keys(d):[];return {txt:f.map(x=>KSF[x.trim()]||x).filter(Boolean).join(', ')}}
+  if(a.action==='member_deleted')return {txt:/^[0-9a-f]{20,}$/i.test(a.target||'')?'':a.target||''};
+  if(/login/.test(a.action))return {txt:''};
+  return {who:a.target,txt:d&&typeof d==='object'?Object.entries(d).map(([k,v])=>k+': '+v).join(' · '):d||''}};
+const logRow=a=>{const [ic,lab,tone]=LOGI[a.action]||['•',a.action,''],x=logDet(a),who=logWho(a.actor_email);
+  return `<div class="lrow ${tone}"><div class="lic">${ic}</div><div class="lmain"><div class="lt"><b>${esc(lab)}</b>${x.who?` · ${esc(x.who)}`:''}</div>${x.txt?`<div class="ld">${esc(x.txt)}</div>`:''}<div class="lm">${new Date(a.created_at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}${who?' · '+esc(who):''}</div></div>${x.amt!=null?`<div class="lamt ${x.amt<0?'neg':'pos'}">${x.amt>0?'+':''}${ils(x.amt)}</div>`:''}</div>`};
+const dayLabel=s=>{const d=new Date(s),t=new Date();t.setHours(0,0,0,0);const x=new Date(d);x.setHours(0,0,0,0);const diff=Math.round((t-x)/864e5);
+  const full=d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',...(d.getFullYear()!==t.getFullYear()?{year:'numeric'}:{})});return diff===0?'היום · '+full:diff===1?'אתמול · '+full:full};
 const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()};
 const txTable=tx=>`<div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>פירוט</th><th class="n">סכום</th><th class="n">יתרה אחרי</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${fdt(t.created_at)}</td><td>${esc(t.member_name)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${t.amount>0?'+':''}${ils(t.amount)}</td><td class="n">${ils(t.balance_after)}</td></tr>`).join('')}</tbody></table></div>`;
 const AV={
@@ -337,9 +372,16 @@ const AV={
     <label class="row" style="color:var(--ink)"><input type="checkbox" name="use_hours" style="width:22px;min-height:0" ${s.use_hours?'checked':''}> לפתוח ולסגור לפי שעות</label>
     <div class="row"><label>פתיחה<input type="time" name="open_time" value="${esc(s.open_time)}"></label><label>סגירה<input type="time" name="close_time" value="${esc(s.close_time)}"></label></div><button class="btn pri">שמירה</button></form></div>
     <h3>סיסמת המטבח</h3><p class="muted">עובדי המטבח נכנסים ל-<b dir="ltr">${esc(siteUrl())}#kitchen</b> עם הסיסמה הזו, בלי חשבון. החלפת סיסמה מנתקת את כל מי שמחובר למטבח.</p><button class="btn" data-act="kpass">קביעת סיסמה חדשה</button>`},
-  async log(){const l=await q(sb.from('audit_log').select('*').order('created_at',{ascending:false}).limit(200));
-    const L={balance_adjusted:'עדכון יתרה',member_deleted:'מחיקת מנוי',kitchen_settings_updated:'הגדרות מטבח',kitchen_login_success:'כניסה למטבח',kitchen_login_failed:'ניסיון כניסה כושל למטבח',admin_login_failed:'ניסיון כניסת אדמין כושל',kitchen_password_changed:'החלפת סיסמת מטבח'};
-    return `<div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>פעולה</th><th>מי</th><th>על מה</th><th>פרטים</th></tr></thead><tbody>${l.map(a=>`<tr><td>${fdt(a.created_at)}</td><td>${esc(L[a.action]||a.action)}</td><td>${esc(a.actor_email||'')}</td><td>${esc(a.target||'')}</td><td style="font-size:13px">${esc(a.details?JSON.stringify(a.details):'')}</td></tr>`).join('')}</tbody></table></div>`}
+  async log(){const G=LOGF.type,QS=LOGF.q.trim(),types=LOGT[G]?LOGT[G].a:null;
+    let qy=sb.from('audit_log').select('*').order('created_at',{ascending:false}).range(0,LOGF.n);
+    if(types)qy=qy.in('action',types);if(QS){const z=QS.replace(/[%,()*"\\]/g,' ');qy=qy.or(`target.ilike."%${z}%",actor_email.ilike."%${z}%"`)}
+    const rows=await q(qy),more=rows.length>LOGF.n,l=rows.slice(0,LOGF.n);LOGF.last=l;
+    const days={};for(const a of l){const k=dayKey(a.created_at);(days[k]=days[k]||[]).push(a)}
+    return `<div class="logbar"><div class="lchips">${Object.entries(LOGT).map(([k,t])=>`<button class="lchip${k===G?' on':''}" data-act="logt" data-id="${k}">${t.l}</button>`).join('')}</div>
+    <div class="lsearch"><input type="search" id="logq" placeholder="חיפוש לפי שם מנוי או מייל…" value="${esc(LOGF.q)}" aria-label="חיפוש ביומן"><button class="btn sm" data-act="logcsv">הורדה לאקסל</button></div></div>
+    ${l.length?Object.values(days).map(g=>`<h3 class="lday">${dayLabel(g[0].created_at)}<span>${g.length} פעולות</span></h3><div class="panel lgrp">${g.map(logRow).join('')}</div>`).join(''):`<div class="panel muted" style="text-align:center">${QS||types?'לא נמצאו פעולות שמתאימות לחיפוש.':'עוד אין פעולות ביומן.'}</div>`}
+    ${more?`<div style="text-align:center;margin-top:14px"><button class="btn" data-act="logmore">להציג עוד</button></div>`:''}
+    <p class="muted" style="font-size:13px;margin-top:14px">היומן נשמר לתמיד בשרת. מוצגות ${l.length} פעולות${more?' (יש עוד)':''}.</p>`}
 };
 document.addEventListener('submit',async e=>{if(e.target.id!=='ksetf')return;e.preventDefault();const f=new FormData(e.target);
   try{await q(sb.from('kitchen_settings').update({manual_closed:f.has('manual_closed'),use_hours:f.has('use_hours'),open_time:f.get('open_time'),close_time:f.get('close_time')}).eq('id',1));KS=await rpc('kitchen_status');toast('נשמר · המטבח '+(KS.open?'פתוח':'סגור'))}catch(err){toast(errMsg(err))}});
@@ -363,7 +405,27 @@ document.addEventListener('change',async e=>{if(e.target.id!=='pfile'||!e.target
   catch(err){toast('ההעלאה נכשלה: '+errMsg(err))}finally{app.classList.remove('upbusy')}});
 
 /* ---------- actions ---------- */
+/* installable app (PWA) */
+let installEvt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(isStandalone())document.documentElement.classList.add('standalone');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+addEventListener('appinstalled',()=>{installEvt=null;document.documentElement.classList.add('standalone');toast('האפליקציה הותקנה. אפשר לפתוח אותה ממסך הבית')});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const SHARE_I='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-8 4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+function installHelp(){const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(ua);
+  const steps=ios?(inApp||!/safari/i.test(ua)||/crios|fxios/i.test(ua)?['פותחים את הקישור הזה בדפדפן Safari','לוחצים על כפתור השיתוף '+SHARE_I+' בתחתית המסך','בוחרים <b>"הוסף למסך הבית"</b> ולוחצים "הוסף"']:['לוחצים על כפתור השיתוף '+SHARE_I+' בתחתית המסך','גוללים ובוחרים <b>"הוסף למסך הבית"</b>','לוחצים "הוסף". האייקון של הקיוסק יופיע במסך הבית'])
+    :inApp?['פותחים את הקישור בכרום (בתפריט ⋮ ← "פתח בדפדפן")','לוחצים שוב על "להוריד את האפליקציה"']
+    :['לוחצים על התפריט ⋮ של הדפדפן','בוחרים <b>"התקנת אפליקציה"</b> או <b>"הוספה למסך הבית"</b>','מאשרים. האייקון של הקיוסק יופיע במסך הבית'];
+  const f=$('#dlgf');f.innerHTML=`<h2 style="margin:0">האפליקציה של הקיוסק</h2><p class="sub" style="margin:6px 0 0">שלושה צעדים, בלי חנות אפליקציות ובלי להוריד קבצים.</p><ol class="isteps">${steps.map(x=>`<li><span>${x}</span></li>`).join('')}</ol><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn pri sm" value="cancel">הבנתי</button></div>`;
+  f.onsubmit=null;$('#dlg').showModal()}
 const A={
+  logt(k){LOGF.type=k;LOGF.n=100;render()},
+  logmore(){LOGF.n+=200;render()},
+  logcsv(){const l=LOGF.last||[];if(!l.length)return toast('אין מה להוריד');const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const rows=[['תאריך','שעה','פעולה','על מי','סכום','פרטים','בוצע על ידי'],...l.map(a=>{const d=new Date(a.created_at),x=logDet(a);return [d.toLocaleDateString('he-IL'),d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}),(LOGI[a.action]||[,a.action])[1],x.who||'',x.amt!=null?x.amt:'',x.txt||'',a.actor_email||'']})];
+    const blob=new Blob(['\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download='יומן-פעולות-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)},
+  async install(){if(isStandalone())return toast('האפליקציה כבר פתוחה');if(installEvt){const e=installEvt;installEvt=null;e.prompt();try{const r=await e.userChoice;if(r&&r.outcome==='accepted')toast('מתקינים…')}catch(_){}return}installHelp()},
   cat(id){FILTER.cat=id;render()},
   inc(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;const n=(CART[id]||0)+1;if(p.stock>=0&&n>p.stock)return toast('לא נשאר יותר במלאי');CART[id]=n;saveCart();render()},
   dec(id){CART[id]=Math.max(0,(CART[id]||0)-1);if(!CART[id])delete CART[id];saveCart();render()},
@@ -414,7 +476,7 @@ let rendering=0;
 async function render(){const my=++rendering,{v,sub}=route();clearInterval(kTimer);
   if(recovery&&v!=='reset'){location.hash='reset';return}
   const n=cartCount();
-  $('#nav').innerHTML=`<a href="#shop" class="${v==='shop'?'on':''}">חנות</a>${ADMIN?`<a href="#admin" class="${v==='admin'?'on':''}">ניהול</a>`:''}${USER?`<a href="#me" class="${v==='me'?'on':''} pill">${ME?`<span data-bal>${ils(ME.balance)}</span>`:'החשבון שלי'}</a>`:`<a href="#login" class="${v==='login'?'on':''}">התחברות</a><a href="#register" class="pill">הרשמה</a>`}<a href="#cart" class="cartbtn" aria-label="הסל">${ICON.cart}<i id="navcount"${n?'':' hidden'}>${n}</i></a>`;
+  $('#nav').innerHTML=`<a href="#shop" class="${v==='shop'?'on':''}">חנות</a>${ADMIN?`<a href="#admin" class="${v==='admin'?'on':''}">ניהול</a>`:''}${USER?`<a href="#me" class="${v==='me'?'on':''} pill">${ME?`<i data-bal>${ils(ME.balance)}</i>`:'החשבון שלי'}</a>`:`<a href="#login" class="${v==='login'?'on':''}">התחברות</a><a href="#register" class="pill">הרשמה</a>`}<a href="#cart" class="cartbtn" aria-label="הסל">${ICON.cart}<i id="navcount"${n?'':' hidden'}>${n}</i></a>`;
   let html;try{html=v==='cart'?cartView():v==='done'?doneView():v==='login'?(USER?(location.hash='me',''):loginView()):v==='register'?(USER?(location.hash='me',''):registerView()):v==='forgot'?forgotView():v==='reset'?resetView()
     :v==='me'?await meView():v==='kitchen'?await kitchenView():v==='admin'?await adminView(sub):shopView()}catch(e){html=W(`<div class="notice" style="margin-top:24px">שגיאה: ${esc(errMsg(e))}</div>`)}
   if(my!==rendering)return;const y=scrollY;$('#app').innerHTML=html;scrollTo(0,y);fcart();
@@ -432,6 +494,7 @@ async function pollTicket(id){const el=$('#tkst');if(!el)return;try{const t=awai
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();const f=A[b.dataset.act];if(f)f(b.dataset.id,b)});
 document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='logq'){clearTimeout(LOGF.h);LOGF.h=setTimeout(()=>{LOGF.q=t.value;LOGF.n=100;render().then(()=>{const i=$('#logq');if(i){i.focus();const n=i.value.length;i.setSelectionRange(n,n)}})},350)}
   if(t.id==='q'){FILTER.q=t.value.trim();const pos=t.selectionStart;render().then(()=>{const i=$('#q');if(i){i.focus();i.setSelectionRange(pos,pos)}})}
   if(t.dataset.meter!=null){const s=strength(t.value),m=t.closest('.field').querySelector('.meter i'),h=$('#pwhint');m.style.width=(s/4*100)+'%';m.style.background=['#ff6b4a','#ff6b4a','#f5b400','#7cc243','#0a7a52'][s];if(h)h.textContent=t.value.length<8?'8 תווים לפחות. כדאי לשלב אותיות, מספרים וסימן.':['','חלשה','סבירה','טובה','חזקה מאוד'][s]?'חוזק: '+['','חלשה','סבירה','טובה','חזקה מאוד'][s]:''}});
 document.addEventListener('change',e=>{if(e.target.id==='sort'){FILTER.sort=e.target.value;render()}});
