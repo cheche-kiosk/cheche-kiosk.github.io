@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>/* the kiosk app lives at /index.html so it does not swallow links to the cooks app in /kitchen/ */if(location.pathname==='/')location.replace('/index.html'+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>קיוסק הישיבה</title>
 <meta name="description" content="קיוסק הישיבה: שתייה, חטיפים ומטבח. מזמינים מהטלפון ומשלמים מהיתרה, בלי מזומן ובלי תור.">
@@ -427,7 +428,7 @@ const SPAM=`<div class="spam" role="note"><div class="sph"><span class="spi">!</
   <p class="spf">המייל יכול להגיע תוך כמה דקות. לא הגיע אחרי 10 דקות? נסו שוב.</p></div>`;
 const SPAM_SM=`<p class="spamsm"><b>שימו לב:</b> המייל מאיתנו מגיע בדרך כלל ל<b>ספאם</b>. אחרי השליחה חפשו שם.</p>`;
 const sentView=(title,body)=>W(`<section class="sec"><div class="panel sent" style="max-width:520px;margin:30px auto"><div class="ic">${ICON.mail}</div><h2 class="t" style="margin:0">${title}</h2><p class="muted" style="margin:0">${body}</p>${SPAM}<a class="btn" href="#login">להתחברות</a></div></section>`);
-const siteUrl=()=>location.origin+location.pathname;
+const siteUrl=()=>location.origin+'/';
 const strength=v=>{let s=0;if(v.length>=8)s++;if(v.length>=12)s++;if(/[a-zA-Zא-ת]/.test(v)&&/\d/.test(v))s++;if(/[^a-zA-Zא-ת0-9]/.test(v))s++;return s};
 document.addEventListener('submit',async e=>{const f=e.target;if(!['loginf','regf','forgotf','resetf'].includes(f.id))return;e.preventDefault();const v=Object.fromEntries(new FormData(f)),b=f.querySelector('button.big'),er=$('#ferr');er.textContent='';
   if(v.email!=null&&!/^\S+@\S+\.\S+$/.test(v.email.trim())){er.textContent='המייל לא נראה תקין';return}
