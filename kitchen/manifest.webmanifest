@@ -3,7 +3,7 @@
   "short_name": "מטבח",
   "description": "הזמנות, משמרות ומתכונים לטבחים של קיוסק הישיבה",
   "lang": "he", "dir": "rtl",
-  "id": "./",
+  "id": "/kitchen/",
   "start_url": "./#kds",
   "scope": "./",
   "display": "standalone",

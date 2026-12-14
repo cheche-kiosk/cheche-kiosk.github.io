@@ -4,7 +4,7 @@
   "description": "שתייה, חטיפים ומטבח. מזמינים מהטלפון ומשלמים מהיתרה.",
   "lang": "he",
   "dir": "rtl",
-  "id": "./",
+  "id": "/",
   "start_url": "./#shop",
   "scope": "./",
   "display": "standalone",
