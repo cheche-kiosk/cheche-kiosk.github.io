@@ -222,6 +222,7 @@ let lockChain=Promise.resolve();const tabLock=(name,timeout,fn)=>{const run=lock
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,lock:tabLock}});
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round((+n||0)*100)/100;
 const ils=n=>{n=Math.round((+n||0)*100)/100;return (n<0?'−':'')+'₪'+Math.abs(n).toLocaleString('he-IL',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
 /* purchases written on the members' sheet: the date only, never the hour */
 /* signed in, but no member card linked: invite them to WhatsApp the owner */
@@ -449,12 +450,13 @@ async function adminView(sub){
   sub=sub||'dash';const body=await (AV[sub]||AV.dash)();
   return W(`<section class="sec"><h2 class="t">ניהול</h2><div class="tabs">${ATABS.map(([k,l])=>`<a href="#admin/${k}" class="${k===sub?'on':''}">${l}</a>`).join('')}</div>${body}</section>`)}
 const LOGF={type:'all',q:'',n:100,last:[]};
-const LOGT={all:{l:'הכול'},money:{l:'כסף',a:['balance_adjusted','balance_synced','order_edited','order_cancelled']},members:{l:'מנויים',a:['member_deleted','member_created','member_updated','member_synced_new']},kitchen:{l:'מטבח',a:['kitchen_settings_updated','kitchen_login_success','kitchen_password_changed']},security:{l:'אבטחה',a:['kitchen_login_failed','admin_login_failed','kitchen_password_changed']}};
-const LOGI={balance_adjusted:['💰','עדכון יתרה',''],balance_synced:['🔄','יתרה עודכנה מאתר הניהול',''],member_synced_new:['➕','מנוי חדש מאתר הניהול',''],order_edited:['✏️','קנייה באתר תוקנה',''],order_cancelled:['↩️','קנייה באתר בוטלה','warn'],member_deleted:['🗑️','מחיקת מנוי','warn'],kitchen_settings_updated:['⚙️','שינוי הגדרות המטבח',''],kitchen_login_success:['🍳','כניסה למטבח',''],kitchen_login_failed:['⚠️','ניסיון כניסה כושל למטבח','bad'],admin_login_failed:['⚠️','ניסיון כניסה כושל לניהול','bad'],kitchen_password_changed:['🔑','הוחלפה סיסמת המטבח','warn']};
+const LOGT={all:{l:'הכול'},money:{l:'כסף',a:['balance_adjusted','balance_synced','kiosk_money','order_edited','order_cancelled']},members:{l:'מנויים',a:['member_deleted','member_created','member_updated','member_synced_new']},kitchen:{l:'מטבח',a:['kitchen_settings_updated','kitchen_login_success','kitchen_password_changed']},security:{l:'אבטחה',a:['kitchen_login_failed','admin_login_failed','kitchen_password_changed']}};
+const LOGI={balance_adjusted:['💰','עדכון יתרה',''],kiosk_money:['💳','תנועה מאתר הניהול',''],balance_synced:['🔄','יתרה עודכנה מאתר הניהול',''],member_synced_new:['➕','מנוי חדש מאתר הניהול',''],order_edited:['✏️','קנייה באתר תוקנה',''],order_cancelled:['↩️','קנייה באתר בוטלה','warn'],member_deleted:['🗑️','מחיקת מנוי','warn'],kitchen_settings_updated:['⚙️','שינוי הגדרות המטבח',''],kitchen_login_success:['🍳','כניסה למטבח',''],kitchen_login_failed:['⚠️','ניסיון כניסה כושל למטבח','bad'],admin_login_failed:['⚠️','ניסיון כניסה כושל לניהול','bad'],kitchen_password_changed:['🔑','הוחלפה סיסמת המטבח','warn']};
 const KSF={manual_closed:'סגירה ידנית',use_hours:'שעות פעילות',open_time:'שעת פתיחה',close_time:'שעת סגירה'};
 const logWho=e=>!e?'':e==='kiosk-manager'?'אתר הניהול':(USER&&e===USER.email?'אתה':e);
 const logDet=a=>{const d=a.details;if(a.action==='balance_adjusted'&&d&&typeof d==='object'){const m=+d.amount||0;return {who:a.target,amt:m,txt:(d.note?'„'+d.note+'”':'')+(d.balance_after!=null?(d.note?' · ':'')+'יתרה אחרי: '+ils(d.balance_after):'')}}
   if(a.action==='balance_synced'&&d&&typeof d==='object'){const o=+d.old||0,n=+d.balance||0;return {who:a.target,amt:r2(n-o),txt:ils(o)+' ← '+ils(n)}}
+  if(a.action==='kiosk_money'&&d&&typeof d==='object'){const K={deposit:'הפקדה',bonus:'בונוס',withdrawal:'משיכה',adjustment:'תיקון יתרה',fridge:'קנייה מהמקרר',refund:'החזר כסף'};return {who:a.target,amt:+d.amount||0,txt:[K[d.kind]||'',d.note&&d.note!==K[d.kind]?d.note:'',d.balance_after!=null?'יתרה אחרי: '+ils(d.balance_after):''].filter(Boolean).join(' · ')}}
   if(a.action==='member_synced_new'&&d&&typeof d==='object')return {who:a.target,txt:'יתרת פתיחה '+ils(+d.balance||0)};
   if((a.action==='order_edited'||a.action==='order_cancelled')&&d&&typeof d==='object')return {who:a.target,txt:(d.order?'הזמנה '+d.order+' · ':'')+ils(+d.old_total||0)+' ← '+ils(+d.new_total||0)};
   if(a.action==='kitchen_settings_updated'){const f=typeof d==='string'?d.split(','):d&&typeof d==='object'?Object.keys(d):[];return {txt:f.map(x=>KSF[x.trim()]||x).filter(Boolean).join(', ')}}
