@@ -194,6 +194,8 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,d
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ils=n=>{n=Math.round((+n||0)*100)/100;return (n<0?'−':'')+'₪'+Math.abs(n).toLocaleString('he-IL',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
+/* purchases written on the members' sheet: the date only, never the hour */
+const fday=s=>s?new Date(s).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}):'';
 const fdt=s=>{if(!s)return '';const d=new Date(s);return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)};
 const errMsg=e=>(e&&(e.message||e.error_description))||String(e);
@@ -290,7 +292,7 @@ async function meView(){if(!USER)return loginView();
   const [tx,tk]=await Promise.all([q(sb.from('transactions').select('*').eq('member_id',ME.id).order('created_at',{ascending:false}).limit(60)),q(sb.from('kitchen_tickets').select('*').in('status',['new','preparing','ready']).order('created_at',{ascending:false}))]);
   return W(`<section class="sec"><h2 class="t">שלום ${esc(ME.full_name)}</h2><div class="kpis"><div class="kpi"><span>יתרה</span><b style="color:var(--ok)"><i data-bal>${ils(ME.balance)}</i></b></div><div class="kpi"><span>מספר כרטיס</span><b>${esc(ME.card_number||'—')}</b></div></div>
   ${tk.length?`<h3>הזמנות מטבח פתוחות</h3>${tk.map(t=>`<div class="panel" style="margin-bottom:10px"><b>#${t.number}</b> · ${esc(TKS[t.status])} · ${t.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</div>`).join('')}`:''}
-  <h3>התנועות שלי</h3>${tx.length?`<div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>פירוט</th><th class="n">סכום</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${fdt(t.created_at)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${t.amount>0?'+':''}${ils(t.amount)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">אין עדיין תנועות</div>'}
+  <h3>התנועות שלי</h3>${tx.length?`<div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>פירוט</th><th class="n">סכום</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${t.type==='sheet'?fday(t.created_at):fdt(t.created_at)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${t.amount>0?'+':''}${ils(t.amount)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">אין עדיין תנועות</div>'}
   <p style="margin-top:22px"><span class="muted">${esc(USER.email)}</span> · <button class="btn sm" data-act="logout">התנתקות</button></p></section>`)}
 
 /* ---------- auth ---------- */
