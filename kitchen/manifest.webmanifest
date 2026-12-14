@@ -1,0 +1,16 @@
+{
+  "name": "מטבח הקיוסק",
+  "short_name": "מטבח",
+  "description": "הזמנות, משמרות ומתכונים לטבחים של קיוסק הישיבה",
+  "lang": "he", "dir": "rtl",
+  "id": "./",
+  "start_url": "./#kds",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#003a32",
+  "theme_color": "#003a32",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

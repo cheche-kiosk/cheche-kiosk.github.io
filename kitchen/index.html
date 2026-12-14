@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מטבח הקיוסק</title>
+<meta name="description" content="המטבח של קיוסק הישיבה: משמרות, הזמנות ומתכונים לטבחים.">
+<meta name="theme-color" content="#003a32">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מטבח">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Same night-green / lime world as the shop; here it is the back of the shop: the pass, the tickets, the clock. */
+:root{color-scheme:light dark;--night:#003a32;--night2:#00594b;--lime:#d4f36b;--coral:#ff6b4a;--amber:#f5b400;
+ --bg:light-dark(#f6f8f4,#08140f);--paper:light-dark(#fff,#0f1f19);--ink:light-dark(#0b1f19,#eaf3ee);--mute:light-dark(#5c6e67,#97ada5);--line:light-dark(#e2e9e4,#1f332b);--soft:light-dark(#eef3ee,#14271f);--ok:light-dark(#0a7a52,#6fe0ad)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Heebo,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}h1,h2,h3{font-family:Rubik,Heebo,sans-serif;letter-spacing:-.01em}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--night) 94%,transparent);backdrop-filter:blur(12px);color:#fff;padding-top:env(safe-area-inset-top)}
+.hd{display:flex;align-items:center;gap:12px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:1}.brand b{font:800 19px Rubik}.brand small{display:block;font-size:12px;opacity:.75;margin-top:-3px}
+.shiftpill{display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:5px 12px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff26;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px #d4f36b33;flex:none}.dot.off{background:#9fb3ab;box-shadow:none}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0 12px}
+nav.tabs a{flex:none;padding:8px 15px;border-radius:99px;color:#d9ece5;text-decoration:none;font-weight:600;font-size:15px;position:relative}
+nav.tabs a.on{background:var(--lime);color:var(--night)}nav.tabs a i{position:absolute;top:0;inset-inline-end:0;background:var(--coral);color:#fff;font:700 11px Heebo;font-style:normal;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+main{padding:20px 0 110px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px Heebo;min-height:48px;padding:10px 20px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;text-decoration:none;transition:transform .15s}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--night);color:#fff;border-color:var(--night)}.btn.lime{background:var(--lime);color:var(--night);border-color:var(--lime)}
+.btn.coral{background:var(--coral);color:#fff;border-color:var(--coral)}.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px;border-radius:10px}.btn.big{width:100%;min-height:56px;font-size:18px}
+input,select,textarea{font:inherit;font-size:16px;padding:11px 13px;border:1.5px solid var(--line);border-radius:13px;background:var(--paper);color:var(--ink);width:100%;min-height:48px}
+textarea{min-height:76px;resize:vertical}input:focus,select:focus,textarea:focus{outline:0;border-color:var(--night2);box-shadow:0 0 0 4px #00594b22}
+label{display:grid;gap:5px;font-size:14px;color:var(--mute)}.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px}.chk input{width:22px;min-height:0;height:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.muted{color:var(--mute)}.neg{color:var(--coral)}.pos{color:var(--ok)}
+h2.t{font:800 clamp(24px,3.2vw,32px) Rubik;margin:0 0 4px}.lead{color:var(--mute);margin:0 0 18px}
+.panel{background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:16px}
+.notice{padding:13px 16px;border-radius:15px;margin:0 0 14px;font-weight:500;background:light-dark(#fff3ef,#2a1712);color:light-dark(#9b2f18,#ffb3a3);border:1px solid light-dark(#ffd8cc,#4a2419)}
+.notice.ok{background:light-dark(#ecf8f1,#0f2a1f);color:var(--ok);border-color:light-dark(#c9ecd9,#1d4a36)}
+.notice.info{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.empty{padding:34px 18px;text-align:center;color:var(--mute);background:var(--paper);border:1.5px dashed var(--line);border-radius:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:14px}.kpi span{display:block;font-size:13px;color:var(--mute)}.kpi b{font:800 26px Rubik;white-space:nowrap}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:500}td.n,th.n{text-align:end;white-space:nowrap}.scroll{overflow-x:auto}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 14px Heebo;cursor:pointer}.chip.on{background:var(--night);border-color:var(--night);color:var(--lime)}
+.tag{font-size:12px;background:var(--lime);color:var(--night);border-radius:7px;padding:1px 8px;font-weight:700;white-space:nowrap}.tag.g{background:var(--soft);color:var(--mute)}.tag.c{background:#ff6b4a22;color:var(--coral)}
+dialog{border:0;border-radius:22px;padding:20px;width:min(94vw,500px);max-height:92dvh;background:var(--paper);color:var(--ink)}dialog::backdrop{background:#001a15aa;backdrop-filter:blur(3px)}
+dialog h3{margin:0 0 12px;font-size:21px}.form{display:grid;gap:12px}
+.err{color:var(--coral);font-weight:600}.err:empty{display:none}
+#toast{position:fixed;top:calc(84px + env(safe-area-inset-top));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;font-weight:500}#toast.on{opacity:1}
+/* auth */
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100dvh - 62px)}
+.poster{background:radial-gradient(700px 400px at 70% 20%,#d4f36b30,transparent 60%),linear-gradient(170deg,var(--night),#001f1a);color:#fff;padding:clamp(28px,5vw,64px);display:grid;align-content:center;gap:16px}
+.poster h1{font:900 clamp(32px,4.4vw,52px)/1.05 Rubik;margin:0}.poster h1 em{font-style:normal;color:var(--lime)}.poster p{color:#cfe3dc;margin:0;font-size:17px}
+.poster ul{display:grid;gap:10px;margin:6px 0 0;padding:0;list-style:none}.poster li{display:flex;gap:10px;color:#d5e9e2}.poster li b{color:#fff}
+.formside{display:grid;place-items:center;padding:clamp(24px,5vw,56px) max(4vw,16px)}
+.fcard{width:min(100%,420px);display:grid;gap:14px}.fcard h2{font:800 30px Rubik;margin:0}
+.alt{text-align:center;color:var(--mute)}.alt a{color:var(--night2);font-weight:700}
+.wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;background:#1fa855;color:#fff;font-weight:700;text-decoration:none}
+.spam{background:light-dark(#fff6e0,#2b2208);border:2px solid var(--amber);border-radius:16px;padding:14px 16px}.spam b{color:light-dark(#8a5a00,#ffd166);font:800 19px Rubik}
+/* KDS */
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.state{display:flex;align-items:center;gap:8px;font-weight:700}
+.kds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:var(--soft);border-radius:22px;padding:10px;min-height:160px}.col>h3{margin:4px 8px 10px;font-size:17px;display:flex;justify-content:space-between}
+.tk{background:var(--paper);border-radius:18px;padding:14px;margin-bottom:10px;border:1.5px solid var(--line);border-inline-start:7px solid var(--night2);display:grid;gap:10px}
+.tk.new{border-inline-start-color:var(--coral);animation:glow 1.6s ease-in-out infinite}.tk.ready{border-inline-start-color:var(--lime)}.tk.late{border-inline-start-color:var(--coral)}
+@keyframes glow{50%{box-shadow:0 0 0 4px #ff6b4a33}}
+.tk .top{display:flex;align-items:baseline;gap:10px}.tk .num{font:900 30px Rubik;line-height:1}.tk .who{font-weight:700;font-size:17px}.tk .ago{margin-inline-start:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.dish{background:var(--soft);border-radius:14px;padding:10px 12px}.dish b{font-size:18px}.dish .q{font:900 20px Rubik;color:var(--night2);margin-inline-end:6px}
+.steps{margin:8px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:6px}
+.steps li{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer;line-height:1.45}
+.steps li::before{counter-increment:s;content:counter(s);flex:none;width:24px;height:24px;border-radius:99px;background:var(--night);color:var(--lime);display:grid;place-items:center;font:800 13px Rubik;margin-top:1px}
+.steps li.did{opacity:.45;text-decoration:line-through}.steps li.did::before{content:'✓';background:var(--ok);color:#fff}
+.howbtn{background:none;border:0;color:var(--night2);font:700 14px Heebo;cursor:pointer;padding:4px 0}
+.eta{display:grid;gap:8px}.etas{display:flex;gap:6px;flex-wrap:wrap}.etas button{flex:1;min-width:58px;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:800 17px Rubik;cursor:pointer}
+.etas button.on{background:var(--night);border-color:var(--night);color:var(--lime)}
+.clock{display:flex;align-items:center;gap:12px}.clock b{font:900 38px Rubik;font-variant-numeric:tabular-nums;line-height:1}.clock .pb{flex:1;height:10px;border-radius:9px;background:var(--soft);overflow:hidden}.clock .pb i{display:block;height:100%;border-radius:9px;transition:width 1s linear,background .5s}
+.tk.late .clock b{color:var(--coral)}
+.done{opacity:.75}
+/* shifts */
+.week{display:flex;align-items:center;gap:8px;margin-bottom:14px}.week b{font:800 18px Rubik;flex:1;text-align:center}
+.days{display:grid;gap:12px}
+.day{background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:14px}.day.today{border-color:var(--night2);box-shadow:0 0 0 3px #00594b1a}
+.day h3{margin:0;font-size:18px;display:flex;gap:8px;align-items:baseline}.day h3 small{font:500 13px Heebo;color:var(--mute)}
+.win{margin-top:10px;background:var(--soft);border-radius:14px;padding:10px 12px;display:grid;gap:8px}
+.win .wh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.win .wh b{font:800 16px Rubik}
+.tl{position:relative;height:34px;border-radius:9px;background:repeating-linear-gradient(90deg,light-dark(#dfe9e2,#1b3129) 0 1px,transparent 1px 100%);background-color:light-dark(#f3f8f3,#0c1d17);background-size:var(--hour) 100%;overflow:hidden;direction:ltr}
+.tl i{position:absolute;top:3px;bottom:3px;border-radius:7px;background:var(--night2);color:#fff;font:600 12px Heebo;font-style:normal;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;padding:0 4px;direction:rtl}
+.tl i.mine{background:var(--lime);color:var(--night);font-weight:800}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);direction:ltr}
+.myshifts{display:grid;gap:8px;margin-bottom:16px}.ms{display:flex;align-items:center;gap:10px;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px}.ms b{font:800 16px Rubik}
+/* dishes */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.dcard{background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:8px;align-content:start}.dcard h3{margin:0;font-size:19px}
+.dcard.off{opacity:.6}
+.stepsed{display:grid;gap:8px}.stepsed .se{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:start}.stepsed .se b{font:800 15px Rubik;padding-top:12px;text-align:center}
+.stepsed .se textarea{min-height:52px}.stepsed .se .row{flex-direction:column;gap:4px}
+.ibtn{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-size:15px}
+.stars{display:inline-flex;gap:1px;color:var(--amber);letter-spacing:1px}
+.bars{display:grid;gap:6px}.brow{display:grid;grid-template-columns:minmax(80px,140px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}.brow i{display:block;height:12px;border-radius:6px;background:var(--night2)}
+.fab{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline-end:16px;z-index:30}
+@media(max-width:900px){.kds{grid-template-columns:1fr}.auth{grid-template-columns:1fr}.poster{padding-block:26px}.poster ul{display:none}.auth{min-height:0}}
+@media(max-width:600px){.brand small{display:none}.shiftpill span{display:none}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="hd">
+  <a class="brand" href="#kds" aria-label="מטבח הקיוסק"><svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#d4f36b"/><path d="M20 40h24v8a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3z" fill="#003a32"/><path d="M22 38c-6 0-9-5-7-10 2-4 6-5 9-4 1-5 5-8 8-8s7 3 8 8c3-1 7 0 9 4 2 5-1 10-7 10z" fill="#003a32"/></svg><span><b>מטבח הקיוסק</b><small>הזמנות, משמרות ומתכונים</small></span></a>
+  <span id="shiftpill"></span>
+ </div>
+ <nav class="tabs" id="nav"></nav>
+</div></header>
+<main id="app"><div class="wrap muted" style="padding:40px 0">טוען…</div></main>
+<dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL='https://myvkbzurhxpqrmmrijmf.supabase.co',SB_KEY='sb_publishable_XaEK7lClGru7h72ycM8SdA_6TcfaCUD';
+const HERE=location.origin+location.pathname.replace(/index\.html$/,'');
+let lockChain=Promise.resolve();const tabLock=(n,t,fn)=>{const r=lockChain.then(()=>fn(),()=>fn());lockChain=r.catch(()=>{});return r};
+/* own session key: signing in or out here does not touch the shop */
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,storageKey:'cheche-kitchen-auth',lock:tabLock}});
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ils=n=>{n=Math.round((+n||0)*100)/100;return (n<0?'−':'')+'₪'+Math.abs(n).toLocaleString('he-IL',{maximumFractionDigits:2})};
+const pad=n=>String(n).padStart(2,'0');
+const hm=d=>{d=new Date(d);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const dmy=d=>{d=new Date(d);return d.getDate()+'.'+(d.getMonth()+1)};
+const fdt=d=>dmy(d)+' '+hm(d);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3400)};
+const errMsg=e=>(e&&(e.message||e.error_description))||String(e);
+async function q(p){const {data,error}=await p;if(error)throw error;return data}
+const rpc=(f,a)=>q(sb.rpc(f,a||{}));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('kitchen.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('kitchen.'+k,JSON.stringify(v))}catch(e){}}};
+const W=h=>`<div class="wrap">${h}</div>`;
+const route=()=>{const h=location.hash.slice(1).split('/');return {v:h[0]||'',sub:h[1]||''}};
+const WA_JOB='https://wa.me/972507006840?text='+encodeURIComponent('היי יוסי אשמח לדבר אתך בקשר לעבודה כטבח בקיוסק');
+const WA_SVG='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg>';
+const stars=n=>n?`<span class="stars" aria-label="${n} מתוך 5">${'★'.repeat(n)}${'☆'.repeat(5-n)}</span>`:'';
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+
+let USER=null,CM=null,KDS=null,recovery=false;
+const isCook=()=>!!(CM&&CM.cook),isAdmin=()=>!!(CM&&CM.admin),canKitchen=()=>isCook()||isAdmin();
+
+function dlg(html,ok,label='שמירה',opts={}){const f=$('#dlgf');
+  f.innerHTML=html+`<p class="err" id="dlgerr"></p><div class="row" style="justify-content:flex-end;margin-top:14px">${opts.extra||''}<button class="btn sm" value="cancel" formnovalidate>${opts.cancel||'ביטול'}</button>${ok?`<button class="btn pri sm" value="ok">${label}</button>`:''}</div>`;
+  const d=$('#dlg');d.showModal();f.onsubmit=async e=>{const b=e.submitter;if(!b||b.value==='cancel')return;e.preventDefault();if(b.value!=='ok'&&opts.on){try{await opts.on(b.value,f)}catch(err){$('#dlgerr').textContent=errMsg(err)}return}
+    const v=Object.fromEntries(new FormData(f));b.disabled=true;try{await ok(v,f);d.close();render()}catch(err){$('#dlgerr').textContent=errMsg(err);b.disabled=false}}}
+const sure=(text,fn,label='כן')=>dlg(`<h3>${text}</h3>`,fn,label);
+
+/* ---------------- sound: a ring that keeps going while an order waits ---------------- */
+const SND={ctx:null,on:ls.get('sound',true),loop:null};
+function audioUnlock(){try{SND.ctx=SND.ctx||new (window.AudioContext||window.webkitAudioContext)();if(SND.ctx.state==='suspended')SND.ctx.resume()}catch(e){}}
+function beep(){if(!SND.ctx||!SND.on)return;const c=SND.ctx,t=c.currentTime;
+  [[0,880],[.18,1175],[.36,1568],[.7,880],[.88,1175],[1.06,1568]].forEach(([d,f])=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(.5,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g).connect(c.destination);o.start(t+d);o.stop(t+d+.18)});
+  try{navigator.vibrate&&navigator.vibrate([300,120,300,120,500])}catch(e){}}
+function ringUpdate(){const waiting=KDS&&KDS.tickets.some(t=>t.status==='new');
+  if(waiting&&SND.on&&!SND.loop){beep();SND.loop=setInterval(beep,2600)}
+  if((!waiting||!SND.on)&&SND.loop){clearInterval(SND.loop);SND.loop=null}
+  document.title=waiting?`(${KDS.tickets.filter(t=>t.status==='new').length}) הזמנה חדשה! · מטבח הקיוסק`:'מטבח הקיוסק'}
+document.addEventListener('pointerdown',audioUnlock,{passive:true});
+
+/* ---------------- keep the screen on during a shift ---------------- */
+let wake=null;async function wakeOn(){try{if('wakeLock' in navigator&&!wake&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+
+/* ---------------- push ---------------- */
+const PUSH={sw:null,state:'unknown'};
+const b64uToBytes=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function swReady(){if(!('serviceWorker' in navigator))return null;try{PUSH.sw=await navigator.serviceWorker.register('sw.js',{scope:'./'});return PUSH.sw}catch(e){return null}}
+async function pushState(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return PUSH.state=isIOS&&!standalone?'ios-install':'unsupported';
+  if(Notification.permission==='denied')return PUSH.state='denied';
+  const reg=PUSH.sw||await swReady();if(!reg)return PUSH.state='unsupported';
+  const sub=await reg.pushManager.getSubscription();return PUSH.state=sub&&Notification.permission==='granted'?'on':'off'}
+async function pushEnable(){audioUnlock();const reg=PUSH.sw||await swReady();if(!reg)throw new Error('הדפדפן הזה לא תומך בהתראות. נסו בכרום או התקינו את האפליקציה.');
+  const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('לא אישרתם התראות. אפשר לאשר בהגדרות הדפדפן של האתר.');
+  let key=await rpc('push_key');if(!key){const r=await fetch(SB_URL+'/functions/v1/kitchen-push?init=1').then(r=>r.json());key=r.public}
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&sub.options&&sub.options.applicationServerKey){const cur=btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');if(cur!==key){await sub.unsubscribe();sub=null}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(key)});
+  const j=sub.toJSON();await rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});PUSH.state='on'}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='order'&&route().v==='kds')refreshKds()});
+
+/* ---------------- auth ---------------- */
+async function loadUser(){const {data}=await sb.auth.getSession();USER=data.session?.user||null;CM=USER?await rpc('cook_me').catch(()=>null):null}
+sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='reset';render()}});
+
+const poster=()=>`<aside class="poster"><h1>המטבח של <em>הקיוסק</em></h1><p>האפליקציה לטבחים: בוחרים משמרות, מקבלים הזמנות לטלפון ומכינים לפי המתכון.</p>
+ <ul><li><b>🔔</b><span><b>הזמנה נכנסת? הטלפון מצלצל</b>, גם כשהאפליקציה סגורה.</span></li><li><b>⏱️</b><span><b>אתם קובעים את הזמן</b> והלקוח רואה טיימר עד שמוכן.</span></li><li><b>🗓️</b><span><b>משמרות לפי הנוחות שלכם</b> בשעות שהמטבח פתוח.</span></li><li><b>📖</b><span><b>מתכון שלב אחרי שלב</b> לכל מנה.</span></li></ul></aside>`;
+const authShell=inner=>`<div class="auth">${poster()}<div class="formside"><div class="fcard">${inner}</div></div></div>`;
+function loginView(){return authShell(`<h2>כניסה לטבחים</h2><form id="lf" class="form"><label>מייל<input name="email" type="email" required autocomplete="email" dir="ltr"></label><label>סיסמה<input name="password" type="password" required autocomplete="current-password"></label><p class="err" id="ferr"></p><button class="btn pri big">כניסה</button></form>
+  <p class="alt"><a href="#forgot">שכחתי סיסמה</a> · <a href="#register">פעם ראשונה? הרשמה</a></p>
+  <p class="alt" style="margin-top:8px">רוצים לעבוד אצלנו כטבחים?</p><a class="wa" href="${WA_JOB}" target="_blank" rel="noopener">${WA_SVG}דברו עם יוסי בווטסאפ</a>`)}
+function registerView(){return authShell(`<h2>הרשמה</h2><p class="muted" style="margin:-6px 0 0">נרשמים עם המייל שנתתם ליוסי. אחרי האישור במייל תוכלו להיכנס.</p><form id="rf" class="form"><label>מייל<input name="email" type="email" required autocomplete="email" dir="ltr"></label><label>סיסמה (8 תווים לפחות)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><p class="err" id="ferr"></p><button class="btn pri big">הרשמה</button></form><p class="alt"><a href="#login">כבר רשומים? כניסה</a></p>`)}
+function forgotView(){return authShell(`<h2>שכחתי סיסמה</h2><form id="ff" class="form"><label>מייל<input name="email" type="email" required dir="ltr"></label><p class="err" id="ferr"></p><button class="btn pri big">שלחו לי קישור</button></form><p class="alt"><a href="#login">חזרה לכניסה</a></p>`)}
+function resetView(){return authShell(`<h2>סיסמה חדשה</h2><form id="pf" class="form"><label>סיסמה חדשה (8 תווים לפחות)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><p class="err" id="ferr"></p><button class="btn pri big">שמירה</button></form>`)}
+const SPAM=`<div class="spam"><b>📬 בדקו גם בתיקיית הספאם!</b><p style="margin:6px 0 0">המייל מגיע הרבה פעמים לספאם. אם הוא שם, סמנו "דווח שאין זה ספאם" ולחצו על הקישור.</p></div>`;
+function bindAuth(){
+  const on=(id,fn)=>{const f=$(id);if(f)f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;$('#ferr').textContent='';try{await fn(Object.fromEntries(new FormData(f)))}catch(err){$('#ferr').textContent=errMsg(err).replace('Invalid login credentials','מייל או סיסמה לא נכונים').replace('Email not confirmed','עוד לא אישרתם את המייל. בדקו גם בספאם.');b.disabled=false}}};
+  on('#lf',async v=>{await q(sb.auth.signInWithPassword({email:v.email.trim(),password:v.password}));await loadUser();location.hash='kds';render()});
+  on('#rf',async v=>{await q(sb.auth.signUp({email:v.email.trim(),password:v.password,options:{emailRedirectTo:HERE}}));$('.fcard').innerHTML=`<h2>כמעט שם!</h2><p>שלחנו מייל אישור ל-<b dir="ltr">${esc(v.email)}</b>. לחצו על הקישור שבו ואז היכנסו.</p>${SPAM}<a class="btn pri big" href="#login">לכניסה</a>`});
+  on('#ff',async v=>{await q(sb.auth.resetPasswordForEmail(v.email.trim(),{redirectTo:HERE+'#reset'}));$('.fcard').innerHTML=`<h2>נשלח!</h2><p>אם המייל רשום, יגיע אליו קישור לבחירת סיסמה חדשה.</p>${SPAM}<a class="btn big" href="#login">חזרה לכניסה</a>`});
+  on('#pf',async v=>{await q(sb.auth.updateUser({password:v.password}));recovery=false;toast('הסיסמה עודכנה');await loadUser();location.hash='kds';render()});
+}
+function noAccessView(){const inactive=CM&&CM.inactive;
+  return W(`<div style="max-width:560px;margin:30px auto;display:grid;gap:16px;text-align:center;justify-items:center">
+   <div style="font-size:64px">👨‍🍳</div><h2 class="t">${inactive?'החשבון שלך הושבת':'עוד אין לך גישה למטבח'}</h2>
+   <p class="lead" style="margin:0">${inactive?'רוצה לחזור לעבוד? דבר עם יוסי.':'רוצה להיות טבח בקיוסק? שלח הודעה ליוסי, ואחרי שיוסיף אותך תוכל להיכנס עם המייל הזה.'}</p>
+   <a class="wa" href="${WA_JOB}" target="_blank" rel="noopener">${WA_SVG}דברו עם יוסי בווטסאפ</a>
+   <p class="muted" style="margin:0">נכנסת עם <b dir="ltr">${esc(USER.email)}</b>. כבר דיברת עם יוסי? ודא שזה המייל שנתת לו.</p>
+   <div class="row"><button class="btn sm" data-act="reload">בדיקה שוב</button><button class="btn sm" data-act="logout">יציאה</button></div></div>`)}
+
+/* ---------------- KDS ---------------- */
+let kTimer=null,tTimer=null;const RECENT={open:false};document.addEventListener('toggle',e=>{if(e.target.id==='recent')RECENT.open=e.target.open},true);const SEEN=new Set(),EXP=ls.get('exp',{}),DID=ls.get('did',{}),ETA={};
+const ago=d=>{const s=Math.max(0,(Date.now()-new Date(d))/1000);return s<60?'עכשיו':s<3600?Math.floor(s/60)+' דק׳':Math.floor(s/3600)+' שע׳ '+Math.floor(s%3600/60)+' דק׳'};
+const SKEW={v:0};
+async function refreshKds(){try{KDS=await rpc('cook_kds');SKEW.v=new Date(KDS.now)-Date.now()}catch(e){toast(errMsg(e));return}
+  if(route().v==='kds'&&!$('#dlg').open){const y=scrollY;$('#app').innerHTML=kdsHtml();scrollTo(0,y);tick()}
+  ringUpdate();navUpdate();
+  if(document.visibilityState==='visible'&&isCook())for(const t of KDS.tickets)if(t.status==='new'&&!t.seen_at&&!SEEN.has(t.id)){SEEN.add(t.id);rpc('cook_ticket',{p_id:t.id,p_action:'seen'}).catch(()=>{})}}
+const now=()=>Date.now()+SKEW.v;
+function clockHtml(t){const tot=(new Date(t.due_at)-new Date(t.accepted_at))||1,left=new Date(t.due_at)-now(),p=Math.min(1,Math.max(0,1-left/tot)),late=left<0,s=Math.abs(Math.round(left/1000));
+  const col=late?'var(--coral)':p<.6?'var(--ok)':p<.85?'var(--amber)':'var(--coral)';
+  return `<div class="clock" data-clock="${esc(t.id)}"><b>${late?'+':''}${Math.floor(s/60)}:${pad(s%60)}</b><span class="pb"><i style="width:${(p*100).toFixed(1)}%;background:${col}"></i></span></div>${late?'<span class="tag c">באיחור · הלקוח רואה "עוד רגע"</span>':''}`}
+function tick(){clearInterval(tTimer);tTimer=setInterval(()=>{if(route().v!=='kds'||!KDS)return clearInterval(tTimer);
+  for(const t of KDS.tickets){if(t.status==='preparing'){const el=document.querySelector(`[data-clock="${t.id}"]`);if(el){const w=document.createElement('div');w.innerHTML=clockHtml(t);el.replaceWith(w.firstElementChild)}const card=document.querySelector(`[data-tk="${t.id}"]`);if(card)card.classList.toggle('late',new Date(t.due_at)<now())}
+    const a=document.querySelector(`[data-ago="${t.id}"]`);if(a)a.textContent=ago(t.created_at)}},1000)}
+function stepsHtml(t,d,i){const st=d.steps||[];if(!st.length)return '';const key=t.id+':'+i,open=CM.cook&&CM.cook.trainee||EXP[key];
+  return open?`<ol class="steps">${st.map((s,j)=>`<li data-act="did" data-id="${esc(key+':'+j)}" class="${DID[key+':'+j]?'did':''}">${esc(s.t)}${s.m?` <span class="muted">(${s.m} דק׳)</span>`:''}</li>`).join('')}</ol>${CM.cook&&CM.cook.trainee?'':`<button type="button" class="howbtn" data-act="how" data-id="${esc(key)}">הסתרת ההסבר</button>`}`
+   :`<button type="button" class="howbtn" data-act="how" data-id="${esc(key)}">📖 איך מכינים? (${st.length} שלבים)</button>`}
+function ticketHtml(t){const dishes=(t.dishes||t.items||[]).map((d,i)=>`<div class="dish"><span class="q">${+d.qty||1}×</span><b>${esc(d.name)}</b>${d.notes?`<div class="muted" style="font-size:14px">${esc(d.notes)}</div>`:''}${t.status!=='done'&&t.status!=='cancelled'?stepsHtml(t,d,i):''}</div>`).join('');
+  const head=`<div class="top"><span class="num">#${t.number}</span><span class="who">${esc(t.member_name||'')}</span><span class="ago" data-ago="${esc(t.id)}">${ago(t.created_at)}</span></div>${t.scheduled_time?`<span class="tag">⏰ להכין ל-${esc(t.scheduled_time)}</span>`:''}`;
+  let act='';
+  if(t.status==='new'){const sug=Math.max(1,+t.suggest||10),opts=[...new Set([Math.max(3,sug-5),sug,sug+5,sug+10])],cur=ETA[t.id]||sug;
+    act=`<div class="eta"><b>תוך כמה דקות זה יהיה מוכן?</b><div class="etas">${opts.map(m=>`<button type="button" class="${m===cur?'on':''}" data-act="eta" data-id="${esc(t.id)}" data-m="${m}">${m}${m===sug?'<small style="display:block;font:500 11px Heebo">מומלץ</small>':''}</button>`).join('')}<button type="button" data-act="etaother" data-id="${esc(t.id)}">אחר</button></div>
+     <button class="btn lime big" data-act="accept" data-id="${esc(t.id)}">קיבלתי · מוכן בעוד ${cur} דק׳</button></div>`}
+  else if(t.status==='preparing')act=`${clockHtml(t)}<div class="row"><button class="btn pri" style="flex:1" data-act="tready" data-id="${esc(t.id)}">✓ מוכן לאיסוף</button><button class="btn sm" data-act="more" data-id="${esc(t.id)}">+5 דק׳</button></div><span class="muted" style="font-size:13px">${esc(t.cook_name||'')} התחיל ב-${hm(t.accepted_at)}</span>`;
+  else if(t.status==='ready')act=`<div class="row"><button class="btn lime" style="flex:1" data-act="tdone" data-id="${esc(t.id)}">נאסף ✓</button><button class="btn sm" data-act="tback" data-id="${esc(t.id)}">החזרה להכנה</button></div><span class="muted" style="font-size:13px">מוכן מ-${hm(t.ready_at)} · ${esc(t.cook_name||'')}</span>`;
+  else act=`<span class="muted" style="font-size:13px">${t.status==='cancelled'?'בוטלה':'נאספה '+(t.done_at?hm(t.done_at):'')}${t.rating?' · '+stars(t.rating):''}${t.rating_text?' · '+esc(t.rating_text):''}</span>`;
+  return `<article class="tk ${t.status}${t.status==='preparing'&&new Date(t.due_at)<now()?' late':''}${['done','cancelled'].includes(t.status)?' done':''}" data-tk="${esc(t.id)}">${head}${dishes}${act}</article>`}
+async function notifCard(){const st=await pushState();
+  if(st==='on')return '';
+  if(st==='ios-install')return `<div class="notice info">📲 <b>כדי שהטלפון יצלצל גם כשהאפליקציה סגורה</b>, צריך להתקין אותה: לחצו על <b>שיתוף</b> ⬆️ ואז <b>"הוספה למסך הבית"</b>. אחרי זה פתחו אותה מהמסך הראשי ואשרו התראות.</div>`;
+  if(st==='denied')return `<div class="notice">🔕 ההתראות חסומות. פתחו את הגדרות האתר בדפדפן ואפשרו התראות, ואז רעננו.</div>`;
+  if(st==='unsupported')return `<div class="notice">הדפדפן הזה לא יכול לקבל התראות. פתחו את האתר בכרום (אנדרואיד) או התקינו אותו למסך הבית (אייפון).</div>`;
+  return `<div class="notice info row" style="justify-content:space-between"><span>🔔 <b>הפעילו התראות</b> כדי שהטלפון יצלצל על כל הזמנה, גם כשהאפליקציה סגורה.</span><button class="btn lime sm" data-act="push">הפעלת התראות</button></div>`}
+function kdsHtml(){const ts=KDS?KDS.tickets:[],by=s=>ts.filter(t=>t.status===s),st=KDS?KDS.status:{};
+  const recent=ts.filter(t=>['done','cancelled'].includes(t.status)).reverse();
+  const col=(s,title,empty)=>{const list=by(s);return `<section class="col"><h3><span>${title}</span><span class="muted">${list.length}</span></h3>${list.length?list.map(ticketHtml).join(''):`<div class="empty" style="padding:22px 10px">${empty}</div>`}</section>`};
+  return W(`<div id="notif">${KDS&&KDS._notif||''}</div>
+   <div class="bar"><span class="state"><i class="dot${st.open?'':' off'}"></i>${st.open?`המטבח פתוח ללקוחות${st.until?' עד '+esc(st.until):''}`:st.manual_closed?'המטבח סגור (יוסי סגר אותו)':`המטבח סגור ללקוחות${st.next?' · נפתח ב-'+esc(st.next):''}`}</span><span class="sp"></span>
+   <button class="btn sm" data-act="sound">${SND.on?'🔊 צליל פועל':'🔇 צליל כבוי'}</button>${isCook()&&PUSH.state==='on'?'<button class="btn sm" data-act="ptest">בדיקת התראה</button>':''}</div>
+   ${CM.on_shift?'':isCook()?`<div class="notice info">אתה לא במשמרת עכשיו. הזמנות מגיעות לטלפון רק בזמן המשמרת שלך. <a href="#shifts">למשמרות ←</a></div>`:''}
+   <div class="kds">${col('new','🆕 חדשות','אין הזמנות חדשות. כשתגיע הזמנה הטלפון יצלצל.')}${col('preparing','🔥 בהכנה','שום דבר על האש')}${col('ready','✅ מוכנות לאיסוף','אין מה לאסוף')}</div>
+   ${recent.length?`<details id="recent" ${RECENT.open?'open':''} style="margin-top:16px"><summary class="muted" style="cursor:pointer">הושלמו בשלוש השעות האחרונות (${recent.length})</summary><div class="kds" style="margin-top:10px">${recent.map(ticketHtml).join('')}</div></details>`:''}`)}
+async function kdsView(){clearInterval(kTimer);await refreshKds();notifCard().then(h=>{if(KDS)KDS._notif=h;const n=$('#notif');if(n)n.innerHTML=h});
+  kTimer=setInterval(()=>{if(route().v!=='kds')return clearInterval(kTimer);if(document.visibilityState==='visible')refreshKds()},4000);
+  if(CM.on_shift)wakeOn();tick();return kdsHtml()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&route().v==='kds'){refreshKds();if(CM&&CM.on_shift)wakeOn()}});
+
+/* ---------------- shifts ---------------- */
+const SH={week:0};
+const weekStart=o=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay()+7*o);return d};
+const at=(day,t)=>{const [h,m]=t.split(':').map(Number);const d=new Date(day);d.setHours(h,m,0,0);return d};
+const mins=(a,b)=>Math.round((new Date(b)-new Date(a))/60000);
+const durTxt=m=>m%60?(m>=60?Math.floor(m/60)+' שע׳ ו-':'')+m%60+' דק׳':(m/60===1?'שעה':m/60===2?'שעתיים':m/60+' שעות');
+let BOARD=null,COOKS=null;
+async function shiftsView(){const s=weekStart(SH.week),e=new Date(s);e.setDate(e.getDate()+7);
+  const mine=isCook()?rpc('cook_board',{p_from:new Date().toISOString(),p_to:new Date(Date.now()+60*864e5).toISOString()}):null;
+  [BOARD]=await Promise.all([rpc('cook_board',{p_from:s.toISOString(),p_to:e.toISOString()})]);
+  if(isAdmin()&&!COOKS)COOKS=await q(sb.from('cooks').select('*').order('name'));
+  const up=mine?(await mine).shifts.filter(x=>x.mine):[];
+  const set=CM.settings,today=new Date().toDateString();
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(s);d.setDate(d.getDate()+i);const de=new Date(d);de.setDate(de.getDate()+1);
+    const wins=BOARD.windows.filter(w=>new Date(w.s)<de&&new Date(w.e)>d),past=de<new Date();
+    return `<section class="day${d.toDateString()===today?' today':''}"><h3>${'יום '+DAYS[i]}<small>${dmy(d)}</small><span class="sp"></span>${isAdmin()&&!past?`<button class="btn sm" data-act="winadd" data-id="${d.toISOString()}">+ שעות עבודה</button>`:''}</h3>
+     ${wins.length?wins.map(w=>{const ws=new Date(w.s),we=new Date(w.e),len=mins(ws,we),sh=BOARD.shifts.filter(x=>new Date(x.s)<we&&new Date(x.e)>ws);
+       const hours=Math.max(1,len/60);
+       return `<div class="win"><div class="wh"><b>${hm(ws)}–${hm(we)}</b>${w.note?`<span class="muted">${esc(w.note)}</span>`:''}<span class="sp"></span>
+        ${isCook()&&we>new Date()?`<button class="btn lime sm" data-act="book" data-id="${esc(w.id)}">שריון משמרת</button>`:''}
+        ${isAdmin()?`<button class="btn sm" data-act="ashift" data-id="${esc(w.id)}">+ טבח</button><button class="btn sm ghost" data-act="winedit" data-id="${esc(w.id)}">עריכה</button>`:''}</div>
+        <div class="tl" style="--hour:${100/hours}%">${sh.map(x=>{const a=Math.max(0,mins(ws,x.s)),b=Math.min(len,mins(ws,x.e));return `<i class="${x.mine?'mine':''}" style="left:${a/len*100}%;width:${(b-a)/len*100}%" ${isAdmin()||x.mine?`data-act="shiftmenu" data-id="${esc(x.id)}" role="button" tabindex="0"`:''} title="${esc(x.name)} ${hm(x.s)}–${hm(x.e)}">${esc(x.name)} ${hm(x.s)}–${hm(x.e)}</i>`}).join('')}</div>
+        <div class="ticks"><span>${hm(ws)}</span><span>${hm(we)}</span></div></div>`}).join(''):`<p class="muted" style="margin:6px 0 0">${past?'—':'אין שעות עבודה ביום הזה'}</p>`}</section>`}).join('');
+  return W(`<h2 class="t">משמרות</h2><p class="lead">${isAdmin()?'פותחים שעות עבודה בכל יום, והטבחים משריינים בתוכן משמרות של '+durTxt(set.shift_min)+' עד '+durTxt(set.shift_max)+'.':'בוחרים משמרת בתוך השעות שיוסי פתח. משמרת היא '+durTxt(set.shift_min)+' עד '+durTxt(set.shift_max)+'. אפשר לבטל עד '+set.cancel_hours+' שעות לפני.'}</p>
+   ${up.length?`<h3 style="margin:0 0 8px">המשמרות הבאות שלי</h3><div class="myshifts">${up.map(x=>`<div class="ms"><b>${'יום '+DAYS[new Date(x.s).getDay()]} ${dmy(x.s)}</b><span>${hm(x.s)}–${hm(x.e)}</span><span class="muted">${durTxt(mins(x.s,x.e))}</span><span class="sp"></span><button class="btn sm" data-act="cancelshift" data-id="${esc(x.id)}">ביטול</button></div>`).join('')}</div>`:''}
+   <div class="week"><button class="btn sm" data-act="wk" data-id="-1" aria-label="שבוע קודם">→</button><b>${dmy(s)} – ${dmy(new Date(e-864e5))}${SH.week===0?' · השבוע':SH.week===1?' · שבוע הבא':''}</b><button class="btn sm" data-act="wk" data-id="1" aria-label="שבוע הבא">←</button></div>
+   ${isAdmin()?`<div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="copyweek">העתקת שעות העבודה מהשבוע הקודם</button>${SH.week?'<button class="btn sm ghost" data-act="wk" data-id="0">חזרה להשבוע</button>':''}</div>`:''}
+   <div class="days">${days}</div>`)}
+function timeOpts(from,to,step,sel){const o=[];for(let t=new Date(from);t<=to;t=new Date(t.getTime()+step*6e4))o.push(`<option value="${t.toISOString()}"${sel&&+t===+new Date(sel)?' selected':''}>${hm(t)}</option>`);return o.join('')}
+function bookDialog(w){const set=CM.settings,ws=new Date(w.s),we=new Date(w.e),stepMs=set.shift_step*6e4;
+  let first=new Date(Math.max(+ws,Math.ceil((Date.now()+6e4)/stepMs)*stepMs));if(first<ws)first=ws;
+  const starts=[];for(let t=new Date(first);t.getTime()+set.shift_min*6e4<=+we;t=new Date(t.getTime()+stepMs))starts.push(t);
+  const taken=BOARD.shifts.filter(x=>new Date(x.s)<we&&new Date(x.e)>ws);
+  const busy=(a,b)=>taken.filter(x=>+new Date(x.s)<b&&+new Date(x.e)>a).length>=set.max_cooks||taken.some(x=>x.mine&&+new Date(x.s)<b&&+new Date(x.e)>a);
+  starts.splice(0,starts.length,...starts.filter(t=>!busy(+t,+t+set.shift_min*6e4)));
+  if(!starts.length)return toast('אין מקום פנוי למשמרת בשעות האלה');
+  const lens=[];for(let m=set.shift_min;m<=set.shift_max;m+=set.shift_step)lens.push(m);
+  dlg(`<h3>שריון משמרת · ${'יום '+DAYS[ws.getDay()]} ${dmy(ws)}</h3><div class="form"><p class="muted" style="margin:0">שעות פתוחות: ${hm(ws)}–${hm(we)}${taken.length?' · תפוס: '+taken.map(x=>esc(x.name)+' '+hm(x.s)+'–'+hm(x.e)).join(', '):''}</p>
+   <label>מתחילים ב-<select name="start">${starts.map(t=>`<option value="${t.toISOString()}">${hm(t)}</option>`).join('')}</select></label>
+   <label>כמה זמן<select name="len">${lens.map(m=>`<option value="${m}"${m===Math.min(set.shift_max,Math.max(set.shift_min,90))?' selected':''}>${durTxt(m)}</option>`).join('')}</select></label>
+   <p class="muted" id="bkend" style="margin:0"></p></div>`,async v=>{const s=new Date(v.start),m=+v.len;if(+s+m*6e4>+we)throw new Error('המשמרת יוצאת מהשעות הפתוחות ('+hm(we)+')');if(busy(+s,+s+m*6e4))throw new Error('בזמן הזה כבר יש טבח. קצרו את המשמרת או בחרו שעה אחרת');
+     await rpc('cook_book',{p_start:s.toISOString(),p_minutes:m});toast('המשמרת שוריינה 👍')},'לשריין');
+  const upd=()=>{const f=$('#dlgf'),s=new Date(f.start.value),e=new Date(+s+f.len.value*6e4);$('#bkend').textContent='עד '+hm(e)+(e>we?' · יוצא מהשעות הפתוחות':'')};
+  $('#dlgf').addEventListener('change',upd);upd()}
+function winDialog(w,dayIso){const d=w?new Date(w.s):new Date(dayIso),toT=x=>hm(x);
+  dlg(`<h3>${w?'עריכת שעות עבודה':'שעות עבודה'} · ${'יום '+DAYS[d.getDay()]} ${dmy(d)}</h3><div class="form"><div class="row"><label style="flex:1">מ-<input type="time" name="s" step="900" value="${w?toT(w.s):'12:00'}" required></label><label style="flex:1">עד<input type="time" name="e" step="900" value="${w?toT(w.e):'14:00'}" required></label></div>
+   <label>הערה לטבחים (לא חובה)<input name="note" value="${esc(w?w.note:'')}" placeholder="למשל: ארוחת צהריים"></label>
+   ${w?'':'<label class="chk"><input type="checkbox" name="rep"> לחזור על זה כל יום עד סוף השבוע</label>'}</div>`,
+   async v=>{let s=at(d,v.s),e=at(d,v.e);if(e<=s)e.setDate(e.getDate()+1);
+     if(w)await q(sb.from('kitchen_windows').update({starts_at:s.toISOString(),ends_at:e.toISOString(),note:v.note.trim()}).eq('id',w.id));
+     else{const rows=[];for(let i=0;i<(v.rep?7-d.getDay():1);i++){const a=new Date(s),b=new Date(e);a.setDate(a.getDate()+i);b.setDate(b.getDate()+i);rows.push({starts_at:a.toISOString(),ends_at:b.toISOString(),note:v.note.trim()})}await q(sb.from('kitchen_windows').insert(rows))}
+     toast('נשמר')},'שמירה',w?{extra:`<button class="btn sm coral" value="del" formnovalidate>מחיקה</button>`,on:async b=>{if(b==='del'){await q(sb.from('kitchen_windows').delete().eq('id',w.id));$('#dlg').close();toast('נמחק');render()}}}:{})}
+function adminShiftDialog(x,w){const base=x?{s:x.s,e:x.e}:{s:w.s,e:new Date(Math.min(+new Date(w.e),+new Date(w.s)+90*6e4)).toISOString()},d=new Date(base.s);
+  dlg(`<h3>${x?'עריכת משמרת':'הוספת טבח למשמרת'}</h3><div class="form"><label>טבח<select name="cook" required>${(COOKS||[]).filter(c=>c.active||(x&&c.id===x.cook)).map(c=>`<option value="${c.id}"${x&&x.cook===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+   <div class="row"><label style="flex:1">מ-<input type="time" name="s" step="300" value="${hm(base.s)}" required></label><label style="flex:1">עד<input type="time" name="e" step="300" value="${hm(base.e)}" required></label></div>
+   <p class="muted" style="margin:0">כמנהל אפשר לקבוע כל שעה ואורך, גם מחוץ לשעות הפתוחות.</p></div>`,
+   async v=>{let s=at(d,v.s),e=at(d,v.e);if(e<=s)e.setDate(e.getDate()+1);await rpc('admin_shift',{p_id:x?x.id:null,p_cook:v.cook,p_start:s.toISOString(),p_end:e.toISOString()});toast('המשמרת נשמרה')},'שמירה',
+   x?{extra:`<button class="btn sm coral" value="del" formnovalidate>ביטול המשמרת</button>`,on:async b=>{if(b==='del'){await rpc('cook_cancel_shift',{p_id:x.id});$('#dlg').close();toast('המשמרת בוטלה');render()}}}:{})}
+
+/* ---------------- dishes (recipe book) ---------------- */
+let DISHES=null;
+async function dishesView(){DISHES=await rpc('cook_dishes');
+  return W(`<h2 class="t">המנות</h2><p class="lead">המתכונים שלב אחרי שלב${isCook()?' וכמה מקבלים על כל מנה':''}. נגמר משהו? סמנו "אזל" והלקוחות לא יוכלו להזמין אותו.</p>
+   ${DISHES.length?`<div class="dgrid">${DISHES.map(d=>`<article class="dcard${d.active?'':' off'}"><div class="row"><h3 style="flex:1">${esc(d.name)}</h3>${d.active?'':'<span class="tag c">אזל / מוסתר</span>'}</div>
+     <div class="row muted" style="font-size:14px"><span>⏱️ בערך ${d.prep} דק׳</span><span>💰 ${ils(d.pay)} למנה</span></div>${d.notes?`<p style="margin:0">${esc(d.notes)}</p>`:''}
+     ${d.steps.length?`<ol class="steps">${d.steps.map(s=>`<li>${esc(s.t)}${s.m?` <span class="muted">(${s.m} דק׳)</span>`:''}</li>`).join('')}</ol>`:'<p class="muted" style="margin:0">עוד אין הסבר למנה הזו.</p>'}
+     <div class="row">${isAdmin()?`<button class="btn sm" data-act="dedit" data-id="${esc(d.id)}">עריכה</button>`:''}<button class="btn sm" data-act="soldout" data-id="${esc(d.id)}" data-v="${d.active?0:1}">${d.active?'אזל':'חזר למלאי'}</button></div></article>`).join('')}</div>`
+    :`<div class="empty">עוד אין מנות.${isAdmin()?' <br><br><button class="btn pri" data-act="dedit" data-id="">+ מנה חדשה</button>':''}</div>`}
+   ${isAdmin()&&DISHES.length?'<div class="fab"><button class="btn pri" data-act="dedit" data-id="">+ מנה חדשה</button></div>':''}`)}
+function stepsEditor(steps){return `<div class="stepsed" id="sted">${steps.map((s,i)=>`<div class="se"><b>${i+1}</b><textarea data-st="t" placeholder="מה עושים בשלב הזה?">${esc(s.t)}</textarea><div class="row"><button type="button" class="ibtn" data-act="stup" data-id="${i}" aria-label="למעלה">↑</button><button type="button" class="ibtn" data-act="stdel" data-id="${i}" aria-label="מחיקה">✕</button></div></div>`).join('')}</div><button type="button" class="btn sm" data-act="stadd">+ שלב</button>`}
+const readSteps=()=>$$('#sted textarea').map(t=>({t:t.value.trim()})).filter(s=>s.t);
+async function dishDialog(id){const d=id?DISHES.find(x=>x.id===id):{name:'',price:'',description:'',active:true,pay:0,prep:10,notes:'',steps:[]};
+  let p=null;if(id)p=await q(sb.from('products').select('*').eq('id',id).single());
+  dlg(`<h3>${id?'עריכת מנה':'מנה חדשה'}</h3><div class="form">
+   <label>שם המנה<input name="name" required value="${esc(d.name)}"></label>
+   <div class="row"><label style="flex:1">מחיר ללקוח<input name="price" inputmode="decimal" required value="${esc(p?p.price:d.price)}"></label><label style="flex:1">הטבח מקבל<input name="pay" inputmode="decimal" value="${esc(d.pay)}"></label><label style="flex:1">זמן הכנה (דק׳)<input name="prep" inputmode="numeric" value="${esc(d.prep)}"></label></div>
+   <label>תיאור ללקוחות (לא חובה)<input name="description" value="${esc(p?p.description:'')}"></label>
+   <label>הערה לטבחים (לא חובה)<input name="notes" value="${esc(d.notes)}" placeholder="למשל: אלרגנים, איפה המצרכים"></label>
+   <label class="chk"><input type="checkbox" name="active" ${d.active?'checked':''}> מוצג ללקוחות בחנות</label>
+   <div><b style="font-size:15px">הסבר שלב אחרי שלב</b><p class="muted" style="margin:2px 0 8px;font-size:13px">מוצג תמיד לטבחים שצריכים הדרכה, ולאחרים בלחיצה.</p>${stepsEditor(d.steps.length?d.steps:[{t:''}])}</div>
+   <p class="muted" style="margin:0;font-size:13px">תמונה למנה מעלים באתר הקיוסק, בניהול ← מוצרים.</p></div>`,
+   async v=>{const price=parseFloat(v.price);if(!(price>=0))throw new Error('מחיר לא תקין');
+     const row={name:v.name.trim(),price,description:v.description.trim(),active:'active' in v,is_kitchen:true};
+     let pid=id;if(id)await q(sb.from('products').update(row).eq('id',id));else{const [n]=await q(sb.from('products').insert({...row,stock:-1}).select());pid=n.id}
+     await q(sb.from('dish_info').upsert({product_id:pid,cook_pay:parseFloat(v.pay)||0,prep_minutes:Math.max(1,parseInt(v.prep)||10),notes:v.notes.trim(),steps:readSteps(),updated_at:new Date().toISOString()}));toast('המנה נשמרה')},'שמירה')}
+
+/* ---------------- earnings ---------------- */
+const PER={k:'week'};
+function period(k){const n=new Date(),s=new Date(n);s.setHours(0,0,0,0);let e;
+  if(k==='week'){s.setDate(s.getDate()-s.getDay());e=new Date(s);e.setDate(e.getDate()+7)}
+  else if(k==='lastweek'){s.setDate(s.getDate()-s.getDay()-7);e=new Date(s);e.setDate(e.getDate()+7)}
+  else if(k==='month'){s.setDate(1);e=new Date(s);e.setMonth(e.getMonth()+1)}
+  else if(k==='lastmonth'){s.setDate(1);s.setMonth(s.getMonth()-1);e=new Date(s);e.setMonth(e.getMonth()+1)}
+  else{s.setFullYear(2020);e=new Date(n.getTime()+864e5)}return [s,e]}
+const PERS=[['week','השבוע'],['lastweek','שבוע שעבר'],['month','החודש'],['lastmonth','חודש שעבר'],['all','הכול']];
+const perChips=()=>`<div class="chips">${PERS.map(([k,l])=>`<button class="chip${PER.k===k?' on':''}" data-act="per" data-id="${k}">${l}</button>`).join('')}</div>`;
+async function earnView(){const [s,e]=period(PER.k),r=await rpc('cook_earnings',{p_from:s.toISOString(),p_to:e.toISOString()});
+  return W(`<h2 class="t">הרווחים שלי</h2><p class="lead">כל מנה שהכנת והתשלום עליה.</p>${perChips()}
+   <div class="kpis"><div class="kpi"><span>הרווחת</span><b class="pos">${ils(r.total)}</b></div><div class="kpi"><span>מנות</span><b>${r.count}</b></div><div class="kpi"><span>דירוג ממוצע</span><b>${r.rating?r.rating+' ★':'—'}</b></div><div class="kpi"><span>בזמן שהבטחת</span><b>${r.ontime!=null?r.ontime+'%':'—'}</b></div></div>
+   ${r.rows.length?`<div class="panel scroll"><table><thead><tr><th>מתי</th><th>מה</th><th class="n">זמן</th><th>דירוג</th><th class="n">קיבלת</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td>${fdt(x.at)}<div class="muted" style="font-size:12px">#${x.n}</div></td><td>${x.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}${x.text?`<div class="muted" style="font-size:13px">"${esc(x.text)}"</div>`:''}</td><td class="n">${x.mins!=null?x.mins+'/'+x.eta+' דק׳':'—'}</td><td>${stars(x.rating)}</td><td class="n"><b>${ils(x.pay)}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">עוד אין מנות בתקופה הזו</div>'}`)}
+
+/* ---------------- admin ---------------- */
+const ATABS=[['report','דוחות'],['cooks','טבחים'],['settings','הגדרות']];
+const GROUPS=[['cook','לפי טבח'],['dish','לפי מנה'],['customer','לפי לקוח'],['day','לפי יום'],['hour','לפי שעה']];
+const RP={g:'cook',f:'',rows:null};
+async function adminView(sub){if(!isAdmin())return W('<div class="notice">רק למנהל</div>');sub=sub||'report';
+  const tabs=`<div class="chips">${ATABS.map(([k,l])=>`<a class="chip${k===sub?' on':''}" href="#admin/${k}" style="text-decoration:none">${l}</a>`).join('')}<a class="chip" href="#shifts" style="text-decoration:none">שעות ומשמרות</a><a class="chip" href="#dishes" style="text-decoration:none">מנות ומתכונים</a></div>`;
+  return W(`<h2 class="t">ניהול המטבח</h2><p class="lead">רק אתה רואה את זה.</p>${tabs}${await (ADM[sub]||ADM.report)()}`)}
+const ADM={
+  async cooks(){COOKS=await q(sb.from('cooks').select('*').order('name'));
+    return `<div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="cedit" data-id="">+ טבח חדש</button><span class="muted">אחרי שמוסיפים, הטבח נרשם ב-<b dir="ltr">${esc(HERE)}</b> עם אותו מייל.</span></div>
+     ${COOKS.length?`<div class="panel scroll"><table><thead><tr><th>שם</th><th>מייל</th><th>מצב</th><th></th></tr></thead><tbody>${COOKS.map(c=>`<tr><td><b>${esc(c.name)}</b>${c.phone?`<div class="muted" style="font-size:13px" dir="ltr">${esc(c.phone)}</div>`:''}</td><td dir="ltr" style="text-align:end">${esc(c.email)}</td>
+       <td><div class="row" style="gap:4px">${c.active?'':'<span class="tag c">מושבת</span>'}${c.trainee?'<span class="tag">צריך הדרכה</span>':''}${c.user_id?'<span class="tag g">נרשם ✓</span>':'<span class="tag g">עוד לא נרשם</span>'}</div></td><td><button class="btn sm" data-act="cedit" data-id="${c.id}">עריכה</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">עוד אין טבחים</div>'}`},
+  async settings(){const s=await q(sb.from('kitchen_settings').select('*').single());
+    return `<form id="setf" class="panel form" style="max-width:560px"><h3 style="margin:0">משמרות</h3>
+     <div class="row"><label style="flex:1">משמרת קצרה ביותר (דק׳)<input name="shift_min" type="number" min="15" step="15" value="${s.shift_min}"></label><label style="flex:1">ארוכה ביותר (דק׳)<input name="shift_max" type="number" min="15" step="15" value="${s.shift_max}"></label></div>
+     <div class="row"><label style="flex:1">קפיצות של (דק׳)<input name="shift_step" type="number" min="5" step="5" value="${s.shift_step}"></label><label style="flex:1">כמה טבחים יחד לכל היותר<input name="max_cooks" type="number" min="1" value="${s.max_cooks}"></label></div>
+     <label>אפשר לבטל משמרת עד כמה שעות לפני<input name="cancel_hours" type="number" min="0" value="${s.cancel_hours}"></label>
+     <h3 style="margin:8px 0 0">המטבח</h3><label class="chk"><input type="checkbox" name="manual_closed" ${s.manual_closed?'checked':''}> לסגור את המטבח ללקוחות גם כשיש טבח במשמרת</label>
+     <p class="muted" style="margin:0;font-size:14px">בלי הסימון הזה המטבח פתוח ללקוחות בדיוק כשיש טבח במשמרת.</p>
+     <button class="btn pri">שמירה</button></form>`},
+  async report(){const [s,e]=period(PER.k);RP.rows=await rpc('admin_kitchen_report',{p_from:s.toISOString(),p_to:e.toISOString()});
+    const rows=RP.rows.filter(r=>r.status!=='cancelled'),f=RP.f.trim(),fl=f?rows.filter(r=>[r.cook_name,r.customer,...r.items.map(i=>i.name)].some(x=>(x||'').includes(f))):rows;
+    const key=r=>RP.g==='cook'?(r.cook_name||'לא נלקחה'):RP.g==='customer'?(r.customer||'—'):RP.g==='day'?DAYS[new Date(r.at).getDay()]+' '+dmy(r.at):RP.g==='hour'?pad(new Date(r.at).getHours())+':00':null;
+    const groups={};const add=(k,r,share)=>{const g=groups[k]=groups[k]||{n:0,rev:0,pay:0,rs:[],mins:[],late:0,done:0};g.n+=share.n;g.rev+=share.rev;g.pay+=share.pay;if(r.rating)g.rs.push(r.rating);if(r.mins!=null){g.mins.push(+r.mins);g.done++;if(r.late>1)g.late++}};
+    for(const r of fl){if(RP.g==='dish')for(const i of r.items)add(i.name,r,{n:+i.qty,rev:i.price*i.qty,pay:0});else add(key(r),r,{n:1,rev:+r.total||r.items.reduce((s,i)=>s+i.price*i.qty,0),pay:+r.pay||0})}
+    const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length):null,G=Object.entries(groups).sort((a,b)=>b[1].n-a[1].n),mx=Math.max(1,...G.map(([,g])=>g.n));
+    const tot={n:fl.length,rev:fl.reduce((s,r)=>s+(+r.total||0),0),pay:fl.reduce((s,r)=>s+(+r.pay||0),0),r:avg(fl.filter(r=>r.rating).map(r=>r.rating)),late:fl.filter(r=>r.late>1).length,done:fl.filter(r=>r.mins!=null).length,wait:avg(fl.filter(r=>r.wait_s!=null).map(r=>+r.wait_s))};
+    const rated=fl.filter(r=>r.rating||r.text);
+    return `${perChips()}<div class="kpis"><div class="kpi"><span>הזמנות</span><b>${tot.n}</b></div><div class="kpi"><span>הכנסות מהמטבח</span><b>${ils(tot.rev)}</b></div><div class="kpi"><span>לתשלום לטבחים</span><b>${ils(tot.pay)}</b></div><div class="kpi"><span>דירוג ממוצע</span><b>${tot.r?tot.r.toFixed(1)+' ★':'—'}</b></div><div class="kpi"><span>הגיעו בזמן</span><b>${tot.done?Math.round(100*(tot.done-tot.late)/tot.done)+'%':'—'}</b></div><div class="kpi"><span>זמן עד שטבח לקח</span><b>${tot.wait!=null?Math.round(tot.wait/60*10)/10+' דק׳':'—'}</b></div></div>
+     <div class="row" style="margin-bottom:10px"><div class="chips" style="margin:0">${GROUPS.map(([k,l])=>`<button class="chip${RP.g===k?' on':''}" data-act="grp" data-id="${k}">${l}</button>`).join('')}</div><span class="sp"></span><input id="rpf" placeholder="סינון: טבח, לקוח או מנה" value="${esc(RP.f)}" style="max-width:260px;min-height:40px"><button class="btn sm" data-act="csv">ייצוא לאקסל</button></div>
+     ${G.length?`<div class="panel scroll" style="margin-bottom:14px"><table><thead><tr><th>${GROUPS.find(g=>g[0]===RP.g)[1].replace('לפי ','')}</th><th class="n">${RP.g==='dish'?'מנות':'הזמנות'}</th><th style="width:30%"></th><th class="n">הכנסה</th>${RP.g==='dish'?'':'<th class="n">לטבחים</th>'}<th class="n">דירוג</th><th class="n">זמן הכנה</th><th class="n">באיחור</th></tr></thead><tbody>
+       ${G.map(([k,g])=>{const m=avg(g.mins),r=avg(g.rs);return `<tr><td><b>${esc(k)}</b></td><td class="n">${g.n}</td><td><div class="bars"><i style="display:block;height:10px;border-radius:5px;background:var(--night2);width:${g.n/mx*100}%"></i></div></td><td class="n">${ils(g.rev)}</td>${RP.g==='dish'?'':`<td class="n">${ils(g.pay)}</td>`}<td class="n">${r?r.toFixed(1)+' ★':'—'}</td><td class="n">${m!=null?m.toFixed(1)+' דק׳':'—'}</td><td class="n">${g.done?Math.round(100*g.late/g.done)+'%':'—'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">אין הזמנות בתקופה הזו</div>'}
+     ${rated.length?`<h3>מה הלקוחות כתבו</h3><div class="panel" style="display:grid;gap:10px">${rated.map(r=>`<div style="border-bottom:1px solid var(--line);padding-bottom:8px">${stars(r.rating)} <b>${esc(r.customer||'')}</b> <span class="muted">· ${r.items.map(i=>esc(i.name)).join(', ')} · ${esc(r.cook_name||'')} · ${fdt(r.at)}</span>${r.text?`<div>"${esc(r.text)}"</div>`:''}</div>`).join('')}</div>`:''}
+     ${fl.length?`<details style="margin-top:14px"><summary class="muted" style="cursor:pointer">כל ההזמנות (${fl.length})</summary><div class="panel scroll" style="margin-top:8px"><table><thead><tr><th>מתי</th><th>לקוח</th><th>מה</th><th>טבח</th><th class="n">הבטיח / לקח</th><th>דירוג</th></tr></thead><tbody>${fl.map(r=>`<tr><td>${fdt(r.at)}<div class="muted" style="font-size:12px">#${r.n}</div></td><td>${esc(r.customer||'')}</td><td>${r.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</td><td>${esc(r.cook_name||'—')}</td><td class="n${r.late>1?' neg':''}">${r.eta?r.eta+' / '+(r.mins??'…'):'—'}</td><td>${stars(r.rating)}</td></tr>`).join('')}</tbody></table></div></details>`:''}`}};
+function cookDialog(id){const c=id?COOKS.find(x=>x.id===id):{name:'',email:'',phone:'',trainee:true,active:true,notes:''};
+  dlg(`<h3>${id?'עריכת טבח':'טבח חדש'}</h3><div class="form"><label>שם<input name="name" required value="${esc(c.name)}"></label>
+   <label>מייל (איתו הוא נרשם)<input name="email" type="email" required dir="ltr" value="${esc(c.email)}"></label><label>טלפון (לא חובה)<input name="phone" dir="ltr" value="${esc(c.phone||'')}"></label>
+   <label class="chk"><input type="checkbox" name="trainee" ${c.trainee?'checked':''}> צריך הדרכה (רואה תמיד את ההסבר שלב אחרי שלב)</label>
+   <label class="chk"><input type="checkbox" name="active" ${c.active?'checked':''}> פעיל (יכול להיכנס ולקחת משמרות)</label>
+   <label>הערות (רק אתה רואה)<input name="notes" value="${esc(c.notes||'')}"></label></div>`,
+   async v=>{const row={name:v.name.trim(),email:v.email.trim().toLowerCase(),phone:v.phone.trim(),trainee:'trainee' in v,active:'active' in v,notes:v.notes};
+     if(id)await q(sb.from('cooks').update(row).eq('id',id));else await q(sb.from('cooks').insert(row));toast(id?'נשמר':'הטבח נוסף. שלח לו את הקישור לאתר.')})}
+function csv(){const rows=RP.rows||[],h=['מספר','מתי','לקוח','מנות','טבח','סטטוס','הבטיח (דק׳)','לקח (דק׳)','איחור (דק׳)','סכום','לטבח','דירוג','הערת לקוח'];
+  const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"',lines=[h.map(c).join(',')].concat(rows.map(r=>[r.n,fdt(r.at),r.customer,r.items.map(i=>i.name+' ×'+i.qty).join(' + '),r.cook_name,r.status,r.eta,r.mins,r.late,r.total,r.pay,r.rating,r.text].map(c).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));a.download='kitchen-report.csv';a.click()}
+
+/* ---------------- install ---------------- */
+let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;navUpdate()});
+
+/* ---------------- shell ---------------- */
+function navUpdate(){const v=route().v,nw=KDS?KDS.tickets.filter(t=>t.status==='new').length:0;
+  if(!USER||!canKitchen()){$('#nav').innerHTML='';$('#nav').hidden=true;$('#shiftpill').innerHTML='';return}
+  $('#nav').hidden=false;
+  $('#nav').innerHTML=[['kds','הזמנות'],['shifts','משמרות'],['dishes','מנות'],...(isCook()?[['earn','רווחים']]:[]),...(isAdmin()?[['admin','ניהול']]:[])].map(([k,l])=>`<a href="#${k}" class="${v===k?'on':''}">${l}${k==='kds'&&nw?`<i>${nw}</i>`:''}</a>`).join('')+`${deferredInstall&&!standalone?'<a href="#" data-act="install">📲 התקנה</a>':''}<a href="#" data-act="logout">יציאה</a>`;
+  const st=CM.status||{};$('#shiftpill').innerHTML=`<span class="shiftpill"><i class="dot${CM.on_shift?'':' off'}"></i><span>${CM.on_shift?'במשמרת':st.open?'המטבח פתוח':'לא במשמרת'}</span></span>`}
+async function render(){const r=route();let v=r.v,html='';
+  if(recovery&&v!=='reset')location.hash=v='reset';
+  if(!USER&&!['login','register','forgot','reset'].includes(v)){location.hash=v='login'}
+  if(USER&&['login','register','forgot'].includes(v)){location.hash=v='kds'}
+  try{if(v==='reset')html=resetView();else if(!USER)html=v==='register'?registerView():v==='forgot'?forgotView():loginView();
+    else if(!canKitchen())html=noAccessView();
+    else{if(!v){location.hash=v='kds'}
+      html=v==='shifts'?await shiftsView():v==='dishes'?await dishesView():v==='earn'&&isCook()?await earnView():v==='admin'?await adminView(r.sub):await kdsView()}}
+  catch(e){html=W(`<div class="notice">שגיאה: ${esc(errMsg(e))}</div><button class="btn" data-act="reload">לנסות שוב</button>`)}
+  $('#app').innerHTML=html;navUpdate();bindAuth();
+  const sf=$('#setf');if(sf)sf.onsubmit=async e=>{e.preventDefault();const f=new FormData(sf),n=k=>parseInt(f.get(k));
+    try{const row={shift_min:n('shift_min'),shift_max:n('shift_max'),shift_step:n('shift_step'),max_cooks:n('max_cooks'),cancel_hours:n('cancel_hours'),manual_closed:f.has('manual_closed')};
+      if(!(row.shift_min>0&&row.shift_max>=row.shift_min&&row.shift_step>0))throw new Error('בדקו את אורכי המשמרת');await q(sb.from('kitchen_settings').update(row).eq('id',1));CM=await rpc('cook_me');toast('נשמר')}catch(err){toast(errMsg(err))}};
+  const rf=$('#rpf');if(rf)rf.oninput=()=>{clearTimeout(rf.h);rf.h=setTimeout(async()=>{RP.f=rf.value;const p=rf.selectionStart;await render();const n=$('#rpf');if(n){n.focus();n.setSelectionRange(p,p)}},350)}}
+
+const A={
+  async logout(){await sb.auth.signOut();USER=null;CM=null;KDS=null;ringUpdate();location.hash='login';render()},
+  async reload(){await loadUser();render()},
+  async push(b){b.disabled=true;try{await pushEnable();toast('מעולה! מעכשיו הטלפון יצלצל על כל הזמנה');if(KDS)KDS._notif='';render()}catch(e){toast(errMsg(e));b.disabled=false}},
+  async ptest(b){b.disabled=true;try{const n=await rpc('push_test');toast(n?'שלחנו התראת בדיקה. היא אמורה להגיע תוך כמה שניות.':'הטלפון הזה עוד לא רשום להתראות');}catch(e){toast(errMsg(e))}b.disabled=false},
+  sound(){audioUnlock();SND.on=!SND.on;ls.set('sound',SND.on);if(SND.on)beep();ringUpdate();render()},
+  how(b){EXP[b.dataset.id]=!EXP[b.dataset.id];ls.set('exp',EXP);$('#app').innerHTML=kdsHtml();tick()},
+  did(b){DID[b.dataset.id]=!DID[b.dataset.id];ls.set('did',DID);b.classList.toggle('did')},
+  eta(b){ETA[b.dataset.id]=+b.dataset.m;$('#app').innerHTML=kdsHtml();tick()},
+  etaother(b){dlg(`<h3>תוך כמה דקות?</h3><label>דקות<input name="m" type="number" min="1" max="180" inputmode="numeric" required autofocus></label>`,async v=>{ETA[b.dataset.id]=Math.max(1,Math.min(180,parseInt(v.m)||10))},'אישור')},
+  async accept(b){const t=KDS.tickets.find(x=>x.id===b.dataset.id);const m=ETA[t.id]||Math.max(1,+t.suggest||10);b.disabled=true;audioUnlock();
+    try{await rpc('cook_ticket',{p_id:t.id,p_action:'accept',p_minutes:m});toast(`קיבלת את #${t.number}. הלקוח רואה ${m} דק׳`);await refreshKds()}catch(e){toast(errMsg(e));b.disabled=false;refreshKds()}},
+  async more(b){b.disabled=true;try{await rpc('cook_ticket',{p_id:b.dataset.id,p_action:'more',p_minutes:5});toast('הוספנו 5 דקות. הלקוח רואה את הזמן החדש');await refreshKds()}catch(e){toast(errMsg(e));b.disabled=false}},
+  async tready(b){b.disabled=true;try{await rpc('cook_ticket',{p_id:b.dataset.id,p_action:'ready'});toast('מעולה! הלקוח קיבל הודעה שמוכן');await refreshKds()}catch(e){toast(errMsg(e));b.disabled=false}},
+  async tdone(b){b.disabled=true;try{await rpc('cook_ticket',{p_id:b.dataset.id,p_action:'done'});await refreshKds()}catch(e){toast(errMsg(e));b.disabled=false}},
+  async tback(b){try{await rpc('cook_ticket',{p_id:b.dataset.id,p_action:'back'});await refreshKds()}catch(e){toast(errMsg(e))}},
+  wk(b){SH.week=b.dataset.id==='0'?0:SH.week+(+b.dataset.id);render()},
+  book(b){bookDialog(BOARD.windows.find(w=>w.id===b.dataset.id))},
+  cancelshift(b){sure('לבטל את המשמרת?',async()=>{await rpc('cook_cancel_shift',{p_id:b.dataset.id});toast('המשמרת בוטלה')},'כן, לבטל')},
+  shiftmenu(b){const x=BOARD.shifts.find(s=>s.id===b.dataset.id);if(!x)return;
+    if(isAdmin())return adminShiftDialog(x);sure(`המשמרת שלך ${hm(x.s)}–${hm(x.e)}. לבטל אותה?`,async()=>{await rpc('cook_cancel_shift',{p_id:x.id});toast('המשמרת בוטלה')},'לבטל')},
+  winadd(b){winDialog(null,b.dataset.id)},winedit(b){winDialog(BOARD.windows.find(w=>w.id===b.dataset.id))},
+  ashift(b){adminShiftDialog(null,BOARD.windows.find(w=>w.id===b.dataset.id))},
+  async copyweek(){const s=weekStart(SH.week),ps=new Date(s);ps.setDate(ps.getDate()-7);
+    const prev=await rpc('cook_board',{p_from:ps.toISOString(),p_to:s.toISOString()});if(!prev.windows.length)return toast('בשבוע הקודם אין שעות עבודה');
+    sure(`להעתיק ${prev.windows.length} חלונות של שעות עבודה מהשבוע הקודם לשבוע הזה?`,async()=>{const add=d=>{d=new Date(d);d.setDate(d.getDate()+7);return d.toISOString()};
+      const exist=BOARD.windows.map(w=>w.s);await q(sb.from('kitchen_windows').insert(prev.windows.filter(w=>!exist.includes(add(w.s))).map(w=>({starts_at:add(w.s),ends_at:add(w.e),note:w.note}))));toast('הועתק')},'להעתיק')},
+  dedit(b){dishDialog(b.dataset.id)},
+  async soldout(b){try{await rpc('cook_dish_active',{p_product:b.dataset.id,p_active:b.dataset.v==='1'});toast(b.dataset.v==='1'?'חזר לחנות':'סומן כאזל. הלקוחות לא יראו אותו');render()}catch(e){toast(errMsg(e))}},
+  stadd(){const s=readSteps();s.push({t:''});$('#sted').outerHTML=stepsEditor(s);$$('#sted textarea').pop().focus()},
+  stdel(b){const all=$$('#sted textarea').map(t=>({t:t.value}));all.splice(+b.dataset.id,1);$('#sted').outerHTML=stepsEditor(all.length?all:[{t:''}])},
+  stup(b){const i=+b.dataset.id;if(!i)return;const all=$$('#sted textarea').map(t=>({t:t.value}));[all[i-1],all[i]]=[all[i],all[i-1]];$('#sted').outerHTML=stepsEditor(all)},
+  per(b){PER.k=b.dataset.id;render()},grp(b){RP.g=b.dataset.id;render()},csv,
+  cedit(b){cookDialog(b.dataset.id)},
+  async install(){if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;navUpdate()}}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(!f)return;e.preventDefault();f(b)});
+addEventListener('hashchange',()=>{if($('#dlg').open)$('#dlg').close();render()});
+
+(async()=>{await loadUser();swReady();render()})();
+}
+</script>
+</body>
+</html>
