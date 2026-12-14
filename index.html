@@ -122,6 +122,13 @@ input:focus,select:focus{outline:0;border-color:var(--night2);box-shadow:0 0 0 4
 .ring.spin svg{animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .ring.pulse .mid .em{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px) rotate(-6deg)}}
 .trsteps{display:flex;gap:6px;width:100%;max-width:340px}.trsteps i{flex:1;height:6px;border-radius:4px;background:var(--soft)}.trsteps i.on{background:var(--night2)}
+.mini{flex:none;width:46px;height:46px;border-radius:99px;border:0;padding:0;background:#ffffff1c;cursor:pointer;position:relative;color:#fff}.mini[hidden]{display:none}
+.mini svg{width:100%;height:100%;display:block}.mini span{position:absolute;inset:0;display:grid;place-items:center;font:800 12px Rubik;font-variant-numeric:tabular-nums}
+.mini.spin svg{animation:spin 2.4s linear infinite}.mini.go{animation:minipulse 1.4s ease-in-out infinite}@keyframes minipulse{50%{box-shadow:0 0 0 6px #d4f36b55}}
+#trkov{position:fixed;inset:0;z-index:55;overflow:auto;background:radial-gradient(700px 420px at 50% 0,#d4f36b2e,transparent 65%),var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+#trkov[hidden]{display:none}.ovin{max-width:520px;margin:auto;display:grid;gap:6px}.ovtop{display:flex;justify-content:flex-end;position:sticky;top:0;z-index:2}
+#trkov .trk{border:0;background:none;padding:6px 0}#trkov .ring{width:min(68vw,270px)}#trkov .trk h3{font-size:clamp(24px,6vw,30px)}
+.ovpaid{text-align:center;color:var(--mute);font-size:14px}
 .trk .items{font-size:14px;color:var(--mute)}
 .rate{display:grid;gap:10px;width:100%;max-width:380px}.rstars{display:flex;justify-content:center;gap:4px;direction:ltr}
 .rstars button{background:none;border:0;font-size:38px;line-height:1;cursor:pointer;color:var(--line);padding:2px;transition:transform .15s}.rstars button.on{color:#f5b400}.rstars button:active{transform:scale(1.25)}
@@ -197,7 +204,9 @@ footer{border-top:1px solid var(--line);padding:22px 0 100px;color:var(--mute);f
 <header><div class="wrap hd">
  <a class="brand" href="#shop" aria-label="קיוסק הישיבה, לדף הבית"><svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#d4f36b"/><rect x="18" y="10" width="28" height="44" rx="6" fill="#003a32"/><rect x="18" y="28" width="28" height="3" fill="#d4f36b"/><rect x="38" y="15" width="3" height="8" rx="1.5" fill="#d4f36b"/><rect x="38" y="35" width="3" height="11" rx="1.5" fill="#d4f36b"/></svg><span><b>קיוסק הישיבה</b><small>מזמינים, משלמים מהיתרה, אוספים</small></span></a>
  <nav id="nav"></nav>
+ <button id="mini" class="mini" hidden data-act="trkopen" aria-label="ההזמנה מהמטבח"></button>
 </div></header>
+<div id="trkov" hidden role="dialog" aria-modal="true" aria-label="ההזמנה שלך מהמטבח"></div>
 <main id="app"><div class="wrap" style="padding:60px 0;color:var(--mute)">טוען…</div></main>
 <footer><div class="wrap"><span>© קיוסק הישיבה</span><span><a href="#" class="ftapp" data-act="install">התקנת האפליקציה</a> · <a href="#admin">ניהול</a></span></div></footer>
 <div id="fcart"></div>
@@ -302,16 +311,15 @@ function cartView(){const it=cartItems();if(!it.length)return W(`<section class=
 async function pay(btn){btn.disabled=true;btn.textContent='משלם…';
   const items=cartItems().map(x=>({product_id:x.p.id,qty:x.qt})),sched=$('#sched')?.value||null,req=ss.get('req',null)||rid();ss.set('req',req);
   try{const r=await rpc('checkout',{p_items:items,p_scheduled_time:sched,p_request_id:req});CART={};ss.set('req',null);saveCart();await Promise.all([loadMe(),loadShop()]);
-    ss.set('lastOrder',r);location.hash='done'}catch(e){const m=errMsg(e);if(/לא נשאר מספיק|מוצר לא זמין/.test(m)){try{await loadShop();for(const id in CART){const p=PRODUCTS.find(x=>x.id===id),mx=!p||!avail(p)?0:p.stock<0?CART[id]:Math.min(CART[id],p.stock);if(mx>0)CART[id]=mx;else delete CART[id]}saveCart();ss.set('req',null);render();toast(m+'. הסל עודכן לפי מה שנשאר.');return}catch(_){}}$('#payerr').textContent=m;btn.disabled=false;btn.textContent='לנסות שוב';ss.set('req',null)}}
+    ss.set('lastOrder',r);if(r.ticket_id){TRK.paid=r;location.hash='shop';trkOpen(r.ticket_id)}else location.hash='done'}catch(e){const m=errMsg(e);if(/לא נשאר מספיק|מוצר לא זמין/.test(m)){try{await loadShop();for(const id in CART){const p=PRODUCTS.find(x=>x.id===id),mx=!p||!avail(p)?0:p.stock<0?CART[id]:Math.min(CART[id],p.stock);if(mx>0)CART[id]=mx;else delete CART[id]}saveCart();ss.set('req',null);render();toast(m+'. הסל עודכן לפי מה שנשאר.');return}catch(_){}}$('#payerr').textContent=m;btn.disabled=false;btn.textContent='לנסות שוב';ss.set('req',null)}}
 function doneView(){const r=ss.get('lastOrder',null);if(!r)return W(`<div class="empty" style="margin:40px 0"><a href="#shop">לחנות</a></div>`);
   return W(`<section class="sec"><div class="panel sent" style="max-width:520px;margin:20px auto"><div class="ic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#003a32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h2 class="t" style="margin:0">בתיאבון!</h2><p class="muted" style="margin:0">הקנייה שולמה מהיתרה. אפשר לקחת מהמקרר.</p>
    <div style="width:100%"><div class="sum"><span class="muted">שולם</span><b>${ils(r.total)}</b></div>${r.balance!=null?`<div class="sum"><span class="muted">יתרה עכשיו</span><b>${ils(r.balance)}</b></div>`:''}<div class="sum"><span class="muted">מספר הזמנה</span><b>${esc(String(r.order_id).slice(-6))}</b></div>
-   </div><div class="ctas"><a class="btn pri" href="#shop">לחנות</a><a class="btn" href="#me">החשבון שלי</a></div></div>
-   ${r.ticket_id?`<div style="max-width:520px;margin:0 auto"><div id="trks">${trkCard({id:r.ticket_id,status:'new',number:r.ticket_number,items:[]})}</div><div id="game"></div></div>`:''}</section>`)}
+   </div><div class="ctas"><a class="btn pri" href="#shop">לחנות</a><a class="btn" href="#me">החשבון שלי</a></div></div></section>`)}
 const TKS={new:'התקבלה',preparing:'בהכנה',ready:'מוכנה לאיסוף',done:'נאספה',cancelled:'בוטלה'};
 
 /* ---------- kitchen order tracker ---------- */
-const TRK={keys:{},data:{},skew:0,stars:{},poll:null,tick:null};
+const TRK={keys:{},data:{},skew:0,stars:{},poll:null,tick:null,open:null,paid:null,live:false};
 const tnow=()=>Date.now()+TRK.skew,p2=n=>String(n).padStart(2,'0');
 const arcCol=p=>p<.55?'#1fa855':p<.8?'#f5b400':'#ff6b4a';
 function ringSvg(p,col,dash){const C=2*Math.PI*84,a=-Math.PI/2+2*Math.PI*p,hx=100+84*Math.cos(a),hy=100+84*Math.sin(a);
@@ -339,22 +347,34 @@ function trkCard(t){const [h,sub,step]=trkText(t),rate=(t.status==='ready'||t.st
    ${rate?`<div class="rate"><b>איך היה האוכל?</b><div class="rstars">${[1,2,3,4,5].map(n=>`<button type="button" data-act="rstar" data-id="${esc(t.id)}:${n}" class="${n<=(TRK.stars[t.id]||0)?'on':''}" aria-label="${n} כוכבים">★</button>`).join('')}</div>
      <textarea id="rt-${esc(t.id)}" maxlength="500" placeholder="רוצה להוסיף משהו לטבח? (לא חובה)" style="min-height:64px"></textarea><button class="btn pri" data-act="rate" data-id="${esc(t.id)}">שליחת דירוג</button></div>`
     :t.rating?`<div style="font-size:24px;color:#f5b400;letter-spacing:2px">${'★'.repeat(t.rating)}<span style="color:var(--line)">${'★'.repeat(5-t.rating)}</span></div>${t.rating_text?`<p class="sub" style="margin:0">"${esc(t.rating_text)}"</p>`:''}`:''}</article>`}
-function trkStop(){clearTimeout(TRK.poll);clearInterval(TRK.tick);TRK.poll=TRK.tick=null;TRK.keys={};gameStop()}
-async function trkPoll(){clearTimeout(TRK.poll);const v=route().v,box=$('#trks');if(!box||!USER)return trkStop();
-  let list=[];try{if(v==='done'){const r=ss.get('lastOrder',null),t=r&&r.ticket_id?await rpc('ticket_status',{p_id:r.ticket_id}):null;list=t?[t]:[]}else list=await rpc('my_tickets')}catch(e){TRK.poll=setTimeout(trkPoll,8000);return}
-  if($('#trks')!==box)return;
+const trkActive=t=>['new','preparing','ready'].includes(t.status);
+function trkMain(){const l=Object.values(TRK.data).sort((a,b)=>a.created_at<b.created_at?1:-1);return l.find(trkActive)||l.find(t=>t.status==='done'&&!t.rating)}
+function miniHtml(t){const C=2*Math.PI*19,bg='<circle cx="23" cy="23" r="19" fill="none" stroke="#ffffff2e" stroke-width="5"/>';
+  if(t.status==='preparing'){const {p,left}=trkProg(t),m=Math.max(0,Math.ceil(left/60000));
+    return `<svg viewBox="0 0 46 46">${bg}<circle cx="23" cy="23" r="19" fill="none" stroke="${arcCol(p)}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}" transform="rotate(-90 23 23)"/></svg><span>${left>0?m+'′':'🍳'}</span>`}
+  if(t.status==='new')return `<svg viewBox="0 0 46 46">${bg}<circle cx="23" cy="23" r="19" fill="none" stroke="#d4f36b" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 10"/></svg><span style="font-size:17px">${t.seen?'👨‍🍳':'🍳'}</span>`;
+  return `<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="#d4f36b" stroke-width="5"/></svg><span style="font-size:17px">${t.status==='ready'?'🍽️':'⭐'}</span>`}
+function miniUpdate(){const b=$('#mini');if(!b)return;const t=USER&&ME&&!TRK.open?trkMain():null;if(!t){b.hidden=true;return}
+  b.hidden=false;b.dataset.id=t.id;b.className='mini'+(t.status==='new'?' spin':t.status==='ready'||t.status==='done'?' go':'');b.innerHTML=miniHtml(t);
+  b.setAttribute('aria-label',t.status==='preparing'?'ההזמנה מהמטבח בהכנה, לחצו לטיימר':t.status==='ready'?'ההזמנה מוכנה לאיסוף':t.status==='done'?'דרגו את האוכל':'ההזמנה נשלחה למטבח')}
+function trkOpen(id){TRK.open=id;TRK.keys.ov=null;const ov=$('#trkov');ov.dataset.for='';ovRender();document.body.style.overflow='hidden';miniUpdate();trkPoll()}
+function trkClose(){TRK.open=null;const ov=$('#trkov');ov.hidden=true;ov.innerHTML='';ov.dataset.for='';document.body.style.overflow='';gameStop();miniUpdate()}
+function ovRender(){const ov=$('#trkov'),id=TRK.open;if(!id)return;const t=TRK.data[id]||{id,status:'new',items:[],number:TRK.paid&&TRK.paid.ticket_id===id?TRK.paid.ticket_number:''};
+  if(ov.dataset.for!==id){ov.dataset.for=id;TRK.keys.ov=null;const pd=TRK.paid&&TRK.paid.ticket_id===id?TRK.paid:null;
+    ov.innerHTML=`<div class="ovin"><div class="ovtop"><button class="btn sm" data-act="trkclose">✕ סגירה</button></div><div id="ovcard"></div><div id="game"></div>${pd?`<p class="ovpaid">שולם ${ils(pd.total)} מהיתרה${pd.balance!=null?' · נשארו '+ils(pd.balance):''}. אם הזמנת גם שתייה, אפשר לקחת מהמקרר.</p>`:''}<p class="ovpaid">אפשר לסגור את המסך. העיגול למעלה בצד שמאל מחזיר לכאן.</p></div>`}
+  ov.hidden=false;const {now,...rest}=t,key=JSON.stringify(rest);
+  if(TRK.keys.ov!==key&&!(document.activeElement&&document.activeElement.tagName==='TEXTAREA'&&ov.contains(document.activeElement))){TRK.keys.ov=key;$('#ovcard').innerHTML=trkCard(t)}
+  if(t.status==='new'||t.status==='preparing')gameShow();else gameStop(true)}
+function trkTick(){for(const t of Object.values(TRK.data))if(t.status==='preparing'){const el=document.querySelector(`#trkov [data-ring="${CSS.escape(t.id)}"]`);if(el){const w=document.createElement('div');w.innerHTML=trkRing(t);el.replaceWith(w.firstElementChild)}}miniUpdate()}
+async function trkPoll(){clearTimeout(TRK.poll);if(!USER||!ME){TRK.data={};TRK.live=false;if(TRK.open)trkClose();miniUpdate();return}TRK.live=true;
+  let list;try{list=await rpc('my_tickets')||[]}catch(e){TRK.poll=setTimeout(trkPoll,8000);return}
+  if(TRK.open&&!list.some(t=>t.id===TRK.open)){try{const t=await rpc('ticket_status',{p_id:TRK.open});if(t)list.push(t)}catch(e){}}
   if(list[0]&&list[0].now)TRK.skew=new Date(list[0].now)-Date.now();
-  const ids=new Set(list.map(t=>t.id));
-  for(const el of [...box.querySelectorAll('[data-trk]')])if(!ids.has(el.dataset.trk)&&v!=='done')el.remove();
-  for(const t of list){const {now,...rest}=t,key=JSON.stringify(rest);TRK.data[t.id]=t;if(TRK.keys[t.id]===key)continue;
-    let el=box.querySelector(`[data-trk="${CSS.escape(t.id)}"]`);if(el&&el.contains(document.activeElement))continue;
-    TRK.keys[t.id]=key;const w=document.createElement('div');w.innerHTML=trkCard(t);
-    if(el)el.replaceWith(w.firstElementChild);else box.append(w.firstElementChild)}
-  const h=$('#trkh');if(h)h.hidden=!list.length;
-  const waiting=list.some(t=>t.status==='new'||t.status==='preparing');
-  if(waiting)gameShow();else gameStop(true);
-  if(!TRK.tick)TRK.tick=setInterval(()=>{for(const t of Object.values(TRK.data))if(t.status==='preparing'){const el=document.querySelector(`[data-ring="${CSS.escape(t.id)}"]`);if(el){const w=document.createElement('div');w.innerHTML=trkRing(t);el.replaceWith(w.firstElementChild)}}},1000);
-  if(list.some(t=>['new','preparing','ready'].includes(t.status)||(t.status==='done'&&!t.rating)))TRK.poll=setTimeout(trkPoll,4000)}
+  TRK.data={};for(const t of list)TRK.data[t.id]=t;
+  if(TRK.open)ovRender();miniUpdate();if(!TRK.tick)TRK.tick=setInterval(trkTick,1000);
+  TRK.poll=setTimeout(trkPoll,list.some(trkActive)||TRK.open?4000:45000)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TRK.open)trkClose()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TRK.live)trkPoll()});
 
 /* ---------- waiting game: catch the ingredients in the pan ---------- */
 const GM={raf:0,on:false,best:+(localStorage.getItem('cheche.best')||0)};
@@ -388,7 +408,7 @@ async function meView(){if(!USER)return loginView();
   if(!ME)return W(`<section class="sec"><h2 class="t">החשבון שלי</h2><p>${esc(USER.email)}</p>${noSub()}<button class="btn" data-act="logout">התנתקות</button></section>`);
   const tx=await q(sb.from('transactions').select('*').eq('member_id',ME.id).order('created_at',{ascending:false}).limit(60));
   return W(`<section class="sec"><h2 class="t">שלום ${esc(ME.full_name)}</h2><div class="kpis"><div class="kpi"><span>יתרה</span><b style="color:var(--ok)"><i data-bal>${ils(ME.balance)}</i></b></div><div class="kpi"><span>מספר כרטיס</span><b>${esc(ME.card_number||'—')}</b></div></div>
-  <h3 id="trkh" hidden>ההזמנות שלי מהמטבח</h3><div id="trks" style="max-width:520px"></div><div id="game" style="max-width:520px;margin-bottom:10px"></div>
+
   <h3>התנועות שלי</h3>${tx.length?`<div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>פירוט</th><th class="n">סכום</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${t.type==='sheet'?fday(t.created_at):fdt(t.created_at)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${t.amount>0?'+':''}${ils(t.amount)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">אין עדיין תנועות</div>'}
   <p style="margin-top:22px"><span class="muted">${esc(USER.email)}</span> · <button class="btn sm" data-act="logout">התנתקות</button></p></section>`)}
 
@@ -513,9 +533,10 @@ function installHelp(){const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test
   const f=$('#dlgf');f.innerHTML=`<h2 style="margin:0">האפליקציה של הקיוסק</h2><p class="sub" style="margin:6px 0 0">שלושה צעדים, בלי חנות אפליקציות ובלי להוריד קבצים.</p><ol class="isteps">${steps.map(x=>`<li><span>${x}</span></li>`).join('')}</ol><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn pri sm" value="cancel">הבנתי</button></div>`;
   f.onsubmit=null;$('#dlg').showModal()}
 const A={
+  trkopen(id){if(id)trkOpen(id)},trkclose(){trkClose()},
   rstar(id){const [t,n]=id.split(':');TRK.stars[t]=+n;document.querySelectorAll(`[data-trk="${CSS.escape(t)}"] .rstars button`).forEach((b,i)=>b.classList.toggle('on',i<+n))},
   async rate(id,b){const n=TRK.stars[id];if(!n)return toast('בחרו כמה כוכבים');b.disabled=true;
-    try{await rpc('rate_ticket',{p_id:id,p_rating:n,p_text:($('#rt-'+CSS.escape(id))||{}).value||''});toast('תודה! הדירוג נשלח לטבח 🙏');document.activeElement&&document.activeElement.blur();TRK.keys[id]=null;trkPoll()}catch(e){toast(errMsg(e));b.disabled=false}},
+    try{await rpc('rate_ticket',{p_id:id,p_rating:n,p_text:($('#rt-'+CSS.escape(id))||{}).value||''});toast('תודה! הדירוג נשלח לטבח 🙏');document.activeElement&&document.activeElement.blur();TRK.keys.ov=null;trkPoll()}catch(e){toast(errMsg(e));b.disabled=false}},
   logt(k){LOGF.type=k;LOGF.n=100;render()},
   logmore(){LOGF.n+=200;render()},
   logcsv(){const l=LOGF.last||[];if(!l.length)return toast('אין מה להוריד');const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -568,7 +589,7 @@ async function render(){const my=++rendering,{v,sub}=route();
     :v==='me'?await meView():v==='kitchen'?(location.replace('kitchen/'),''):v==='admin'?await adminView(sub):shopView()}catch(e){html=W(`<div class="notice" style="margin-top:24px">שגיאה: ${esc(errMsg(e))}</div>`)}
   if(my!==rendering)return;const y=scrollY;$('#app').innerHTML=html;scrollTo(0,y);fcart();
   document.querySelector('footer').hidden=['login','register','forgot','reset'].includes(v);
-  trkStop();if((v==='done'||v==='me')&&$('#trks'))trkPoll();
+  if(USER&&ME){if(!TRK.live)trkPoll()}else if(TRK.live||TRK.open)trkPoll();
   if(!USER)balFor=null;else if(ME&&balFor!==USER.id){balFor=USER.id;countUp(+ME.balance||0)}}
 /* balance counts up from 0 once per visit / sign-in */
 var balFor=null,balRun=0;
