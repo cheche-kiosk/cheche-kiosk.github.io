@@ -312,14 +312,21 @@ async function swReady(){if(!('serviceWorker' in navigator))return null;try{PUSH
 async function pushState(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return PUSH.state=isIOS&&!standalone?'ios-install':'unsupported';
   if(Notification.permission==='denied')return PUSH.state='denied';
   const reg=PUSH.sw||await swReady();if(!reg)return PUSH.state='unsupported';
-  const sub=await reg.pushManager.getSubscription();return PUSH.state=sub&&Notification.permission==='granted'?'on':'off'}
+  const sub=await reg.pushManager.getSubscription();if(!(sub&&Notification.permission==='granted'))return PUSH.state='off';
+  /* the phone may think it is registered while the server lost it: register again (once per opening) */
+  if(isCook()&&!PUSH.synced){try{const k=await rpc('push_key');const o=sub.options&&sub.options.applicationServerKey;
+      const cur=o?btoa(String.fromCharCode(...new Uint8Array(o))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';
+      if(k&&cur&&cur!==k){await sub.unsubscribe();return PUSH.state='off'}
+      const j=sub.toJSON();await rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});PUSH.synced=true}
+    catch(e){return PUSH.state='off'}}
+  return PUSH.state='on'}
 async function pushEnable(){audioUnlock();const reg=PUSH.sw||await swReady();if(!reg)throw new Error('הדפדפן הזה לא תומך בהתראות. נסו בכרום או התקינו את האפליקציה.');
   const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('לא אישרתם התראות. אפשר לאשר בהגדרות הדפדפן של האתר.');
   let key=await rpc('push_key');if(!key){const r=await fetch(SB_URL+'/functions/v1/kitchen-push?init=1').then(r=>r.json());key=r.public}
   let sub=await reg.pushManager.getSubscription();
   if(sub&&sub.options&&sub.options.applicationServerKey){const cur=btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');if(cur!==key){await sub.unsubscribe();sub=null}}
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(key)});
-  const j=sub.toJSON();await rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});PUSH.state='on'}
+  const j=sub.toJSON();await rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});PUSH.synced=true;PUSH.state='on'}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='order'&&route().v==='kds')refreshKds()});
 
 /* ---------------- auth ---------------- */
@@ -619,7 +626,7 @@ const A={
   async logout(){fsClose();await sb.auth.signOut();USER=null;CM=null;KDS=null;ringUpdate();location.hash='login';render()},
   async reload(){await loadUser();render()},
   async push(b){b.disabled=true;try{await pushEnable();toast('מעולה! מעכשיו הטלפון יצלצל על כל הזמנה');if(KDS)KDS._notif='';render()}catch(e){toast(errMsg(e));b.disabled=false}},
-  async ptest(b){b.disabled=true;try{const n=await rpc('push_test');toast(n?'שלחנו התראת בדיקה. היא אמורה להגיע תוך כמה שניות.':'הטלפון הזה עוד לא רשום להתראות');}catch(e){toast(errMsg(e))}b.disabled=false},
+  async ptest(b){b.disabled=true;try{const n=await rpc('push_test');if(!n){PUSH.synced=false;await pushState();if(PUSH.state==='on')n=await rpc('push_test')}toast(n?'שלחנו התראת בדיקה. היא אמורה להגיע תוך כמה שניות.':'הטלפון הזה עוד לא רשום להתראות. לחצו על "הפעלת התראות".');if(!n){KDS&&(KDS._notif='');render()}}catch(e){toast(errMsg(e))}b.disabled=false},
   kseg(b){KSEG.v=b.dataset.id;render()},
   sound(){audioUnlock();SND.on=!SND.on;ls.set('sound',SND.on);if(SND.on)beep();ringUpdate();render()},
   fsview(b){const id=b.dataset.id||FS.id;audioUnlock();SEEN.add(id);const t=KDS.tickets.find(x=>x.id===id);if(t&&!t.seen_at){t.seen_at=new Date().toISOString();rpc('cook_ticket',{p_id:id,p_action:'seen'}).catch(()=>{})}ringUpdate();fsOpen(id,'order')},
