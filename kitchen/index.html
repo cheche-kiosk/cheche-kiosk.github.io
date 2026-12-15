@@ -177,7 +177,9 @@ dialog h3{margin:0 0 16px;font-size:22px}
 .dnotes{margin:0;font-size:14px;color:var(--mute);background:var(--soft);border-radius:12px;padding:8px 12px}
 .dfoot{margin-top:auto;display:flex;gap:8px;padding-top:14px;border-top:1px solid var(--line)}.dfoot .btn{flex:1}
 .stepsed{display:grid;gap:8px}.stepsed .se{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:start}.stepsed .se b{font:800 15px Rubik;padding-top:13px;text-align:center}
-.stepsed .se textarea{min-height:52px}.stepsed .se .row{flex-direction:column;gap:4px}
+.stepsed .se textarea{min-height:52px}.stepsed .sebody{display:grid;gap:6px}.sepick{justify-self:start;cursor:pointer}.sepick.busy{opacity:.6;pointer-events:none}
+.seimg{display:flex;gap:8px;align-items:center}.seimg img{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.stepimg{display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:16px;background:#fff;margin:4px 0}.stepimg.sm{max-height:180px;width:auto;max-width:100%;margin-top:6px}.stepsed .se .row{flex-direction:column;gap:4px}
 .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
 /* full-screen flow */
 .fs{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}.fs[hidden]{display:none}
@@ -385,7 +387,7 @@ function ticketHtml(t){const dishes=(t.dishes||t.items||[]).map(d=>`<div class="
 
 /* ---------------- full-screen flow: new order → the order → one step per screen → ready ---------------- */
 const FS={id:null,stage:null,i:0,all:false,snooze:{},key:''};
-const allSteps=t=>{const o=[];for(const d of t.dishes||[])for(const st of d.steps||[])o.push({dish:d.name,qty:+d.qty||1,t:st.t,m:st.m});return o};
+const allSteps=t=>{const o=[];for(const d of t.dishes||[])for(const st of d.steps||[])o.push({dish:d.name,qty:+d.qty||1,t:st.t,m:st.m,img:st.img});return o};
 const fsT=()=>KDS&&FS.id?KDS.tickets.find(x=>x.id===FS.id):null;
 function fsOpen(id,stage,i){FS.id=id;FS.stage=stage;FS.i=i??0;FS.all=false;FS.key='';fsRender()}
 function fsClose(){FS.id=FS.stage=null;FS.key='';const el=$('#fs');el.hidden=true;el.innerHTML='';document.body.style.overflow=''}
@@ -414,7 +416,7 @@ function fsRender(){const el=$('#fs'),t=fsT();if(!t)return fsClose();
     head=`<button class="x" data-act="fsmin" aria-label="למסך הראשי">✕</button>${clockHtml(t,true)}<button class="x" data-act="more" data-id="${id}" aria-label="עוד 5 דקות"><span dir="ltr">+5′</span></button>`;
     body=FS.all?`<p class="stepno">כל השלבים · לחצו על שלב כדי לעבור אליו</p><div class="alls">${steps.map((x,j)=>`<button class="${j===FS.i?'cur':''}" data-act="fsgo" data-id="${j}"><i>${j+1}</i><span>${esc(x.t)}<small class="muted" style="display:block">${esc(x.dish)}${x.m?' · '+x.m+' דק׳':''}</small></span></button>`).join('')}</div><button class="linkb" data-act="fsall">חזרה לשלב ${FS.i+1}</button>`
      :`<div class="dots">${steps.map((x,j)=>`<button class="${j<FS.i?'on':''}${j===FS.i?' cur':''}" data-act="fsgo" data-id="${j}" aria-label="שלב ${j+1}"></button>`).join('')}</div>
-      <div class="stepcard"><p class="stepno">שלב ${FS.i+1} מתוך ${N}</p><p class="stepdish">${esc(st.dish)}${st.qty>1?' · '+st.qty+' מנות':''}</p><p class="steptxt">${esc(st.t)}</p>${st.m?`<p class="stepmin">⏱️ בערך ${st.m} דק׳</p>`:''}</div>
+      <div class="stepcard"><p class="stepno">שלב ${FS.i+1} מתוך ${N}</p><p class="stepdish">${esc(st.dish)}${st.qty>1?' · '+st.qty+' מנות':''}</p>${st.t?`<p class="steptxt">${esc(st.t)}</p>`:''}${st.img?`<img class="stepimg" src="${esc(st.img)}" alt="">`:''}${st.m?`<p class="stepmin">⏱️ בערך ${st.m} דק׳</p>`:''}</div>
       <div class="fslinks"><button class="linkb" data-act="fsall">📋 כל השלבים</button>${trainee?'':'<button class="linkb" data-act="fsskip">דילוג לסיום</button>'}</div>`;
     foot=`<button class="btn sm" data-act="fsprev" ${FS.i?'':'disabled'}>→ הקודם</button><button class="btn lime" data-act="fsnext">${FS.i<N-1?'✓ סיימתי, הבא':'✓ סיימתי את כל השלבים'}</button>`}
   else{head=`<button class="x" data-act="fsmin" aria-label="למסך הראשי">✕</button>${clockHtml(t,true)}<button class="x" data-act="more" data-id="${id}" aria-label="עוד 5 דקות"><span dir="ltr">+5′</span></button>`;
@@ -513,11 +515,24 @@ async function dishesView(){DISHES=await rpc('cook_dishes');
   return W(`${PH('המנות',`המתכונים שלב אחרי שלב${isCook()?' וכמה מקבלים על כל מנה':''}. נגמר משהו? סמנו "אזל" והלקוחות לא יוכלו להזמין אותו.`,isAdmin()?'<button class="btn pri sm" data-act="dedit" data-id="">+ מנה חדשה</button>':'')}
    ${DISHES.length?`<div class="dgrid">${DISHES.map(d=>`<article class="dcard${d.active?'':' off'}"><div class="dh"><h3>${esc(d.name)}</h3>${d.active?'<span class="tag">במלאי</span>':'<span class="tag c">אזל / מוסתר</span>'}</div>
      <div class="meta"><span class="mchip">⏱️ בערך ${d.prep} דק׳</span><span class="mchip">💰 ${ils(d.pay)} לטבח</span><span class="mchip">${d.steps.length} שלבים</span></div>${d.notes?`<p class="dnotes">${esc(d.notes)}</p>`:''}
-     ${d.steps.length?`<ol class="steps">${d.steps.map(s=>`<li><span>${esc(s.t)}${s.m?` <span class="muted">(${s.m} דק׳)</span>`:''}</span></li>`).join('')}</ol>`:'<p class="muted" style="margin:0">עוד אין הסבר למנה הזו.</p>'}
+     ${d.steps.length?`<ol class="steps">${d.steps.map(s=>`<li><span>${esc(s.t)}${s.m?` <span class="muted">(${s.m} דק׳)</span>`:''}${s.img?`<img class="stepimg sm" src="${esc(s.img)}" alt="" loading="lazy">`:''}</span></li>`).join('')}</ol>`:'<p class="muted" style="margin:0">עוד אין הסבר למנה הזו.</p>'}
      <div class="dfoot">${isAdmin()?`<button class="btn sm" data-act="dedit" data-id="${esc(d.id)}">עריכה</button>`:''}<button class="btn sm${d.active?'':' lime'}" data-act="soldout" data-id="${esc(d.id)}" data-v="${d.active?0:1}">${d.active?'סימון "אזל"':'חזר למלאי'}</button></div></article>`).join('')}</div>`
     :`<div class="empty"><span class="ei">🍳</span><b>עוד אין מנות</b>${isAdmin()?'<button class="btn pri" data-act="dedit" data-id="">+ מנה חדשה</button>':''}</div>`}`)}
-function stepsEditor(steps){return `<div class="stepsed" id="sted">${steps.map((s,i)=>`<div class="se"><b>${i+1}</b><textarea data-st="t" placeholder="מה עושים בשלב הזה?">${esc(s.t)}</textarea><div class="row"><button type="button" class="ibtn" data-act="stup" data-id="${i}" aria-label="למעלה">↑</button><button type="button" class="ibtn" data-act="stdel" data-id="${i}" aria-label="מחיקה">✕</button></div></div>`).join('')}</div><button type="button" class="btn sm" data-act="stadd">+ שלב</button>`}
-const readSteps=()=>$$('#sted textarea').map(t=>({t:t.value.trim()})).filter(s=>s.t);
+function stepsEditor(steps){return `<div class="stepsed" id="sted">${steps.map((s,i)=>`<div class="se" data-img="${esc(s.img||'')}" data-m="${esc(s.m||'')}"><b>${i+1}</b><div class="sebody"><textarea data-st="t" placeholder="מה עושים בשלב הזה?">${esc(s.t)}</textarea>
+   ${s.img?`<div class="seimg"><img src="${esc(s.img)}" alt="תמונה לשלב ${i+1}"><button type="button" class="btn sm" data-act="stimgdel" data-id="${i}">הסרת התמונה</button></div>`:`<label class="btn sm sepick"><span>📷 הוספת תמונה</span><input type="file" accept="image/*" data-stimg="${i}" hidden></label>`}</div><div class="row"><button type="button" class="ibtn" data-act="stup" data-id="${i}" aria-label="למעלה">↑</button><button type="button" class="ibtn" data-act="stdel" data-id="${i}" aria-label="מחיקה">✕</button></div></div>`).join('')}</div><button type="button" class="btn sm" data-act="stadd">+ שלב</button>`}
+const stepsRaw=()=>$$('#sted .se').map(e=>{const o={t:e.querySelector('textarea').value};if(e.dataset.img)o.img=e.dataset.img;if(+e.dataset.m)o.m=+e.dataset.m;return o});
+const readSteps=()=>stepsRaw().map(o=>({...o,t:o.t.trim()})).filter(s=>s.t||s.img);
+/* guide photos: resized in the phone, stored with the shop's product photos */
+const GPUB=SB_URL+'/storage/v1/object/public/products/';
+async function guideImage(file){let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){src=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('הקובץ הזה לא נפתח כתמונה. נסו JPG או PNG.'));i.src=URL.createObjectURL(file)})}
+  const k=Math.min(1,1280/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);
+  let blob=await new Promise(r=>c.toBlob(r,'image/webp',.84));if(!blob||blob.type!=='image/webp')blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+  const path='guide/'+crypto.randomUUID()+(blob.type==='image/webp'?'.webp':'.jpg');
+  const {error}=await sb.storage.from('products').upload(path,blob,{contentType:blob.type,cacheControl:'31536000'});if(error)throw new Error('העלאת התמונה נכשלה: '+error.message);
+  return GPUB+path}
+document.addEventListener('change',async e=>{const i=e.target.closest&&e.target.closest('[data-stimg]');if(!i||!i.files[0])return;const n=+i.dataset.stimg,lb=i.closest('label'),sp=lb.querySelector('span');
+  lb.classList.add('busy');sp.textContent='מעלה…';try{const url=await guideImage(i.files[0]);const all=stepsRaw();all[n].img=url;$('#sted').outerHTML=stepsEditor(all)}catch(err){toast(err.message||String(err));lb.classList.remove('busy');sp.textContent='📷 הוספת תמונה'}});
 async function dishDialog(id){const d=id?DISHES.find(x=>x.id===id):{name:'',price:'',description:'',active:true,pay:0,prep:10,notes:'',steps:[]};
   let p=null;if(id)p=await q(sb.from('products').select('*').eq('id',id).single());
   dlg(`<h3>${id?'עריכת מנה':'מנה חדשה'}</h3><div class="form">
@@ -659,9 +674,10 @@ const A={
       const exist=BOARD.windows.map(w=>w.s);await q(sb.from('kitchen_windows').insert(prev.windows.filter(w=>!exist.includes(add(w.s))).map(w=>({starts_at:add(w.s),ends_at:add(w.e),note:w.note}))));toast('הועתק')},'להעתיק')},
   dedit(b){dishDialog(b.dataset.id)},
   async soldout(b){try{await rpc('cook_dish_active',{p_product:b.dataset.id,p_active:b.dataset.v==='1'});toast(b.dataset.v==='1'?'חזר לחנות':'סומן כאזל. הלקוחות לא יראו אותו');render()}catch(e){toast(errMsg(e))}},
-  stadd(){const s=readSteps();s.push({t:''});$('#sted').outerHTML=stepsEditor(s);$$('#sted textarea').pop().focus()},
-  stdel(b){const all=$$('#sted textarea').map(t=>({t:t.value}));all.splice(+b.dataset.id,1);$('#sted').outerHTML=stepsEditor(all.length?all:[{t:''}])},
-  stup(b){const i=+b.dataset.id;if(!i)return;const all=$$('#sted textarea').map(t=>({t:t.value}));[all[i-1],all[i]]=[all[i],all[i-1]];$('#sted').outerHTML=stepsEditor(all)},
+  stimgdel(b){const all=stepsRaw();all[+b.dataset.id].img='';$('#sted').outerHTML=stepsEditor(all)},
+  stadd(){const s=stepsRaw();s.push({t:''});$('#sted').outerHTML=stepsEditor(s);$$('#sted textarea').pop().focus()},
+  stdel(b){const all=stepsRaw();all.splice(+b.dataset.id,1);$('#sted').outerHTML=stepsEditor(all.length?all:[{t:''}])},
+  stup(b){const i=+b.dataset.id;if(!i)return;const all=stepsRaw();[all[i-1],all[i]]=[all[i],all[i-1]];$('#sted').outerHTML=stepsEditor(all)},
   per(b){PER.k=b.dataset.id;render()},grp(b){RP.g=b.dataset.id;render()},csv,
   cedit(b){cookDialog(b.dataset.id)},
   async install(){if(deferredInstall){deferredInstall.prompt();const c=await deferredInstall.userChoice;deferredInstall=null;navUpdate();if(c&&c.outcome==='accepted')toast('מעולה! האייקון "מטבח" יופיע במסך הבית');return}
