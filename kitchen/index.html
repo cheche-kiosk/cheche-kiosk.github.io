@@ -178,6 +178,28 @@ dialog h3{margin:0 0 16px;font-size:22px}
 .dfoot{margin-top:auto;display:flex;gap:8px;padding-top:14px;border-top:1px solid var(--line)}.dfoot .btn{flex:1}
 .opts{font-size:15px;font-weight:700;color:var(--coral,#c2410c);margin-top:2px}
 .dadd{margin:0;font-size:14px;line-height:1.5}
+.seg{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:16px;margin-bottom:16px;width:max-content;max-width:100%}.seg a{min-height:42px;display:flex;align-items:center;padding:0 18px;border-radius:12px;font-weight:800;color:var(--mute);text-decoration:none}.seg a.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #0002}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.seg2 button{min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--mute);font:800 15px Heebo;cursor:pointer}.seg2 button.on{background:var(--night);color:var(--lime);border-color:var(--night)}
+.hint{font-size:14px;color:var(--mute);margin:0 0 12px;line-height:1.9}
+.xg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start}
+.xcard{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:8px}.xcard header{display:flex;align-items:center;gap:8px}.xcard h3{margin:0;font-size:18px;flex:1}
+.rule{border:0;border-radius:999px;background:var(--lime);color:var(--night);font:800 13px Heebo;padding:6px 12px;cursor:pointer;white-space:nowrap}span.rule{cursor:default}
+.grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-size:20px;padding:6px 4px;line-height:1}
+.xl{list-style:none;margin:0;padding:0;display:grid;gap:6px;min-height:40px}.xempty{font-size:14px;padding:10px;border:1.5px dashed var(--line);border-radius:12px;text-align:center}
+.xi{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:12px;padding:4px 6px}.xi.off{opacity:.55}.xi.sold .xn b{text-decoration:line-through}
+.xi.drag{box-shadow:0 10px 30px #0004;opacity:.95;background:var(--paper)}.xcard.drag{box-shadow:0 14px 40px #0005}.xph{border:2px dashed var(--lime);border-radius:12px;background:#d4f36b22;list-style:none}
+.xn{flex:1;min-width:0;display:grid;text-align:start;background:none;border:0;color:var(--ink);padding:6px 4px;cursor:pointer;font:inherit}.xn:disabled{cursor:default}.xn b{font-size:16px}.xn .muted{font-size:13px}.warn{color:var(--coral);font-weight:700}
+.sw{min-height:38px;min-width:74px;border-radius:999px;border:1.5px solid var(--coral);background:#ff6b4a18;color:var(--coral);font:800 13px Heebo;cursor:pointer}.sw.on{border-color:var(--ok);background:transparent;color:var(--ok)}
+.qadd{display:flex;gap:6px}.qadd input{flex:1;min-height:44px}.qadd .btn{min-height:44px;min-width:48px;padding:0 12px;font-size:20px}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:6px}.preset{display:grid;gap:2px;text-align:start;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);padding:10px 12px;cursor:pointer;font:inherit}.preset b{font-size:15px}.preset span{font-size:12px;color:var(--mute)}.preset.on{border-color:var(--night2);background:#d4f36b33;box-shadow:inset 0 0 0 1px var(--night2)}
+.fl{font-weight:700;font-size:14px}.minmax{display:grid;grid-template-columns:1fr 1fr;gap:10px}.minmax>div{display:grid;gap:4px}.stepper{display:flex;align-items:center;gap:4px}.stepper button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:22px;cursor:pointer}.stepper input{width:100%;min-width:0;text-align:center;min-height:44px}
+.rprev{margin:0;padding:10px 12px;border-radius:12px;background:var(--soft);font-weight:700}
+.mx{overflow:auto;border:1.5px solid var(--line);border-radius:var(--r);background:var(--paper);max-height:70vh}.mx table{border-collapse:separate;border-spacing:0;min-width:100%}
+.mx th,.mx td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}.mx tbody th{text-align:start;position:sticky;inset-inline-start:0;background:var(--paper);z-index:1;font-weight:700;min-width:120px}.mx th small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.mx thead th{position:sticky;top:0;background:var(--paper);z-index:2;font-size:14px}.mx thead th:first-child{inset-inline-start:0;z-index:3}.mx .mg th,.mx .mg td{background:var(--soft)}.mx .mg th{font-size:16px}
+.cell,.gcell{min-width:84px;min-height:40px;border-radius:10px;border:1.5px dashed var(--line);background:transparent;color:var(--mute);font:800 14px Heebo;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cell.sm{display:inline-block;min-width:0;min-height:0;padding:1px 8px;cursor:default;font-size:12px}.cell.reg{border:1.5px solid var(--night2);background:#00594b18;color:var(--ink)}.cell.free{border:1.5px solid var(--ok);background:var(--lime);color:var(--night)}.cell.deal{border:1.5px solid var(--amber);background:#f5b40033;color:var(--ink)}
+.gcell{border-style:solid;font-size:13px}.gcell.all{background:var(--night);color:var(--lime);border-color:var(--night)}.gcell.some{border-color:var(--night2);color:var(--ink)}
 .adl{display:grid;gap:8px;margin-bottom:12px}.adg{font-size:15px}.adrow{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}.adrow.off{opacity:.65}
 .lkhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .lklist{display:grid;gap:6px;max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:8px}
@@ -522,59 +544,112 @@ function adminShiftDialog(x,w){const base=x?{s:x.s,e:x.e}:{s:w.s,e:w.e},d=new Da
 
 /* ---------------- dishes (recipe book) ---------------- */
 let DISHES=null;
-let ADDONS=[],LINKS=[];
-async function addonsLoad(){[ADDONS,LINKS]=await Promise.all([q(sb.from('addons').select('*').order('kind',{ascending:false}).order('grp').order('sort_order').order('name')),q(sb.from('dish_addons').select('*'))]);
+let ADDONS=[],LINKS=[],AGROUPS=[];
+async function addonsLoad(){[AGROUPS,ADDONS,LINKS]=await Promise.all([q(sb.from('addon_groups').select('*').order('sort_order').order('created_at')),q(sb.from('addons').select('*').order('sort_order').order('name')),q(sb.from('dish_addons').select('*'))]);
   if(!isAdmin())ADDONS=ADDONS.filter(a=>a.active)}
-const KIND={option:'אפשרות לבחירה',extra:'תוספת'};
 const effPrice=(a,l)=>l&&l.price!=null?+l.price:+a.price;
 const priceTxt=(a,l)=>{const v=effPrice(a,l);return v?ils(v):'חינם'};
-function addonsHtml(){const by={};for(const a of ADDONS){const k=a.kind==='option'?(a.grp||'אפשרויות'):'תוספות';(by[k]=by[k]||[]).push(a)}
-  const n=a=>LINKS.filter(l=>l.addon_id===a.id&&DISHES.some(d=>d.id===l.product_id)).length;
-  return `<div class="sech"><h3>תוספות ואפשרויות</h3>${isAdmin()?'<button class="btn pri sm" data-act="aedit" data-id="">+ תוספת או אפשרות</button>':''}</div>
-   <p class="muted" style="margin:-4px 0 12px;font-size:14px">${isAdmin()?'"אפשרות" = הלקוח בוחר אחת מהקבוצה (למשל סוג לחם). "תוספת" = אפשר לבחור כמה. בכל מנה קובעים אם התוספת במחיר הרגיל, בחינם או במחיר מיוחד.':'נגמר משהו? סמנו "אזל" והוא ירד מכל המנות.'}</p>
-   ${ADDONS.length?Object.entries(by).map(([g,l])=>`<div class="panel adl"><b class="adg">${esc(g)}</b>${l.map(a=>`<div class="adrow${a.active&&!a.soldout?'':' off'}"><div><b>${esc(a.name)}</b><span class="muted"> · ${a.kind==='option'?'אפשרות':'תוספת'} · ${+a.price?ils(a.price):'חינם'} · ב-${n(a)} מנות</span>
-     ${!a.active?' <span class="tag c">לא פעיל</span>':a.soldout?' <span class="tag c">אזל</span>':''}</div><div class="row">
-     ${a.active?`<button class="btn sm${a.soldout?' lime':''}" data-act="asold" data-id="${esc(a.id)}" data-v="${a.soldout?0:1}">${a.soldout?'חזר למלאי':'אזל'}</button>`:''}
-     ${isAdmin()?`<button class="btn sm" data-act="aedit" data-id="${esc(a.id)}">עריכה</button>`:''}</div></div>`).join('')}</div>`).join('')
-   :`<div class="panel muted">${isAdmin()?'עוד אין תוספות. לחצו "+ תוספת או אפשרות".':'אין תוספות.'}</div>`}`}
-/* one row per dish (or per add-on): not in it / regular price / free / special price */
-function linkRow(key,label,sub,l,regular){const mode=!l?'':l.price==null?'reg':+l.price===0?'free':'deal';
-  return `<div class="lkrow"><div><b>${esc(label)}</b>${sub?`<span class="muted"> ${sub}</span>`:''}</div><select name="lk_${key}" data-lk="${key}">
-   <option value=""${mode===''?' selected':''}>לא</option><option value="reg"${mode==='reg'?' selected':''}>כן, ${regular?ils(regular):'חינם'}</option><option value="free"${mode==='free'?' selected':''}>כן, בחינם</option><option value="deal"${mode==='deal'?' selected':''}>כן, מחיר מיוחד</option></select>
-   <input name="lp_${key}" inputmode="decimal" placeholder="₪" value="${mode==='deal'?esc(l.price):''}"${mode==='deal'?'':' hidden'} aria-label="מחיר מיוחד"></div>`}
-document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-lk]');if(!s)return;const i=s.parentElement.querySelector('input[name^="lp_"]');i.hidden=s.value!=='deal';if(s.value==='deal')i.focus()});
-function readLinks(v,keys){const out=[];for(const k of keys){const m=v['lk_'+k];if(!m)continue;let price=null;if(m==='free')price=0;if(m==='deal'){price=parseFloat(v['lp_'+k]);if(!(price>=0))throw new Error('מחיר מיוחד לא תקין')}out.push({k,price})}return out}
-async function saveLinks(col,id,other,rows){const keep=rows.map(r=>r.k);
-  const old=LINKS.filter(l=>l[col]===id).map(l=>l[other]).filter(x=>!keep.includes(x));
-  if(old.length)await q(sb.from('dish_addons').delete().eq(col,id).in(other,old));
-  if(rows.length)await q(sb.from('dish_addons').upsert(rows.map(r=>({[col]:id,[other]:r.k,price:r.price}))))}
-async function addonDialog(id){await addonsLoad();const a=id?ADDONS.find(x=>x.id===id):{name:'',kind:'extra',grp:'',price:0,active:true};if(!a)return;
-  const groups=[...new Set(ADDONS.filter(x=>x.kind==='option'&&x.grp).map(x=>x.grp))];
-  const lk=d=>id?LINKS.find(l=>l.addon_id===id&&l.product_id===d.id):null;
-  dlg(`<h3>${id?'עריכת '+esc(a.name):'תוספת או אפשרות חדשה'}</h3><div class="form">
-   <label>שם<input name="name" required value="${esc(a.name)}" placeholder="למשל: גבינה צהובה, לחם בריוש"></label>
-   <label>סוג<select name="kind"><option value="extra"${a.kind==='extra'?' selected':''}>תוספת: הלקוח יכול לבחור כמה</option><option value="option"${a.kind==='option'?' selected':''}>אפשרות: הלקוח חייב לבחור אחת מהקבוצה</option></select></label>
-   <label id="grpl"${a.kind==='option'?'':' hidden'}>שם הקבוצה (מה בוחרים)<input name="grp" list="grps" value="${esc(a.grp)}" placeholder="למשל: סוג לחם, מידת עשייה"><datalist id="grps">${groups.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></label>
-   <label>מחיר רגיל<input name="price" inputmode="decimal" value="${esc(+a.price||0)}"></label>
-   ${id?`<label class="chk"><input type="checkbox" name="active" ${a.active?'checked':''}> פעיל (כשלא פעיל הוא נעלם מכל המנות, והטבחים לא יכולים להחזיר אותו)</label>`:''}
-   <div><div class="lkhead"><b>באילו מנות</b><span class="row"><button type="button" class="btn sm" data-act="lkall" data-v="reg">בכל המנות</button><button type="button" class="btn sm" data-act="lkall" data-v="">באף מנה</button></span></div>
-    <div class="lklist">${DISHES.map(d=>linkRow(d.id,d.name,d.active?'':'(לא פעילה)',lk(d),+a.price)).join('')||'<p class="muted">אין מנות.</p>'}</div></div></div>`,
-   async v=>{const price=parseFloat(v.price||0);if(!(price>=0))throw new Error('מחיר לא תקין');const kind=v.kind==='option'?'option':'extra',grp=kind==='option'?(v.grp||'').trim():'';
-     if(kind==='option'&&!grp)throw new Error('כתבו שם קבוצה, למשל "סוג לחם"');
-     const rows=readLinks(v,DISHES.map(d=>d.id));
-     const row={name:v.name.trim(),kind,grp,price,active:id?'active' in v:true};let aid=id;
-     if(id)await q(sb.from('addons').update(row).eq('id',id));else{const [n]=await q(sb.from('addons').insert(row).select());aid=n.id}
-     await saveLinks('addon_id',aid,'product_id',rows);toast('נשמר')},'שמירה',
-   id?{extra:`<button class="btn sm coral" value="del" formnovalidate>מחיקה</button>`,on:async b=>{if(b==='del'){if(!confirm('למחוק את "'+a.name+'" מכל המנות?'))return;await q(sb.from('addons').delete().eq('id',id));$('#dlg').close();toast('נמחק');render()}}}:{});
-  $('#dlgf').kind.addEventListener('change',e=>{$('#grpl').hidden=e.target.value!=='option'})}
+const gIdx=id=>AGROUPS.findIndex(g=>g.id===id);
+const ordered=list=>[...list].sort((x,y)=>(gIdx(x.group_id)-gIdx(y.group_id))||(x.sort_order-y.sort_order));
+const ruleTxt=g=>{const a=+g.min_pick,b=g.max_pick==null?null:+g.max_pick;
+  if(a===1&&b===1)return 'חובה · אחת';if(a===0&&b===1)return 'רשות · עד אחת';if(a===0&&b==null)return 'כמה שרוצים';if(b==null)return `חובה · לפחות ${a}`;if(a===0)return `רשות · עד ${b}`;if(a===b)return `חובה · בדיוק ${a}`;return `חובה · ${a} עד ${b}`};
+const ruleLong=(a,b)=>b===1&&a===1?'הלקוח חייב לבחור אחת בדיוק.':b===1&&a===0?'הלקוח יכול לבחור אחת, או לוותר.':b==null&&a===0?'הלקוח בוחר כמה שהוא רוצה, או כלום.':b==null?`הלקוח חייב לבחור לפחות ${a}, ואפשר יותר.`:a===0?`הלקוח יכול לבחור עד ${b}, או כלום.`:a===b?`הלקוח חייב לבחור בדיוק ${a}.`:`הלקוח חייב לבחור בין ${a} ל-${b}.`;
+const XT={mode:'groups'};
+const dsub=v=>`<nav class="seg" aria-label="מנות ותוספות"><a href="#dishes" class="${v==='d'?'on':''}">🍽️ מנות</a><a href="#dishes/extras" class="${v==='x'?'on':''}">🧂 תוספות</a></nav>`;
+async function extrasView(){[DISHES]=await Promise.all([rpc('cook_dishes'),addonsLoad()]);const adm=isAdmin();
+  return W(`${dsub('x')}${PH('תוספות',adm?'בונים קבוצות (לחם, רטבים, ירקות...), קובעים כמה בוחרים מכל קבוצה, ואז מסמנים מה יש בכל מנה.':'נגמר משהו? לוחצים "במלאי" והוא עובר ל"אזל" בכל המנות.',adm?'<button class="btn pri sm" data-act="gedit" data-id="">+ קבוצה</button>':'')}
+   ${adm&&AGROUPS.length?`<div class="seg2"><button data-act="xmode" data-v="groups" class="${XT.mode==='groups'?'on':''}">1. קבוצות וסדר</button><button data-act="xmode" data-v="link" class="${XT.mode==='link'?'on':''}">2. מה יש בכל מנה</button></div>`:''}
+   ${adm&&XT.mode==='link'?matrixHtml():groupsHtml()}`)}
+function groupsHtml(){const adm=isAdmin();
+  if(!AGROUPS.length)return `<div class="empty"><span class="ei">🧂</span><b>עוד אין תוספות</b>${adm?'<p class="muted" style="margin:0">מתחילים מקבוצה, למשל "לחם" או "רטבים".</p><button class="btn pri" data-act="gedit" data-id="">+ קבוצה ראשונה</button>':''}</div>`;
+  return `${adm?'<p class="hint">⠿ גוררים כדי לשנות סדר, גם פריט מקבוצה לקבוצה. הסדר כאן הוא הסדר שהלקוח רואה בכל המנות.</p>':''}<div class="xg" id="xg">${AGROUPS.map(g=>{const items=ADDONS.filter(a=>a.group_id===g.id);
+    return `<section class="xcard" data-g="${esc(g.id)}"><header>${adm?'<span class="grip" data-grip="g" title="גרירה">⠿</span>':''}<h3>${esc(g.name)}</h3>${adm?`<button class="rule" data-act="gedit" data-id="${esc(g.id)}">${ruleTxt(g)} ✎</button>`:`<span class="rule">${ruleTxt(g)}</span>`}</header>
+     <ul class="xl">${items.map(itemRow).join('')}${items.length?'':'<li class="xempty muted">ריק. אפשר להוסיף או לגרור לכאן.</li>'}</ul>
+     ${adm?`<form class="qadd" data-qadd="${esc(g.id)}"><input name="q" placeholder="הוספה מהירה: שם ומחיר, למשל קטשופ 3" autocomplete="off" enterkeyhint="done"><button class="btn sm pri">+</button></form>`:''}</section>`}).join('')}</div>`}
+function itemRow(a){const adm=isAdmin(),n=LINKS.filter(l=>l.addon_id===a.id&&DISHES.some(d=>d.id===l.product_id)).length;
+  return `<li class="xi${!a.active?' off':a.soldout?' sold':''}" data-a="${esc(a.id)}">${adm?'<span class="grip" data-grip="i" title="גרירה">⠿</span>':''}
+   <button class="xn" ${adm?`data-act="iedit" data-id="${esc(a.id)}"`:'disabled'}><b>${esc(a.name)}</b><span class="muted">${+a.price?ils(a.price):'חינם'}${adm?` · ${n?'ב-'+n+' מנות':'<span class="warn">לא בשום מנה</span>'}`:''}${!a.active?' · לא פעיל':''}</span></button>
+   ${a.active?`<button class="sw${a.soldout?'':' on'}" data-act="asold" data-id="${esc(a.id)}" data-v="${a.soldout?0:1}">${a.soldout?'אזל':'במלאי'}</button>`:''}</li>`}
+/* quick add: "קטשופ 3" -> item at ₪3; it joins every dish that already has this group */
+document.addEventListener('submit',async e=>{const f=e.target.closest&&e.target.closest('[data-qadd]');if(!f)return;e.preventDefault();const gid=f.dataset.qadd,raw=f.q.value.trim();if(!raw)return;
+  const m=raw.match(/^(.*?)\s*₪?\s*(\d+(?:\.\d+)?)\s*₪?$/),name=(m&&m[1].trim()?m[1]:raw).trim(),price=m&&m[1].trim()?+m[2]:0;
+  try{const sib=ADDONS.filter(a=>a.group_id===gid);const [n]=await q(sb.from('addons').insert({name,price,group_id:gid,sort_order:sib.length}).select());
+    const ds=[...new Set(LINKS.filter(l=>sib.some(a=>a.id===l.addon_id)).map(l=>l.product_id))];
+    if(ds.length)await q(sb.from('dish_addons').upsert(ds.map(d=>({product_id:d,addon_id:n.id,price:null}))));
+    toast(ds.length?`נוסף, ונכנס ל-${ds.length} מנות שיש בהן את הקבוצה`:'נוסף');await render();const nf=document.querySelector(`[data-qadd="${CSS.escape(gid)}"] input`);if(nf)nf.focus()}catch(err){toast(errMsg(err))}});
+/* drag to reorder groups and items (mouse and touch) */
+let DRAG=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-grip]');if(!h)return;e.preventDefault();const kind=h.dataset.grip,el=h.closest(kind==='g'?'.xcard':'.xi'),r=el.getBoundingClientRect();
+  const ph=document.createElement(el.tagName);ph.className='xph';ph.style.height=r.height+'px';el.after(ph);el.classList.add('drag');
+  Object.assign(el.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',zIndex:60,pointerEvents:'none'});DRAG={kind,el,ph,dy:e.clientY-r.top,y:e.clientY};
+  try{h.setPointerCapture(e.pointerId)}catch(_){}});
+function dragAt(x,y){const d=DRAG,t=document.elementFromPoint(x,y);if(!t)return;
+  if(d.kind==='i'){const li=t.closest('.xi:not(.drag)');if(li){const r=li.getBoundingClientRect();if(y<r.top+r.height/2)li.before(d.ph);else li.after(d.ph);return}
+    const c=t.closest('.xcard');if(c){const ul=c.querySelector('.xl');if(!ul.contains(d.ph))ul.append(d.ph)}}
+  else{const c=t.closest('.xcard:not(.drag)');if(c){const r=c.getBoundingClientRect();if(y<r.top+r.height/2)c.before(d.ph);else c.after(d.ph)}}}
+document.addEventListener('pointermove',e=>{if(!DRAG)return;DRAG.el.style.top=(e.clientY-DRAG.dy)+'px';DRAG.y=e.clientY;dragAt(e.clientX,e.clientY)});
+setInterval(()=>{if(!DRAG)return;if(DRAG.y<90)scrollBy(0,-14);else if(DRAG.y>innerHeight-90)scrollBy(0,14)},30);
+function dragEnd(){if(!DRAG)return;const {el,ph}=DRAG;DRAG=null;ph.replaceWith(el);el.classList.remove('drag');el.removeAttribute('style');
+  const order=$$('#xg .xcard').map(c=>({g:c.dataset.g,items:[...c.querySelectorAll('.xi')].map(i=>i.dataset.a)}));
+  rpc('admin_addon_order',{p:order}).then(()=>{toast('הסדר נשמר');render()}).catch(err=>{toast(errMsg(err));render()})}
+document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
+/* group dialog: name + how many to pick, with presets and a live sentence */
+const GPRE=[[1,1,'אחת, חובה','סוג לחם'],[0,1,'אחת, רשות','רוטב אחד אם רוצים'],[1,null,'לפחות אחת','ירקות: חובה, אפשר כמה'],[0,null,'כמה שרוצים','תוספות'],[0,3,'עד 3','מגבילים כמות']];
+function groupDialog(id){const g=id?AGROUPS.find(x=>x.id===id):{name:'',min_pick:0,max_pick:null};if(!g)return;const has=id&&ADDONS.some(a=>a.group_id===id);
+  dlg(`<h3>${id?'עריכת קבוצה':'קבוצה חדשה'}</h3><div class="form"><label>שם הקבוצה<input name="name" required value="${esc(g.name)}" placeholder="למשל: לחם, רטבים, ירקות"></label>
+   <div><b class="fl">כמה בוחרים מהקבוצה?</b><div class="presets">${GPRE.map(([a,b,t,x])=>`<button type="button" class="preset" data-act="gpre" data-v="${a}:${b??''}"><b>${t}</b><span>${x}</span></button>`).join('')}</div></div>
+   <div class="minmax"><div><span class="fl">לפחות</span><span class="stepper"><button type="button" data-act="gstep" data-v="min:-1" aria-label="פחות">−</button><input name="min" inputmode="numeric" value="${+g.min_pick}" aria-label="מינימום"><button type="button" data-act="gstep" data-v="min:1" aria-label="יותר">+</button></span></div>
+    <div><span class="fl">לכל היותר</span><span class="stepper"><button type="button" data-act="gstep" data-v="max:-1" aria-label="פחות">−</button><input name="max" inputmode="numeric" placeholder="∞" value="${g.max_pick??''}" aria-label="מקסימום"><button type="button" data-act="gstep" data-v="max:1" aria-label="יותר">+</button></span></div></div>
+   <p class="rprev" id="rprev"></p>${has?'':id?'<p class="muted" style="margin:0;font-size:13px">קבוצה ריקה אפשר למחוק.</p>':''}</div>`,
+   async v=>{const mn=parseInt(v.min)||0,mx=v.max===''?null:parseInt(v.max);if(mx!=null&&!(mx>=1))throw new Error('מקסימום לא תקין');if(mx!=null&&mn>mx)throw new Error('המינימום גדול מהמקסימום');
+     const row={name:v.name.trim(),min_pick:mn,max_pick:mx};if(id)await q(sb.from('addon_groups').update(row).eq('id',id));else await q(sb.from('addon_groups').insert({...row,sort_order:AGROUPS.length}));toast('נשמר')},'שמירה',
+   id&&!has?{extra:'<button class="btn sm coral" value="del" formnovalidate>מחיקת הקבוצה</button>',on:async b=>{if(b==='del'){await q(sb.from('addon_groups').delete().eq('id',id));$('#dlg').close();toast('נמחקה');render()}}}:{});
+  $('#dlgf').addEventListener('input',gprev);gprev()}
+function gprev(){const f=$('#dlgf');if(!f||!f.min)return;const a=parseInt(f.min.value)||0,b=f.max.value===''?null:parseInt(f.max.value);
+  $('#rprev').textContent=b!=null&&a>b?'⚠️ המינימום גדול מהמקסימום':(b===1?'🔘 ':'☑️ ')+ruleLong(a,b);
+  for(const p of $$('#dlgf .preset'))p.classList.toggle('on',p.dataset.v===`${a}:${b??''}`)}
+function itemDialog(id){const a=ADDONS.find(x=>x.id===id);if(!a)return;const ds=LINKS.filter(l=>l.addon_id===id).map(l=>DISHES.find(d=>d.id===l.product_id)).filter(Boolean);
+  dlg(`<h3>${esc(a.name)}</h3><div class="form"><label>שם<input name="name" required value="${esc(a.name)}"></label><label>מחיר רגיל<input name="price" inputmode="decimal" value="${+a.price}"></label>
+   <label>קבוצה<select name="group_id">${AGROUPS.map(g=>`<option value="${esc(g.id)}"${g.id===a.group_id?' selected':''}>${esc(g.name)}</option>`).join('')}</select></label>
+   <label class="chk"><input type="checkbox" name="active" ${a.active?'checked':''}> פעיל (כשלא פעיל הוא נעלם מכל המנות, והטבחים לא רואים אותו)</label>
+   <p class="muted" style="margin:0;font-size:14px">${ds.length?'נמצא ב: '+ds.map(d=>esc(d.name)).join(', '):'עוד לא באף מנה. מסמנים ב"מה יש בכל מנה".'}</p></div>`,
+   async v=>{const price=parseFloat(v.price||0);if(!(price>=0))throw new Error('מחיר לא תקין');const row={name:v.name.trim(),price,active:'active' in v,group_id:v.group_id};
+     if(row.group_id!==a.group_id)row.sort_order=ADDONS.filter(x=>x.group_id===row.group_id).length;await q(sb.from('addons').update(row).eq('id',id));toast('נשמר')},'שמירה',
+   {extra:'<button class="btn sm coral" value="del" formnovalidate>מחיקה</button>',on:async b=>{if(b==='del'){if(!confirm('למחוק את "'+a.name+'" מכל המנות?'))return;await q(sb.from('addons').delete().eq('id',id));$('#dlg').close();toast('נמחק');render()}}})}
+/* the grid: add-ons down, dishes across; tap cycles not-in / regular price / free, long press = special price */
+function matrixHtml(){const ds=DISHES;if(!ds.length)return '<div class="empty"><b>עוד אין מנות</b></div>';
+  return `<p class="hint">לוחצים על משבצת: <span class="cell sm">—</span> לא במנה ← <span class="cell sm reg">מחיר רגיל</span> ← <span class="cell sm free">חינם</span> ← חוזר.<br><b>לחיצה ארוכה</b> (או קליק ימני) = <span class="cell sm deal">מחיר מיוחד ★</span> רק למנה הזו. "+ הכל" מכניס קבוצה שלמה.</p>
+   <div class="mx"><table><thead><tr><th></th>${ds.map(d=>`<th class="dn">${esc(d.name)}${d.active?'':' <span class="muted">(לא פעילה)</span>'}</th>`).join('')}</tr></thead><tbody>
+   ${AGROUPS.map(g=>{const items=ADDONS.filter(a=>a.group_id===g.id);if(!items.length)return '';
+     return `<tr class="mg"><th>${esc(g.name)}<small>${ruleTxt(g)}</small></th>${ds.map(d=>{const k=items.filter(a=>LINKS.some(l=>l.addon_id===a.id&&l.product_id===d.id)).length;
+       return `<td><button class="gcell${k===items.length?' all':k?' some':''}" data-act="mxg" data-id="${esc(g.id)}|${esc(d.id)}">${k===items.length?'✓ הכל':k?k+' מתוך '+items.length:'+ הכל'}</button></td>`}).join('')}</tr>`
+      +items.map(a=>`<tr><th>${esc(a.name)}<small>${+a.price?ils(a.price):'חינם'}${a.active?'':' · לא פעיל'}</small></th>${ds.map(d=>`<td>${cellHtml(a,d)}</td>`).join('')}</tr>`).join('')}).join('')}
+   </tbody></table></div>`}
+function cellHtml(a,d){const l=LINKS.find(x=>x.addon_id===a.id&&x.product_id===d.id),st=!l?'':l.price==null?'reg':+l.price===0?'free':'deal';
+  return `<button class="cell ${st}" data-cell="${esc(a.id)}|${esc(d.id)}" aria-label="${esc(a.name)} ב${esc(d.name)}">${!l?'—':st==='reg'?(+a.price?ils(a.price):'✓ חינם'):st==='free'?'חינם':ils(l.price)+' ★'}</button>`}
+async function linkSet(aid,did,price){const i=LINKS.findIndex(l=>l.addon_id===aid&&l.product_id===did);
+  if(price===undefined){if(i>=0)LINKS.splice(i,1);await q(sb.from('dish_addons').delete().eq('addon_id',aid).eq('product_id',did))}
+  else{if(i>=0)LINKS[i].price=price;else LINKS.push({addon_id:aid,product_id:did,price});await q(sb.from('dish_addons').upsert({addon_id:aid,product_id:did,price}))}}
+function cellRefresh(){const m=$('.mx');if(!m)return;const sx=m.scrollLeft;m.outerHTML=matrixHtml().replace(/^[\s\S]*?(<div class="mx">)/,'$1');$('.mx').scrollLeft=sx}
+const LP={t:0,fired:false};
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('[data-cell]');if(!c)return;LP.fired=false;clearTimeout(LP.t);LP.t=setTimeout(()=>{LP.fired=true;dealDialog(c.dataset.cell)},550)});
+for(const ev of ['pointerup','pointercancel','pointerleave'])document.addEventListener(ev,()=>clearTimeout(LP.t),true);
+document.addEventListener('contextmenu',e=>{const c=e.target.closest&&e.target.closest('[data-cell]');if(!c)return;e.preventDefault();clearTimeout(LP.t);LP.fired=true;dealDialog(c.dataset.cell)});
+document.addEventListener('click',async e=>{const c=e.target.closest&&e.target.closest('[data-cell]');if(!c)return;e.preventDefault();if(LP.fired){LP.fired=false;return}
+  const [aid,did]=c.dataset.cell.split('|'),a=ADDONS.find(x=>x.id===aid),l=LINKS.find(x=>x.addon_id===aid&&x.product_id===did);
+  const st=!l?'':l.price==null?'reg':+l.price===0?'free':'deal';const next=st===''?null:st==='reg'&&+a.price>0?0:undefined;
+  try{await linkSet(aid,did,next);cellRefresh()}catch(err){toast(errMsg(err));render()}});
+function dealDialog(key){const [aid,did]=key.split('|'),a=ADDONS.find(x=>x.id===aid),d=DISHES.find(x=>x.id===did),l=LINKS.find(x=>x.addon_id===aid&&x.product_id===did);if(!a||!d)return;
+  dlg(`<h3>מחיר מיוחד</h3><p class="muted" style="margin:0 0 10px">${esc(a.name)} ב${esc(d.name)} · המחיר הרגיל ${+a.price?ils(a.price):'חינם'}</p><div class="form"><label>המחיר במנה הזו (₪)<input name="price" inputmode="decimal" required value="${l&&l.price!=null?+l.price:''}" placeholder="למשל 2"></label></div>`,
+   async v=>{const pr=parseFloat(v.price);if(!(pr>=0))throw new Error('מחיר לא תקין');await linkSet(aid,did,pr);toast('נשמר: '+a.name+' ב'+d.name+' '+(pr?ils(pr):'חינם'))},'שמירה');
+  setTimeout(()=>{const i=$('#dlgf input[name=price]');if(i){i.focus();i.select()}},50)}
 async function dishesView(){[DISHES]=await Promise.all([rpc('cook_dishes'),addonsLoad()]);
-  return W(`${PH('המנות',`המתכונים שלב אחרי שלב${isCook()?' וכמה מקבלים על כל מנה':''}. נגמר משהו? סמנו "אזל" והלקוחות לא יוכלו להזמין אותו.`,isAdmin()?'<button class="btn pri sm" data-act="dedit" data-id="">+ מנה חדשה</button>':'')}
+  return W(`${dsub('d')}${PH('המנות',`המתכונים שלב אחרי שלב${isCook()?' וכמה מקבלים על כל מנה':''}. נגמר משהו? סמנו "אזל" והלקוחות לא יוכלו להזמין אותו.`,isAdmin()?'<button class="btn pri sm" data-act="dedit" data-id="">+ מנה חדשה</button>':'')}
    ${DISHES.length?`<div class="dgrid">${DISHES.map(d=>`<article class="dcard${d.active&&!d.soldout?'':' off'}"><div class="dh"><h3>${esc(d.name)}</h3>${!d.active?'<span class="tag c">לא פעילה</span>':d.soldout?'<span class="tag c">אזל</span>':'<span class="tag">במלאי</span>'}</div>
-     <div class="meta"><span class="mchip">⏱️ בערך ${d.prep} דק׳</span><span class="mchip">💰 ${ils(d.pay)} לטבח</span><span class="mchip">${d.steps.length} שלבים</span></div>${(()=>{const l=LINKS.filter(x=>x.product_id===d.id).map(x=>({x,a:ADDONS.find(a=>a.id===x.addon_id)})).filter(o=>o.a);return l.length?`<p class="dadd">${l.map(o=>esc(o.a.name)+' <span class="muted">('+priceTxt(o.a,o.x)+')</span>').join(' · ')}</p>`:''})()}${d.notes?`<p class="dnotes">${esc(d.notes)}</p>`:''}
+     <div class="meta"><span class="mchip">⏱️ בערך ${d.prep} דק׳</span><span class="mchip">💰 ${ils(d.pay)} לטבח</span><span class="mchip">${d.steps.length} שלבים</span></div>${(()=>{const l=ordered(LINKS.filter(x=>x.product_id===d.id).map(x=>ADDONS.find(a=>a.id===x.addon_id)).filter(Boolean)).map(a=>({a,x:LINKS.find(x=>x.product_id===d.id&&x.addon_id===a.id)}));return l.length?`<p class="dadd">${l.map(o=>esc(o.a.name)+' <span class="muted">('+priceTxt(o.a,o.x)+')</span>').join(' · ')}</p>`:''})()}${d.notes?`<p class="dnotes">${esc(d.notes)}</p>`:''}
      ${d.steps.length?`<ol class="steps">${d.steps.map(s=>`<li><span>${esc(s.t)}${s.m?` <span class="muted">(${s.m} דק׳)</span>`:''}${s.img?`<img class="stepimg sm" src="${esc(s.img)}" alt="" loading="lazy">`:''}</span></li>`).join('')}</ol>`:'<p class="muted" style="margin:0">עוד אין הסבר למנה הזו.</p>'}
      <div class="dfoot">${isAdmin()?`<button class="btn sm" data-act="dedit" data-id="${esc(d.id)}">עריכה</button>`:''}${d.active?`<button class="btn sm${d.soldout?' lime':''}" data-act="soldout" data-id="${esc(d.id)}" data-v="${d.soldout?1:0}">${d.soldout?'חזר למלאי':'סימון "אזל"'}</button>`:''}</div></article>`).join('')}</div>`
-    :`<div class="empty"><span class="ei">🍳</span><b>עוד אין מנות</b>${isAdmin()?'<button class="btn pri" data-act="dedit" data-id="">+ מנה חדשה</button>':''}</div>`}
-   ${addonsHtml()}`)}
+    :`<div class="empty"><span class="ei">🍳</span><b>עוד אין מנות</b>${isAdmin()?'<button class="btn pri" data-act="dedit" data-id="">+ מנה חדשה</button>':''}</div>`}`)}
 function stepsEditor(steps){return `<div class="stepsed" id="sted">${steps.map((s,i)=>`<div class="se" data-img="${esc(s.img||'')}" data-m="${esc(s.m||'')}"><b>${i+1}</b><div class="sebody"><textarea data-st="t" placeholder="מה עושים בשלב הזה?">${esc(s.t)}</textarea>
    ${s.img?`<div class="seimg"><img src="${esc(s.img)}" alt="תמונה לשלב ${i+1}"><button type="button" class="btn sm" data-act="stimgdel" data-id="${i}">הסרת התמונה</button></div>`:`<label class="btn sm sepick"><span>📷 הוספת תמונה</span><input type="file" accept="image/*" data-stimg="${i}" hidden></label>`}</div><div class="row"><button type="button" class="ibtn" data-act="stup" data-id="${i}" aria-label="למעלה">↑</button><button type="button" class="ibtn" data-act="stdel" data-id="${i}" aria-label="מחיקה">✕</button></div></div>`).join('')}</div><button type="button" class="btn sm" data-act="stadd">+ שלב</button>`}
 const stepsRaw=()=>$$('#sted .se').map(e=>{const o={t:e.querySelector('textarea').value};if(e.dataset.img)o.img=e.dataset.img;if(+e.dataset.m)o.m=+e.dataset.m;return o});
@@ -599,13 +674,12 @@ async function dishDialog(id){await addonsLoad();const d=id?DISHES.find(x=>x.id=
    <label>הערה לטבחים (לא חובה)<input name="notes" value="${esc(d.notes)}" placeholder="למשל: אלרגנים, איפה המצרכים"></label>
    <label class="chk"><input type="checkbox" name="active" ${d.active?'checked':''}> מוצג ללקוחות בחנות</label>
    <div><b style="font-size:15px">הסבר שלב אחרי שלב</b><p class="muted" style="margin:2px 0 8px;font-size:13px">מוצג תמיד לטבחים שצריכים הדרכה, ולאחרים בלחיצה.</p>${stepsEditor(d.steps.length?d.steps:[{t:''}])}</div>
-   <div><b style="font-size:15px">תוספות ואפשרויות במנה הזו</b>${ADDONS.length?`<div class="lklist">${ADDONS.map(a=>linkRow(a.id,a.name,`(${a.kind==='option'?(a.grp||'אפשרות'):'תוספת'}${a.active?'':', לא פעיל'})`,id?LINKS.find(l=>l.addon_id===a.id&&l.product_id===id):null,+a.price)).join('')}</div>`:'<p class="muted" style="margin:2px 0 0;font-size:13px">עוד אין תוספות. יוצרים אותן בדף המנות, למטה.</p>'}</div>
+   <p class="muted" style="margin:0;font-size:13px">תוספות למנה מסמנים ב"מנות ← תוספות ← מה יש בכל מנה".</p>
    <p class="muted" style="margin:0;font-size:13px">תמונה למנה מעלים באתר הקיוסק, בניהול ← מוצרים.</p></div>`,
    async v=>{const price=parseFloat(v.price);if(!(price>=0))throw new Error('מחיר לא תקין');
      const row={name:v.name.trim(),price,description:v.description.trim(),active:'active' in v,is_kitchen:true};
      let pid=id;if(id)await q(sb.from('products').update(row).eq('id',id));else{const [n]=await q(sb.from('products').insert({...row,stock:-1}).select());pid=n.id}
-     const lrows=readLinks(v,ADDONS.map(a=>a.id));
-     await q(sb.from('dish_info').upsert({product_id:pid,cook_pay:parseFloat(v.pay)||0,prep_minutes:Math.max(1,parseInt(v.prep)||10),notes:v.notes.trim(),steps:readSteps(),updated_at:new Date().toISOString()}));await saveLinks('product_id',pid,'addon_id',lrows);toast('המנה נשמרה')},'שמירה')}
+     await q(sb.from('dish_info').upsert({product_id:pid,cook_pay:parseFloat(v.pay)||0,prep_minutes:Math.max(1,parseInt(v.prep)||10),notes:v.notes.trim(),steps:readSteps(),updated_at:new Date().toISOString()}));toast('המנה נשמרה')},'שמירה')}
 
 /* ---------------- earnings ---------------- */
 const PER={k:'week'};
@@ -688,7 +762,7 @@ async function render(){const r=route();let v=r.v,html='';
   try{if(v==='reset')html=resetView();else if(!USER)html=v==='register'?registerView():v==='forgot'?forgotView():loginView();
     else if(!canKitchen())html=noAccessView();
     else{if(!v){location.hash=v='kds'}
-      html=v==='shifts'?await shiftsView():v==='dishes'?await dishesView():v==='earn'&&isCook()?await earnView():v==='admin'?await adminView(r.sub):await kdsView()}}
+      html=v==='shifts'?await shiftsView():v==='dishes'?await (r.sub==='extras'?extrasView():dishesView()):v==='earn'&&isCook()?await earnView():v==='admin'?await adminView(r.sub):await kdsView()}}
   catch(e){html=W(`<div class="notice">שגיאה: ${esc(errMsg(e))}</div><button class="btn" data-act="reload">לנסות שוב</button>`)}
   $('#app').innerHTML=html;$('#app').classList.toggle('flush',!!$('#app .auth'));navUpdate();bindAuth();
   const sf=$('#setf');if(sf)sf.onsubmit=async e=>{e.preventDefault();const f=new FormData(sf),n=k=>parseInt(f.get(k));
@@ -732,8 +806,15 @@ const A={
     sure(`להעתיק ${prev.windows.length} משמרות מהשבוע הקודם לשבוע הזה? (בלי הטבחים, כל אחד יבחר מחדש)`,async()=>{const add=d=>{d=new Date(d);d.setDate(d.getDate()+7);return d.toISOString()};
       const exist=BOARD.windows.map(w=>w.s);await q(sb.from('kitchen_windows').insert(prev.windows.filter(w=>!exist.includes(add(w.s))).map(w=>({starts_at:add(w.s),ends_at:add(w.e),note:w.note,slots:+w.slots||1}))));toast('הועתק')},'להעתיק')},
   dedit(b){dishDialog(b.dataset.id)},
-  aedit(b){addonDialog(b.dataset.id)},
-  lkall(b){for(const s of $$('#dlgf [data-lk]')){s.value=b.dataset.v;s.parentElement.querySelector('input[name^="lp_"]').hidden=true}},
+  gedit(b){groupDialog(b.dataset.id)},
+  iedit(b){itemDialog(b.dataset.id)},
+  xmode(b){XT.mode=b.dataset.v;render()},
+  gpre(b){const [a,x]=b.dataset.v.split(':'),f=$('#dlgf');f.min.value=a;f.max.value=x;gprev()},
+  gstep(b){const [k,dv]=b.dataset.v.split(':'),f=$('#dlgf'),d=+dv,mn=parseInt(f.min.value)||0;
+    if(k==='min'){f.min.value=Math.max(0,Math.min(20,mn+d));if(f.max.value!==''&&+f.max.value<+f.min.value)f.max.value=f.min.value}
+    else{const mx=f.max.value===''?null:+f.max.value;f.max.value=mx==null?(d<0?Math.max(1,mn,3):''):d>0&&mx>=30?'':Math.max(1,mn,mx+d)}gprev()},
+  async mxg(b){const [gid,did]=b.dataset.id.split('|'),items=ADDONS.filter(a=>a.group_id===gid),inn=items.filter(a=>LINKS.some(l=>l.addon_id===a.id&&l.product_id===did));
+    try{if(inn.length===items.length){for(const a of items)await linkSet(a.id,did,undefined)}else{for(const a of items)if(!inn.includes(a))await linkSet(a.id,did,null)}cellRefresh()}catch(e){toast(errMsg(e));render()}},
   async asold(b){try{await rpc('cook_addon_soldout',{p_addon:b.dataset.id,p_soldout:b.dataset.v==='1'});toast(b.dataset.v==='1'?'סומן כאזל בכל המנות':'חזר לכל המנות');render()}catch(e){toast(errMsg(e))}},
   async soldout(b){try{await rpc('cook_dish_active',{p_product:b.dataset.id,p_active:b.dataset.v==='1'});toast(b.dataset.v==='1'?'חזר לחנות':'סומן כאזל. הלקוחות לא יוכלו להזמין אותו');render()}catch(e){toast(errMsg(e))}},
   stimgdel(b){const all=stepsRaw();all[+b.dataset.id].img='';$('#sted').outerHTML=stepsEditor(all)},

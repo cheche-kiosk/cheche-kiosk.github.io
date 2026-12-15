@@ -201,9 +201,15 @@ footer{border-top:1px solid var(--line);padding:22px 0 100px;color:var(--mute);f
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:9px 9px 11px;border-radius:18px}.price{font-size:18px}.add{width:40px;height:40px}.qty button{width:32px;height:32px}
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.adfs{border:1px solid var(--line);border-radius:14px;padding:8px 12px 10px;margin:0 0 10px;display:grid;gap:4px}.adfs legend{font-weight:800;padding:0 6px}
-.adopt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-weight:600;cursor:pointer}.adopt input{width:22px;height:22px;min-height:0;margin:0}.adopt.off{opacity:.5}
-.adtot{margin:6px 0 0;font-size:17px}.lopts{font-size:14px;font-weight:700;color:var(--ink)}.hasadd{font-size:12px;color:var(--muted,#667);margin-top:4px}
+.pkh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}.pkh h3{margin:0;font:900 22px Rubik}.pkh span{color:var(--mute);font-weight:700}
+.pkg{border:1.5px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px;transition:border-color .2s}.pkg.bad{border-color:#ff6b4a;animation:shk .3s}.pkg.done .pkr.req{background:var(--lime);color:#003a32}.pkg.done .pkr.req::before{content:'✓ '}
+@keyframes shk{25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+.pkgh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.pkgh b{font-size:17px}.pkr{font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--line);color:var(--ink)}.pkr.req{background:#ff6b4a22;color:#d9480f}.pkc{margin-inline-start:auto;font-weight:800;color:var(--mute);font-size:14px}
+.pkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.pki{position:relative;display:grid;gap:2px;min-height:58px;align-content:center;border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;cursor:pointer;background:var(--paper);color:var(--ink);transition:.15s}
+.pki input{position:absolute;opacity:0;pointer-events:none}.pki:has(input:checked){border-color:#00594b;background:color-mix(in srgb,#d4f36b 35%,var(--paper));box-shadow:inset 0 0 0 1px #00594b}.pki:has(input:checked)::after{content:'✓';position:absolute;inset-inline-end:8px;top:6px;font-weight:900;color:#00594b}
+.pki:has(input:focus-visible){outline:2px solid #00594b;outline-offset:2px}.pki.off,.pki.full{opacity:.45;cursor:not-allowed}.pkn{font-weight:800}.pkp{font-size:13px;color:var(--mute)}.pkp s{opacity:.7}
+.lopts{font-size:14px;font-weight:700;color:var(--ink)}.hasadd{font-size:12px;color:var(--muted,#667);margin-top:4px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -245,7 +251,7 @@ async function q(p){const {data,error}=await p;if(error)throw error;return data}
 const rpc=(f,a)=>q(sb.rpc(f,a||{}));
 const W=w=>`<div class="wrap">${w}</div>`;
 
-let USER=null,ADMIN=false,ME=null,PRODUCTS=[],CATS=[],KS=null,ADDONS=[],DLINKS=[],CART=ss.get('cart',{}),FILTER={q:'',cat:'',sort:'default'},recovery=false;
+let USER=null,ADMIN=false,ME=null,PRODUCTS=[],CATS=[],KS=null,ADDONS=[],DLINKS=[],AGROUPS=[],CART=ss.get('cart',{}),FILTER={q:'',cat:'',sort:'default'},recovery=false;
 const route=()=>{const h=location.hash.slice(1).split('/');return {v:h[0]||'shop',sub:h[1]||''}};
 
 function dlg(html,ok,label='שמירה'){const f=$('#dlgf');f.innerHTML=html+`<p class="err" id="dlgerr"></p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn sm" value="cancel" formnovalidate>ביטול</button><button class="btn pri sm" value="ok">${label}</button></div>`;
@@ -277,8 +283,8 @@ const ICON={check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" s
   mail:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#003a32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>'};
 
 /* ---------- data ---------- */
-async function loadShop(){[PRODUCTS,CATS,KS,ADDONS,DLINKS]=await Promise.all([q(sb.from('products').select('*').order('sort_order').order('name')),q(sb.from('categories').select('*').order('sort_order').order('name')),rpc('kitchen_status'),
-  q(sb.from('addons').select('*').eq('active',true).order('sort_order').order('name')).catch(()=>[]),q(sb.from('dish_addons').select('*')).catch(()=>[])])}
+async function loadShop(){[PRODUCTS,CATS,KS,ADDONS,DLINKS,AGROUPS]=await Promise.all([q(sb.from('products').select('*').order('sort_order').order('name')),q(sb.from('categories').select('*').order('sort_order').order('name')),rpc('kitchen_status'),
+  q(sb.from('addons').select('*').eq('active',true).order('sort_order').order('name')).catch(()=>[]),q(sb.from('dish_addons').select('*')).catch(()=>[]),q(sb.from('addon_groups').select('*').order('sort_order')).catch(()=>[])])}
 async function loadMe(){ME=USER?await rpc('my_member'):null}
 async function loadUser(){const {data}=await sb.auth.getSession();USER=data.session?.user||null;if(!USER){ADMIN=false;ME=null;return}
   const [a,m]=await Promise.all([rpc('is_admin').catch(()=>false),rpc('my_member').catch(()=>null)]);ADMIN=!!a;ME=m}
@@ -287,27 +293,34 @@ async function loadUser(){const {data}=await sb.auth.getSession();USER=data.sess
 const priceOf=p=>p.member_price!=null?+p.member_price:+p.price;
 const avail=p=>p.active&&!p.soldout&&p.stock!==0&&!(p.is_kitchen&&KS&&!KS.open);
 /* add-ons: what a dish offers, at which price */
-const dishAdds=p=>DLINKS.filter(l=>l.product_id===p.id).map(l=>{const a=ADDONS.find(x=>x.id===l.addon_id);return a?{a,price:l.price!=null?+l.price:+a.price,ok:!a.soldout}:null}).filter(Boolean)
-  .sort((x,y)=>(x.a.sort_order-y.a.sort_order)||x.a.name.localeCompare(y.a.name,'he'));
+const dishAdds=p=>DLINKS.filter(l=>l.product_id===p.id).map(l=>{const a=ADDONS.find(x=>x.id===l.addon_id);const g=a&&AGROUPS.find(x=>x.id===a.group_id);return a&&g?{a,g,gi:AGROUPS.indexOf(g),price:l.price!=null?+l.price:+a.price,ok:!a.soldout}:null}).filter(Boolean)
+  .sort((x,y)=>(x.gi-y.gi)||(x.a.sort_order-y.a.sort_order)||x.a.name.localeCompare(y.a.name,'he'));
+const one=g=>+g.min_pick===1&&+g.max_pick===1;
+const gRule=g=>{const a=+g.min_pick,b=g.max_pick==null?null:+g.max_pick;return one(g)?'בוחרים אחת':a===0&&b===1?'אפשר אחת':b==null?(a?`לפחות ${a}`:'כמה שרוצים'):a===0?`עד ${b}`:a===b?`בדיוק ${a}`:`${a} עד ${b}`};
 const hasAdds=p=>dishAdds(p).length>0;
 const keyPid=k=>k.split('|')[0],keyAds=k=>(k.split('|')[1]||'').split(',').filter(Boolean);
-const optsTxt=ads=>[...ads.filter(x=>x.a.kind==='option'),...ads.filter(x=>x.a.kind!=='option')].map(x=>(x.a.kind==='option'?'':'+ ')+x.a.name).join(' · ');
+const optsTxt=ads=>ads.map(x=>(one(x.g)?'':'+ ')+x.a.name).join(' · ');
 const cartItems=()=>Object.entries(CART).map(([key,qt])=>{const p=PRODUCTS.find(p=>p.id===keyPid(key));if(!p)return null;const da=dishAdds(p);
-    const ads=keyAds(key).map(id=>da.find(x=>x.a.id===id));if(ads.some(x=>!x))return null;return {key,p,qt,ads,unit:priceOf(p)+ads.reduce((s,x)=>s+x.price,0)}}).filter(x=>x&&x.qt>0);
+    const ks=keyAds(key),ads=da.filter(x=>ks.includes(x.a.id));if(ads.length!==ks.length)return null;return {key,p,qt,ads,unit:priceOf(p)+ads.reduce((s,x)=>s+x.price,0)}}).filter(x=>x&&x.qt>0);
 const pidCount=pid=>Object.entries(CART).filter(([k])=>keyPid(k)===pid).reduce((s,[,n])=>s+n,0);
 const cartCount=()=>cartItems().reduce((s,x)=>s+x.qt,0);
 const cartTotal=()=>cartItems().reduce((s,x)=>s+x.unit*x.qt,0);
-function pickAdds(p){const da=dishAdds(p),groups={};for(const x of da)if(x.a.kind==='option')(groups[x.a.grp||'בחירה']=groups[x.a.grp||'בחירה']||[]).push(x);const extras=da.filter(x=>x.a.kind!=='option');
-  const gl=Object.entries(groups),pr=v=>v?'+'+ils(v):'חינם';
-  if(gl.some(([,l])=>!l.some(x=>x.ok)))return toast('אחת הבחירות במנה הזו אזלה כרגע');
-  dlg(`<h3 style="margin:0 0 4px">${esc(p.name)}</h3><p class="muted" style="margin:0 0 12px">${ils(priceOf(p))}</p>
-   ${gl.map(([g,l],i)=>`<fieldset class="adfs"><legend>${esc(g)} <span class="muted">(בוחרים אחת)</span></legend>${l.map((x,j)=>`<label class="adopt${x.ok?'':' off'}"><input type="radio" name="g${i}" value="${esc(x.a.id)}" ${x.ok?'':'disabled'} ${x.ok&&j===l.findIndex(y=>y.ok)?'checked':''} required><span>${esc(x.a.name)}</span><span class="muted">${x.ok?(x.price?'+'+ils(x.price):''):'אזל'}</span></label>`).join('')}</fieldset>`).join('')}
-   ${extras.length?`<fieldset class="adfs"><legend>תוספות</legend>${extras.map(x=>`<label class="adopt${x.ok?'':' off'}"><input type="checkbox" name="x_${esc(x.a.id)}" ${x.ok?'':'disabled'}><span>${esc(x.a.name)}</span><span class="muted">${x.ok?pr(x.price):'אזל'}</span></label>`).join('')}</fieldset>`:''}
-   <p class="adtot">סה״כ למנה: <b id="adtot">${ils(priceOf(p))}</b></p>`,
-   async v=>{const ids=[];gl.forEach(([g],i)=>{if(!v['g'+i])throw new Error('צריך לבחור '+g);ids.push(v['g'+i])});for(const x of extras)if(v['x_'+x.a.id])ids.push(x.a.id);
+function pickAdds(p){const da=dishAdds(p),gl=[];for(const x of da){let e=gl.find(o=>o.g.id===x.g.id);if(!e)gl.push(e={g:x.g,l:[]});e.l.push(x)}
+  const short=gl.find(o=>o.l.filter(x=>x.ok).length<+o.g.min_pick);if(short)return toast(`"${short.g.name}" אזל כרגע במנה הזו`);
+  const pr=x=>{const reg=+x.a.price;return !x.ok?'אזל':x.price<reg?`<s>${ils(reg)}</s> ${x.price?'+'+ils(x.price):'חינם'}`:x.price?'+'+ils(x.price):''};
+  dlg(`<div class="pkh"><h3>${esc(p.name)}</h3><span>${ils(priceOf(p))}</span></div>
+   ${gl.map(({g,l},i)=>{const radio=+g.max_pick===1,first=l.findIndex(x=>x.ok);return `<section class="pkg" data-gi="${i}" data-min="${+g.min_pick}" data-max="${g.max_pick??''}"><div class="pkgh"><b>${esc(g.name)}</b><span class="pkr${+g.min_pick?' req':''}">${+g.min_pick?'חובה · ':''}${gRule(g)}</span><span class="pkc"></span></div>
+     <div class="pkl">${l.map((x,j)=>`<label class="pki${x.ok?'':' off'}"><input type="${radio?'radio':'checkbox'}" name="g${i}" value="${esc(x.a.id)}" ${x.ok?'':'disabled'} ${one(g)&&j===first?'checked':''}><span class="pkn">${esc(x.a.name)}</span><span class="pkp">${pr(x)}</span></label>`).join('')}</div></section>`}).join('')}`,
+   async(v,f)=>{const ids=[];for(const [i,{g}] of gl.entries()){const ch=[...document.querySelectorAll(`#dlgf input[name="g${i}"]:checked`)].map(x=>x.value);
+       if(ch.length<+g.min_pick){$(`#dlgf [data-gi="${i}"]`).classList.add('bad');$(`#dlgf [data-gi="${i}"]`).scrollIntoView({block:'center',behavior:'smooth'});throw new Error(`צריך לבחור ב"${g.name}": ${gRule(g)}`)}
+       if(g.max_pick!=null&&ch.length>+g.max_pick)throw new Error(`ב"${g.name}" אפשר עד ${g.max_pick}`);ids.push(...ch)}
      if(p.stock>=0&&pidCount(p.id)+1>p.stock)throw new Error('לא נשאר יותר במלאי');
      const key=ids.length?p.id+'|'+ids.sort().join(','):p.id;CART[key]=(CART[key]||0)+1;saveCart();toast('נוסף לסל')},'הוספה לסל');
-  const f=$('#dlgf'),upd=()=>{let t=priceOf(p);for(const x of da){const i=f.querySelector(`input[value="${CSS.escape(x.a.id)}"],input[name="x_${CSS.escape(x.a.id)}"]`);if(i&&i.checked)t+=x.price}$('#adtot').textContent=ils(t)};
+  const f=$('#dlgf'),okb=f.querySelector('button[value=ok]');
+  const upd=()=>{let t=priceOf(p);for(const sec of f.querySelectorAll('.pkg')){const ins=[...sec.querySelectorAll('input')],n=ins.filter(x=>x.checked).length,mn=+sec.dataset.min,mx=sec.dataset.max===''?null:+sec.dataset.max;
+      if(mx!=null&&mx>1)for(const x of ins){const it=da.find(d=>d.a.id===x.value);x.disabled=!it.ok||(!x.checked&&n>=mx);x.closest('.pki').classList.toggle('full',it.ok&&x.disabled)}
+      sec.querySelector('.pkc').textContent=mx!=null&&mx>1?`${n}/${mx}`:'';sec.classList.toggle('done',n>=mn&&mn>0);if(n>=mn)sec.classList.remove('bad')}
+    for(const x of da){const i=f.querySelector(`input[value="${CSS.escape(x.a.id)}"]`);if(i&&i.checked)t+=x.price}okb.textContent='הוספה לסל · '+ils(t)};
   f.addEventListener('change',upd);upd()}
 const saveCart=()=>{ss.set('cart',CART);fcart()};
 function heroHtml(){const hasK=PRODUCTS.some(p=>p.is_kitchen&&p.active);

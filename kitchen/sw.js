@@ -1,6 +1,6 @@
 /* Kitchen app: shows the order notification (with a long vibration) even when the app is closed,
    brings the app forward on tap, and serves the page from cache when offline. */
-const CACHE='kitchen-v10';
+const CACHE='kitchen-v11';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:'הזמנה חדשה למטבח',body:e.data&&e.data.text()}}
