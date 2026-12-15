@@ -203,6 +203,10 @@ dialog h3{margin:0 0 16px;font-size:22px}
 .cmenu>b{font-size:14px;color:var(--mute);padding:2px 4px}.cmenu [data-cm]{min-height:46px;text-align:start;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:700 15px Heebo;padding:0 12px;cursor:pointer}
 .cmenu [data-cm].on,.cmf.on{border-color:var(--night2);background:#d4f36b33}.cmf{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;padding:6px 6px 6px 10px}.cmf span{font-weight:700;font-size:15px;white-space:nowrap}.cmf input{flex:1;min-width:0;min-height:40px;text-align:center}.cmf .btn{min-height:40px;padding:0 12px}.cmf.reg{border-style:dashed;margin-top:4px}.cmf span small{display:block;font-size:12px;color:var(--mute);font-weight:500}
 .savebadge{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));inset-inline-start:16px;z-index:70;background:var(--night);color:var(--lime);font:800 13px Heebo;border-radius:999px;padding:6px 14px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}.savebadge.on{opacity:1;transform:none}
+.dax{display:grid;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:10px}.dxg{display:grid;gap:6px}.dxg>b{font-size:15px}.dxg small{color:var(--mute);font-weight:500}
+.dxr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between}.dxr>span{font-weight:700}
+.dxs{display:flex;gap:4px;flex-wrap:wrap}.dxs button{min-height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--mute);font:700 13px Heebo;padding:0 10px;cursor:pointer}
+.dxs button.on{background:var(--night);color:var(--lime);border-color:var(--night)}.dxd{display:flex;gap:6px;width:100%}.dxd input{flex:1;min-height:40px;text-align:center}
 .gcell{border-style:solid;font-size:13px}.gcell.all{background:var(--night);color:var(--lime);border-color:var(--night)}.gcell.some{border-color:var(--night2);color:var(--ink)}
 .adl{display:grid;gap:8px;margin-bottom:12px}.adg{font-size:15px}.adrow{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}.adrow.off{opacity:.65}
 .lkhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
@@ -654,15 +658,13 @@ function cellMenu(btn){menuClose();const [aid,did]=btn.dataset.cell.split('|'),a
    <button data-cm="none" class="${st===''?'on':''}">✕ לא במנה</button>
    <button data-cm="reg" class="${st==='reg'?'on':''}">✓ במנה, במחיר הרגיל · ${reg?ils(reg):'בלי תוספת מחיר'}</button>
    ${reg?`<button data-cm="free" class="${st==='free'?'on':''}">🎁 במנה, בחינם (במקום ${ils(reg)})</button>`:''}
-   <form class="cmf${st==='deal'?' on':''}" data-f="deal"><span>★ מחיר מיוחד במנה הזו</span><input name="p" inputmode="decimal" placeholder="₪" value="${st==='deal'?+l.price:''}" aria-label="מחיר מיוחד"><button class="btn sm pri">שמירה</button></form>
-   <form class="cmf reg" data-f="reg"><span>המחיר הרגיל של ${esc(a.name)}<small>בכל המנות</small></span><input name="p" inputmode="decimal" value="${reg}" aria-label="מחיר רגיל"><button class="btn sm">עדכון</button></form>`;
+   <form class="cmf${st==='deal'?' on':''}" data-f="deal"><span>★ מחיר מיוחד במנה הזו</span><input name="p" inputmode="decimal" placeholder="₪" value="${st==='deal'?+l.price:''}" aria-label="מחיר מיוחד"><button class="btn sm pri">שמירה</button></form>`;
   document.body.append(m);const r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
   m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';m.style.top=(r.bottom+h+8<innerHeight?r.bottom+6:Math.max(8,r.top-h-6))+'px';
   const apply=price=>{menuClose();linkLocal(aid,did,price);xRender()};
   m.addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b)return;const v=b.dataset.cm;apply(v==='none'?undefined:v==='reg'?null:0)});
   m.querySelector('[data-f=deal]').addEventListener('submit',e=>{e.preventDefault();const pr=parseFloat(e.target.p.value);if(!(pr>=0))return toast('כתבו מחיר, למשל 2');apply(pr)});
-  m.querySelector('[data-f=reg]').addEventListener('submit',e=>{e.preventDefault();const pr=parseFloat(e.target.p.value);if(!(pr>=0))return toast('כתבו מחיר, למשל 4');
-    const was=cellSt(a,l);a.price=pr;menuClose();if(!l||was==='reg'||(l.price!=null&&+l.price===pr))linkLocal(aid,did,null);xRender();toast(`המחיר הרגיל של ${a.name}: ${pr?ils(pr):'בלי תוספת מחיר'}`);bg(()=>q(sb.from('addons').update({price:pr}).eq('id',aid)))})}
+}
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-cell]');if(c){e.preventDefault();cellMenu(c);return}if(!e.target.closest||!e.target.closest('#cmenu'))menuClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menuClose()});addEventListener('scroll',()=>{const m=$('#cmenu');if(m&&!m.contains(document.activeElement)&&Math.abs(scrollY-(+m.dataset.y))>80)menuClose()});
 addEventListener('hashchange',menuClose);
@@ -688,6 +690,20 @@ async function guideImage(file){let src;try{src=await createImageBitmap(file,{im
   return GPUB+path}
 document.addEventListener('change',async e=>{const i=e.target.closest&&e.target.closest('[data-stimg]');if(!i||!i.files[0])return;const n=+i.dataset.stimg,lb=i.closest('label'),sp=lb.querySelector('span');
   lb.classList.add('busy');sp.textContent='מעלה…';try{const url=await guideImage(i.files[0]);const all=stepsRaw();all[n].img=url;$('#sted').outerHTML=stepsEditor(all)}catch(err){toast(err.message||String(err));lb.classList.remove('busy');sp.textContent='📷 הוספת תמונה'}});
+function dishAddsHtml(did){const gs=AGROUPS.filter(g=>ADDONS.some(a=>a.group_id===g.id));if(!gs.length)return '<p class="muted" style="margin:0;font-size:13px">עוד אין תוספות. יוצרים אותן ב"מנות ← תוספות".</p>';
+  return gs.map(g=>`<div class="dxg"><b>${esc(g.name)} <small>${ruleTxt(g)}</small></b>${ADDONS.filter(a=>a.group_id===g.id).map(a=>dxRow(a,did)).join('')}</div>`).join('')}
+function dxRow(a,did){const l=LINKS.find(x=>x.addon_id===a.id&&x.product_id===did),st=cellSt(a,l),reg=+a.price;
+  return `<div class="dxr" data-dx="${esc(a.id)}|${esc(did)}"><span>${esc(a.name)}</span><div class="dxs" role="group" aria-label="${esc(a.name)}">
+   <button type="button" data-dxm="none" class="${st===''?'on':''}">לא</button>
+   <button type="button" data-dxm="reg" class="${st==='reg'?'on':''}">מחיר רגיל ${ils(reg)}</button>
+   ${reg?`<button type="button" data-dxm="free" class="${st==='free'?'on':''}">חינם</button>`:''}
+   <button type="button" data-dxm="deal" class="${st==='deal'?'on':''}">${st==='deal'?ils(l.price)+' ★':'מחיר מיוחד'}</button></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dxm],[data-dxok]');if(!b)return;e.preventDefault();const row=b.closest('[data-dx]'),[aid,did]=row.dataset.dx.split('|'),a=ADDONS.find(x=>x.id===aid);if(!a)return;
+  const redraw=()=>{row.outerHTML=dxRow(a,did)};
+  if(b.dataset.dxok!==undefined){const pr=parseFloat(row.querySelector('.dxp').value);if(!(pr>=0))return toast('כתבו מחיר, למשל 2');linkLocal(aid,did,pr);return redraw()}
+  const m=b.dataset.dxm;if(m==='deal'){if(row.querySelector('.dxp'))return;const l=LINKS.find(x=>x.addon_id===aid&&x.product_id===did);
+    row.insertAdjacentHTML('beforeend',`<div class="dxd"><input class="dxp" inputmode="decimal" placeholder="₪" value="${l&&cellSt(a,l)==='deal'?+l.price:''}" aria-label="מחיר מיוחד"><button type="button" class="btn sm pri" data-dxok>אישור</button></div>`);row.querySelector('.dxp').focus();return}
+  linkLocal(aid,did,m==='none'?undefined:m==='reg'?null:0);redraw()});
 async function dishDialog(id){await addonsLoad();const d=id?DISHES.find(x=>x.id===id):{name:'',price:'',description:'',active:true,pay:0,prep:10,notes:'',steps:[]};
   let p=null;if(id)p=await q(sb.from('products').select('*').eq('id',id).single());
   dlg(`<h3>${id?'עריכת מנה':'מנה חדשה'}</h3><div class="form">
@@ -697,7 +713,7 @@ async function dishDialog(id){await addonsLoad();const d=id?DISHES.find(x=>x.id=
    <label>הערה לטבחים (לא חובה)<input name="notes" value="${esc(d.notes)}" placeholder="למשל: אלרגנים, איפה המצרכים"></label>
    <label class="chk"><input type="checkbox" name="active" ${d.active?'checked':''}> מוצג ללקוחות בחנות</label>
    <div><b style="font-size:15px">הסבר שלב אחרי שלב</b><p class="muted" style="margin:2px 0 8px;font-size:13px">מוצג תמיד לטבחים שצריכים הדרכה, ולאחרים בלחיצה.</p>${stepsEditor(d.steps.length?d.steps:[{t:''}])}</div>
-   <p class="muted" style="margin:0;font-size:13px">תוספות למנה מסמנים ב"מנות ← תוספות ← מה יש בכל מנה".</p>
+   ${id?`<div><b class="fl">תוספות במנה הזו</b><p class="muted" style="margin:2px 0 6px;font-size:13px">לכל תוספת בוחרים: לא, במחיר הרגיל שלה, בחינם, או מחיר מיוחד רק למנה הזו. נשמר מיד.</p><div class="dax">${dishAddsHtml(id)}</div></div>`:'<p class="muted" style="margin:0;font-size:13px">אחרי ששומרים את המנה אפשר לבחור לה תוספות.</p>'}
    <p class="muted" style="margin:0;font-size:13px">תמונה למנה מעלים באתר הקיוסק, בניהול ← מוצרים.</p></div>`,
    async v=>{const price=parseFloat(v.price);if(!(price>=0))throw new Error('מחיר לא תקין');
      const row={name:v.name.trim(),price,description:v.description.trim(),active:'active' in v,is_kitchen:true};
