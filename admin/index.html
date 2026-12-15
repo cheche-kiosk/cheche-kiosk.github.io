@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ניהול הקיוסק</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#00463c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+.login{max-width:420px;margin:0 auto;display:grid;gap:14px}.login input{width:100%}
+#nav .out{margin-inline-start:auto;background:none;border:0;color:#cfe5dd;font:inherit;font-weight:600;cursor:pointer;padding:10px 14px}
+.draws .row b{font-weight:700}
+body.nologin #nav a{display:none}
+/* VOICE: a calm, exact ledger for a volunteer-run kiosk; numbers you can trust.
+   IDEA: a cash-register receipt: every total shows the lines that make it.
+   PICTURE: the green header band with this month's finding and four figures, then the receipt.
+   COLOUR and TYPE: deep green ground, lime-white, coral for shortages; Heebo for figures, Assistant for text.
+   LAYOUT: finding across the top, figures in one ruled row, then "what needs attention", then receipt + weekly bars. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#0f1f1b,#e8f1ee);--mute:light-dark(#5b6b67,#9db0aa);--line:light-dark(#dfe7e4,#22332e);--card:light-dark(#f4f8f6,#13221e);--green:#00463c;--lime:#e6f5c8;--coral:light-dark(#c4402b,#ff8a75);--ok:light-dark(#0a7a52,#5fd3a2);--accent:light-dark(#00463c,#e6f5c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip;padding-bottom:40px}
+h1,h2,h3,.num{font-family:Heebo,Assistant,sans-serif}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.08;margin:6px 0 22px;text-wrap:balance;font-weight:800}
+h2{font-size:22px;margin:0 0 12px}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{background:var(--green);color:#fff}
+nav{display:flex;gap:4px;overflow-x:auto;padding:10px max(5vw,16px) 0;background:var(--green);scrollbar-width:none}
+nav a{flex:none;color:#cfe5dd;text-decoration:none;padding:10px 14px 12px;border-radius:10px 10px 0 0;font-weight:600;font-size:16px;min-height:44px}
+nav a.on{background:var(--bg);color:var(--ink)}
+.hero{background:var(--green);color:#fff}
+.kick{color:var(--lime);margin:0;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #ffffff33}
+.kpi{padding:16px 16px 6px 0;border-inline-start:1px solid #ffffff33;padding-inline-start:16px}
+.kpi:first-child{border:0;padding-inline-start:0}
+.kpi .l{color:var(--lime);font-size:15px}
+.kpi .v{font:800 clamp(26px,3.4vw,38px)/1.1 Heebo,sans-serif;margin:4px 0;white-space:nowrap}
+.kpi .s{font-size:14px;color:#d6e9e2}
+.kpi .v.bad{color:#ffb3a5}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border:0;padding-inline-start:0}.kpi{border-top:1px solid #ffffff22}}
+.how{font-size:13px;color:var(--mute);margin-top:4px}
+.hero .how{color:#a9cbbf}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.alerts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.alerts li{background:var(--card);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.alerts li .t{flex:1 1 260px}
+.alerts li.bad{background:light-dark(#fdece8,#2a1714)}
+.tag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--line);white-space:nowrap}
+.bad .tag{background:var(--coral);color:#fff}
+.receipt{background:var(--card);border-radius:14px;padding:18px 20px;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.row span:last-child{white-space:nowrap;font-weight:600}
+.row.tot{border-bottom:0;border-top:2px solid var(--ink);margin-top:6px;padding-top:10px;font:700 19px Heebo,sans-serif}
+.row.sub{padding-inline-start:14px;color:var(--mute);font-size:15px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:15px}
+.bar .tr{background:var(--line);border-radius:6px;height:26px;overflow:hidden}
+.bar .fi{height:100%;background:var(--accent);border-radius:6px}
+.bar .g{font-size:13px;text-align:left;white-space:nowrap}
+.neg{color:var(--coral)}.pos{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:left;white-space:nowrap}
+.scroll{overflow-x:auto}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #7cc4a8;outline-offset:2px}
+td input{min-width:70px;max-width:110px}
+button,.btn{font:600 16px Assistant,sans-serif;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}a.btn.pri,button.pri{background:var(--green);color:#fff;border-color:var(--green)}
+button.sm{min-height:36px;padding:5px 12px;font-size:15px}
+.bar-actions{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.sumbox{position:sticky;bottom:10px;background:var(--green);color:#fff;border-radius:14px;padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:16px}
+.sumbox b{display:block;font:800 22px Heebo,sans-serif;white-space:nowrap}
+.sumbox span{font-size:13px;color:var(--lime)}
+.muted{color:var(--mute)}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;padding:6px 0;list-style-position:inside}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog form{padding:20px;display:grid;gap:12px}
+details.subrow summary{display:flex;align-items:center;gap:10px;padding:4px 0}details.subrow .sn{flex:1;min-width:0}details.subrow .sb{font:700 18px Heebo,sans-serif;white-space:nowrap}details.subrow .held{font:500 13px Heebo,sans-serif;color:var(--mute)}
+.mjh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:var(--card);border-radius:12px;padding:12px 14px}.mjh>b{font-size:19px}.mjh span{color:var(--mute);font-size:14px}.mjh span b{color:var(--ink);font-size:18px}
+.mjseg{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}.mjseg button{border:0;border-radius:0;min-height:50px;font-size:17px}
+.mjseg button.on[data-id=in]{background:var(--green);color:#fff}.mjseg button.on[data-id=out]{background:var(--coral);color:#fff}.mjseg button.on[data-id=set]{background:var(--ink);color:var(--bg)}.mjseg button{white-space:normal;padding:6px 4px;font-size:16px}
+.mjconf{display:grid;gap:8px;text-align:center;background:var(--card);border-radius:14px;padding:16px}.mjconf p{margin:0;font-size:17px;line-height:1.5}.mjconf .mjq1{font:800 20px Heebo,sans-serif}
+.mjconf.in{border-top:4px solid var(--green)}.mjconf.out{border-top:4px solid var(--coral)}.mjconf.set{border-top:4px solid var(--ink)}
+.mjbig{display:flex;justify-content:center;align-items:baseline;gap:12px;font:700 20px Heebo,sans-serif;color:var(--mute);margin-top:4px}.mjbig b{font:800 30px Heebo,sans-serif;color:var(--ink)}
+.mjback{justify-self:center;margin-top:8px}
+.btiers{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:center}.btiers b{font-size:14px;color:var(--mute)}
+.mjamt{font:700 26px Heebo,sans-serif!important;text-align:center;min-height:58px!important}
+.mjq{display:flex;gap:8px;flex-wrap:wrap}.mjq button{flex:1}.mjsec{display:grid;gap:12px}
+.mjafter{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-radius:12px;padding:12px 14px;background:var(--card)}.mjafter span{color:var(--mute);font-size:14px}.mjafter b{font:800 22px Heebo,sans-serif}.mjafter small{color:var(--mute)}
+.mjafter.in{border-inline-start:4px solid var(--green)}.mjafter.out{border-inline-start:4px solid var(--coral)}
+dialog .acts{display:flex;gap:10px;justify-content:flex-start}
+#toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.on{opacity:1}
+.empty{padding:30px;text-align:center;color:var(--mute);background:var(--card);border-radius:12px}
+.cta{display:inline-flex;align-items:center;min-height:48px;background:var(--lime);color:var(--green);font:700 17px Heebo,sans-serif;padding:10px 22px;border-radius:12px;text-decoration:none;margin:-6px 0 22px}
+.wiz{padding-bottom:0}.wizhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.wizhead h1{margin:0 0 12px}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 18px;overflow-x:auto;scrollbar-width:none}
+.steps li{flex:none}.steps button{border-radius:99px;min-height:38px;padding:4px 14px;font-size:15px}
+.steps li.on button{background:var(--green);color:#fff;border-color:var(--green)}.steps li.done button{background:var(--card)}
+.steps button:disabled{opacity:.45;cursor:default}
+.wizbar{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px max(5vw,16px);background:var(--bg);border-top:1px solid var(--line);z-index:4;margin-top:18px}
+.wizbar button{min-width:110px}.wizbar button:disabled{opacity:.4}
+.live{text-align:center;font-size:13px;color:var(--mute);line-height:1.2}.live b{display:block;font:800 20px Heebo,sans-serif;color:var(--ink)}
+.cnt{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;border:2px solid transparent}
+.crow.ok{border-color:#7cc4a8}.cn b{display:block;font-size:17px}.cn span{font-size:14px;color:var(--mute)}
+.cs{grid-column:1/-1;font-size:14px;min-height:1.2em}
+.stepper{display:flex;align-items:center;gap:6px}.stepper button{width:46px;height:46px;min-height:46px;padding:0;font-size:24px;line-height:1;border-radius:10px}
+.stepper input{width:70px;min-width:0;max-width:none;text-align:center;font:700 19px Heebo,sans-serif;padding:6px}
+.stepper.sm button{width:38px;height:38px;min-height:38px;font-size:20px}.stepper.sm b{min-width:24px;text-align:center;font:700 18px Heebo,sans-serif}
+.xloc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-bottom:18px}
+.xloc button{display:grid;text-align:start;gap:2px;padding:14px 16px;border-radius:14px;white-space:normal;min-height:68px;border:2px solid var(--line)}
+.xloc button b{font-size:18px}.xloc button span{font-size:14px;color:var(--mute);font-weight:400}
+.xloc button.sel{border-color:var(--green);background:var(--green);color:#fff}.xloc button.sel span{color:var(--lime)}
+.xloc button:disabled{opacity:.35;cursor:default}
+.xh{display:flex;align-items:center;gap:10px;margin:4px 0 8px;font:700 17px Heebo,sans-serif}.xh i{font-style:normal;background:var(--green);color:#fff;border-radius:99px;width:28px;height:28px;display:grid;place-items:center;font-size:15px;flex:none}
+.xtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.xtools input{flex:1;min-width:160px}
+.xrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;border:2px solid transparent}
+@media(max-width:560px){.xrow{grid-template-columns:1fr}.xrow .stepper{justify-content:flex-start}.xloc{grid-template-columns:1fr 1fr}}.xrow[hidden]{display:none}
+.xpick{display:grid;gap:8px}.xpr{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;background:var(--card);border-radius:12px;padding:12px 14px;border:2px solid transparent}.xck{display:flex;align-items:center;gap:14px;flex:1 1 180px;color:var(--ink);font-size:18px;cursor:pointer}.xck small{display:block;font-size:13px;color:var(--mute)}.xpr .stepper input{width:64px;font-size:22px}.xpr.zero{opacity:.45}
+.xpr input{width:28px;height:28px;min-height:0;accent-color:var(--green);flex:none}.xpr .nm{flex:1}.xpr b{font:800 24px Heebo,sans-serif}
+.xpr.got{border-color:var(--green)}.xpr.got .xck{opacity:.55}.xpr.got .nm{text-decoration:line-through}
+.xdone{background:var(--card);border-radius:16px;padding:20px;text-align:center}.xdone .xroute{justify-content:center}.xdone .bar-actions{justify-content:center}
+.xok{width:56px;height:56px;border-radius:99px;background:var(--green);color:#fff;font-size:30px;display:grid;place-items:center;margin:0 auto 6px}
+.xrep{max-width:460px;margin:0 auto 14px;background:var(--bg);border-radius:10px;text-align:start}.xrep tfoot td{font-weight:700;border-top:2px solid var(--ink)}.xrow.on{border-color:var(--green)}.xrow .cn b{display:block;font-size:17px}.xrow .cn span{font-size:14px;color:var(--mute)}
+.xrow .stepper input{width:58px}.xrow .all{min-height:46px;padding:0 12px;font-size:15px}
+.xroute{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:700 18px Heebo,sans-serif;margin-bottom:12px}.xroute span{background:var(--card);padding:6px 12px;border-radius:10px}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.opt{display:grid;text-align:start;gap:2px;padding:16px 18px;border-radius:14px;white-space:normal;min-height:72px}.opt b{font-size:18px}.opt span{color:var(--mute);font-size:14px;font-weight:400}
+.opt.sel{border:2px solid var(--green);background:var(--card)}
+.check{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;color:var(--ink);font-size:16px;margin-top:16px;cursor:pointer}
+.check input{width:24px;height:24px;min-height:0;accent-color:var(--green)}.check small{flex-basis:100%;color:var(--mute);padding-inline-start:34px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.cardh{display:flex;gap:10px;align-items:center;margin-bottom:12px}.cardh select{flex:1}
+.cnum{background:var(--green);color:#fff;border-radius:99px;width:32px;height:32px;display:grid;place-items:center;font-weight:700;flex:none}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.pchip{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 10px;padding-inline-start:12px;border-radius:10px;background:var(--card);border:2px solid transparent}
+.pchip.on{border-color:var(--green)}.pchip small{display:block;font-size:13px}
+.cardf{display:flex;gap:10px 24px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.cardf span{display:block;font-size:13px;color:var(--mute)}.cardf b{font:700 18px Heebo,sans-serif;white-space:nowrap}
+.addcard{width:100%;border-style:dashed;border-width:2px;min-height:58px;font-size:17px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-bottom:14px;max-width:100%}
+.seg button{border:0;border-radius:0;white-space:normal}.seg .on{background:var(--green);color:#fff}
+.bills{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,140px),1fr));gap:8px}
+.bill{display:grid;gap:4px;background:var(--card);padding:8px 10px;border-radius:10px;color:var(--ink);font:700 16px Heebo,sans-serif}
+.bill input{text-align:center;font:700 18px Heebo,sans-serif}
+.total{font-size:18px;margin:16px 0}.total b{font:800 28px Heebo,sans-serif}
+.err{color:var(--coral);font-weight:600;margin:8px 0 0}.err:empty{display:none}
+@media(max-width:700px){
+ nav{position:fixed;bottom:0;top:auto;inset-inline:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;box-shadow:0 -4px 18px #0003}
+ nav a{border-radius:10px;padding:10px 12px;font-size:15px}nav a.on{background:var(--lime);color:var(--green)}
+ body{padding-bottom:76px}.wizbar{bottom:58px;padding-inline:12px}.wizbar button{min-width:0;padding-inline:14px}
+ h1{margin-bottom:14px}.band{padding-top:20px}}
+/* sheet preview */.a4{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:14px}.a4 canvas{display:block;width:100%;max-width:794px;height:auto;margin:auto}
+tr.cx td{opacity:.55;text-decoration:line-through}.shopbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:600}
+#net{padding:9px max(5vw,16px);font-size:15px;line-height:1.45;color:#fff;background:#8a5a00}
+#net.off{background:var(--coral)}#net.err{background:#8a2a1a}#net .sm{margin-inline-start:8px;background:#fff;color:#000;min-height:32px}
+.top{position:sticky;top:0;z-index:5}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;margin:-6px 0 22px}.ctas .cta{margin:0}.cta.ghost{background:transparent;color:#fff;border:2px solid var(--lime);font:700 17px Heebo,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:70px minmax(0,1fr) 70px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="top"><div id="net" role="status" aria-live="polite" hidden></div>
+<nav id="nav">
+<a href="#home">בית</a><a href="#check">בדיקת בקרה</a><a href="#stock">מלאי</a><a href="#recon">התאמת מלאי</a><a href="#buy">קניות</a><a href="#subs">מנויים</a><a href="#shop">קניות באתר</a><a href="#cash">קופה וארנקים</a><button class="out" data-act="logout" hidden id="outbtn">יציאה</button>
+</nav></div>
+<main id="app"><section class="hero band"><div class="wrap"><p class="kick">ניהול הקיוסק</p><h1 id="loadmsg">טוען את הנתונים…</h1></div></section></main>
+<dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round((+n||0)*100)/100;
+const ils=n=>{n=r2(n);return (n<0?'−':'')+'₪'+Math.abs(n).toLocaleString('he-IL',{maximumFractionDigits:2})};
+const ils0=n=>(n<0?'−':'')+'₪'+Math.round(Math.abs(n)).toLocaleString('he-IL');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowIso=()=>{const d=new Date();return today()+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fdate=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(2,4):'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
+const COLS=['products','fridges','checks','purchases','subs','subtx','wallets','wtx','adj','baseline','moves','settings','stk'];
+const S=Object.fromEntries(COLS.map(c=>[c,[]]));
+const loaded=new Set();let db=null,sb=null,USER=null;
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('mgr.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('mgr.'+k,JSON.stringify(v))}catch(e){}}};
+let BY=ls.get('by','');let DESK=null,deskState='unavailable';
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const P=id=>S.products.find(p=>p.id===id);
+const F=id=>S.fridges.find(f=>f.id===id);
+const W=id=>S.wallets.find(w=>w.id===id);
+const fq=pid=>S.fridges.reduce((s,f)=>s+((f.stock||{})[pid]||0),0);
+const sum=(a,k)=>a.reduce((s,x)=>s+(+x[k]||0),0);
+const byDate=a=>[...a].sort((x,y)=>(y.date||'').localeCompare(x.date||''));
+const active=()=>S.products.filter(p=>p.active!==false).sort((a,b)=>a.name.localeCompare(b.name,'he'));
+const wOpts=sel=>S.wallets.map(w=>`<option value="${esc(w.id)}"${w.id===sel?' selected':''}>${esc(w.name)}</option>`).join('');
+const strip=o=>{const c={...o};delete c.id;return c};
+/* offline-first: every write goes to a local outbox, is applied to the screen at once, and is sent to the server in order */
+const BASE={};let OUT=ls.get('outbox',[]),syncing=false,netErr='',lsOk=true;
+try{localStorage.setItem('mgr.t','1');localStorage.removeItem('mgr.t')}catch(e){lsOk=false}
+for(const c of COLS){const v=ls.get('cache.'+c,null);if(Array.isArray(v)){BASE[c]=v;loaded.add(c)}}
+async function sbCall(f,a){const {data,error}=await sb.rpc(f,a);if(error)throw Object.assign(new Error(error.message||'שגיאה בשרת'),{code:error.code||'server'});return data}
+/* a write the server confirmed goes into the server copy here too, so nothing flickers back until the next load */
+function baseApply(o){const a=BASE[o.c]=BASE[o.c]||[],i=a.findIndex(d=>d.id===o.id);if(o.k==='set'){const d={id:o.id,...o.d};if(i<0)a.push(d);else a[i]=d}else if(o.k==='upd'){if(i<0)a.push({id:o.id,...o.d});else a[i]={...a[i],...o.d}}ls.set('cache.'+o.c,a)}
+function applyOps(c){const m=new Map((BASE[c]||[]).map(d=>[d.id,{...d}]));for(const o of OUT){if(o.c!==c)continue;if(o.k==='set')m.set(o.id,{id:o.id,...o.d});else if(m.has(o.id))m.set(o.id,{...m.get(o.id),...o.d})}S[c]=[...m.values()]}
+COLS.forEach(applyOps);
+function queue(k,c,id,d){OUT.push({k,c,id,d:JSON.parse(JSON.stringify(d)),t:Date.now()});ls.set('outbox',OUT);applyOps(c);netUI();setTimeout(flush,0);if((c==='products'||c==='fridges')&&typeof shopSoon==='function'&&SHOP.started)shopSoon();return Promise.resolve()}
+const put=(c,o)=>queue('set',c,o.id,strip(o));
+const upd=(c,id,f)=>queue('upd',c,id,f);
+const within=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+async function flush(){if(syncing||!db||!OUT.length||navigator.onLine===false)return;syncing=true;netUI();
+  try{while(OUT.length){const batch=OUT.slice(0,40);await within(sbCall('mgr_write',{p_ops:batch.map(o=>({k:o.k,c:o.c,id:o.id,d:o.d}))}),20000);
+      for(const o of batch)baseApply(o);OUT.splice(0,batch.length);ls.set('outbox',OUT);ls.set('syncedAt',nowIso())}netErr=''}
+  catch(e){netErr=String(e&&e.message||e)}
+  syncing=false;netUI()}
+const online=()=>navigator.onLine!==false&&!!db&&!/timeout|network|offline|unavailable|fetch/i.test(netErr);
+function netUI(){const el=$('#net');if(!el)return;if(!db){el.hidden=true;document.body.classList.remove('has-net');return}const n=OUT.length,since=ls.get('syncedAt','');let cls='',h='';
+  if(!online()){cls='off';h=`<b>המכשיר לא מחובר${db?' לאינטרנט':' לשרת'}.</b> מוצגים הנתונים השמורים במכשיר${since?' (סונכרנו לאחרונה '+fdate(since)+' '+since.slice(11)+')':''}. ${n?`<b>${n} שינויים שמורים רק במכשיר הזה ועוד לא גובו בשרת.</b> הם יישלחו לבד כשהחיבור יחזור. עד אז לא לנקות את נתוני הדפדפן ולא לעדכן ממכשיר אחר.`:'אפשר להמשיך לעבוד, השינויים יישמרו במכשיר עד שיחזור החיבור.'}`}
+  else if(n&&netErr){cls='err';h=`<b>${n} שינויים עוד לא נשמרו בשרת.</b> השרת החזיר שגיאה: ${esc(netErr)} <button class="sm" data-act="resync">לנסות שוב</button>`}
+  else if(n){cls='sync';h=`מסנכרן ${n} שינויים לשרת…`}
+  if(!lsOk&&cls)h+=' <b>שימו לב: הדפדפן הזה לא מאפשר שמירה במכשיר, אז אם העמוד ייסגר לפני שהחיבור יחזור, השינויים יאבדו.</b>';
+  el.className=cls;el.innerHTML=h;el.hidden=!cls;document.body.classList.toggle('has-net',!!cls)}
+addEventListener('online',()=>{netErr='';netUI();flush()});addEventListener('offline',netUI);
+setInterval(()=>{if(OUT.length&&!syncing){if(navigator.onLine!==false)netErr='';flush()}},15000);
+async function walletMove(wid,amount,note,extra={}){const w=W(wid);if(!w)return;const bal=r2((w.balance||0)+amount);await upd('wallets',wid,{balance:bal});await put('wtx',{id:uid(),date:nowIso(),walletId:wid,wallet:w.name,amount:r2(amount),balanceAfter:bal,note,by:BY,...extra})}
+
+/* ---------- every dashboard number comes from here ---------- */
+function calc(){
+  const m=today().slice(0,7),d=new Date(),day=d.getDate(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  const inv={u:0,c:0,s:0};for(const p of S.products){const q=(p.wh||0)+fq(p.id);inv.u+=q;inv.c+=q*(p.cost||0);inv.s+=q*(p.price||0)}
+  const mc=S.checks.filter(c=>(c.date||'').slice(0,7)===m);
+  const monthProfit=sum(mc,'profit');
+  const gapChecks=sum(S.checks,'gap'),gapAdj=sum(S.adj,'amount');
+  const debt=S.purchases.reduce((s,p)=>s+Math.max(0,(p.total||0)-(p.paid||0)),0);
+  const subBal=sum(S.subs,'balance'),subBonus=sum(S.subs,'bonus');
+  const wallets=sum(S.wallets,'balance'),fcash=sum(S.fridges,'cash');
+  const anomalies=S.checks.filter(c=>Math.abs((c.counted||0)-(c.left||0)-(c.withdrawn||0))>0.009);
+  const lastBy={};for(const c of byDate(S.checks))if(!lastBy[c.fridgeId])lastBy[c.fridgeId]=c;
+  const pending=Object.values(lastBy).filter(c=>c.cashOnly),pendingGap=sum(pending,'gap');
+  const dw=drawsCalc();
+  return {dw,inv,mc,monthProfit,monthRev:sum(mc,'rev'),pace:monthProfit/day*dim,day,dim,gapChecks,gapAdj,pending,pendingGap,gap:gapChecks+gapAdj-pendingGap,debt,subBal,subBonus,wallets,fcash,
+    net:wallets+fcash+inv.c-debt-subBal+dw.loans,tot:{rev:sum(S.checks,'rev'),cost:sum(S.checks,'cost'),profit:sum(S.checks,'profit')},anomalies};
+}
+/* money taken out of the business: profits (gone for good) and loans (owed back) */
+function drawsCalc(){let profit=0;const L={};for(const t of S.wtx){if(t.draw==='profit')profit+=-(+t.amount||0);else if(t.draw==='loan'||t.draw==='repay'){const k=t.who||'—';L[k]=r2((L[k]||0)-(+t.amount||0))}}
+  const open=Object.entries(L).filter(([,v])=>v>0.004).sort((a,b)=>b[1]-a[1]);return {profit:r2(profit),open,loans:r2(open.reduce((s,[,v])=>s+v,0))}}
+function weeks(){const g={};for(const c of S.checks){if(!c.date)continue;const d=new Date(c.date.slice(0,10)+'T12:00');d.setDate(d.getDate()-d.getDay());const k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());(g[k]??={profit:0,gap:0,n:0});g[k].profit+=c.profit||0;g[k].gap+=c.gap||0;g[k].n++}
+  return Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0])).slice(-8)}
+function lowStock(){return active().filter(p=>{const t=(p.wh||0)+fq(p.id);return t===0||(p.min>0&&t<p.min)})}
+
+/* ---------- views ---------- */
+const V={};
+V.home=()=>{
+  const c=calc(),gapWord=c.gap<0?'חוסר':'עודף',last=byDate(S.checks)[0];
+  let head=S.checks.length?`החודש הרווחתם ${ils0(c.monthProfit)} מ־${c.mc.length} בדיקות`:'עדיין אין בדיקות';
+  if(c.gap<-20)head+=` · בקופה חסרים ${ils0(-c.gap)} מאז ההתחלה`;
+  const al=[];
+  for(const a of c.anomalies){const miss=r2(a.counted-a.left-a.withdrawn);al.push(`<li class="bad"><span class="tag">טעות ברישום</span><span class="t">בדיקה #${a.n} (${fdate(a.date)}): נספרו ${ils(a.counted)} בקופה ונשארו ${ils(a.left)}, אבל לא נרשמה העברה של ${ils(miss)} לארנק. בגלל זה הפער של הבדיקה (${ils(a.gap)}) כנראה שגוי.</span><button class="sm" data-act="fixcheck" data-id="${esc(a.id)}">תיקון</button></li>`)}
+  for(const p of c.pending)al.push(`<li><span class="tag">ממתין לבדיקה</span><span class="t">בדיקה #${p.n} (${esc(p.fridge)}) הייתה ספירת קופה בלבד (${ils(p.counted)} בקופה, בלי ספירת מוצרים). הפער שלה (${ils(p.gap)}) לא נכלל בפער המצטבר, ויתקזז בבדיקה המלאה הבאה.</span></li>`);
+  if(last&&!last.cashOnly&&last.gap<-15&&!c.anomalies.includes(last))al.push(`<li class="bad"><span class="tag">חוסר</span><span class="t">בבדיקה האחרונה (#${last.n}) חסרים ${ils(-last.gap)} בקופה${last.reason?' · '+esc(last.reason):''}</span></li>`);
+  const unpaid=S.purchases.filter(p=>(p.total||0)-(p.paid||0)>0.009);
+  if(unpaid.length)al.push(`<li><span class="tag">לתשלום</span><span class="t">${unpaid.length} קניות לא שולמו לספקים, סך ${ils(c.debt)}</span><a class="btn sm" href="#buy">לקניות</a></li>`);
+  const low=lowStock();if(low.length)al.push(`<li><span class="tag">לקנות</span><span class="t">${low.map(p=>esc(p.name)+' ('+((p.wh||0)+fq(p.id))+')').join(' · ')}</span><a class="btn sm" href="#stock">למלאי</a></li>`);
+  const sp=shopPend();if(sp.length)al.push(`<li><span class="tag">מהאתר</span><span class="t">${sp.length} קניות של מנויים באתר (${ils(shopItems().reduce((s,x)=>s+x.i.qty*x.i.price,0))}) ממתינות לבדיקה הבאה</span><a class="btn sm" href="#shop">לקניות באתר</a></li>`);
+  if(!['on','wait','nomcp'].includes(SHOP.state))al.push(`<li class="bad"><span class="tag">האתר</span><span class="t">${esc(shopMsg())}</span><a class="btn sm" href="#shop">פרטים</a></li>`);
+  const negs=S.subs.filter(s=>(s.balance||0)<0);if(negs.length)al.push(`<li class="bad"><span class="tag">יתרה שלילית</span><span class="t">${negs.map(s=>esc(s.name)+' '+ils(s.balance)).join(' · ')}</span></li>`);
+  const wk=weeks(),mx=Math.max(1,...wk.map(w=>w[1].profit));
+  return `<section class="hero band"><div class="wrap"><p class="kick">ניהול הקיוסק · ${fdate(today())}</p><h1>${esc(head)}</h1>
+  <div class="ctas"><a class="cta" href="#check">${CF&&CF.step>0?'להמשיך את הבדיקה שהתחלת':'התחלת בדיקת בקרה'}</a>${deskState==='available'?'<button class="cta ghost" data-act="install">התקנה כאפליקציה</button>':''}</div>
+  <div class="kpis">
+   <div class="kpi"><div class="l">רווח החודש</div><div class="v num">${ils(c.monthProfit)}</div><div class="s">בקצב הזה: כ־${ils0(c.pace)} עד סוף החודש (יום ${c.day} מתוך ${c.dim})</div><div class="how">הכנסות פחות עלות הסחורה שנמכרה, בבדיקות של החודש</div></div>
+   <div class="kpi"><div class="l">פער מצטבר בקופה</div><div class="v num${c.gap<0?' bad':''}">${ils(c.gap)}</div><div class="s">${gapWord} · ${S.checks.length} בדיקות${c.pending.length?` · לא כולל ${ils(c.pendingGap)} מבדיקת קופה בלבד (#${c.pending.map(p=>p.n).join(', #')}) שיתקזז בבדיקה הבאה`:''}${c.anomalies.length?' · כולל טעות רישום אחת לפחות':''}</div><div class="how">מזומן שנספר פחות מזומן צפוי, בכל הבדיקות, ועוד תיקונים ידניים</div></div>
+   <div class="kpi"><div class="l">מלאי (לפי עלות)</div><div class="v num">${ils0(c.inv.c)}</div><div class="s">${c.inv.u} יח׳ · רווח צפוי במכירה: ${ils0(c.inv.s-c.inv.c)}</div><div class="how">כמות במחסן ובמקררים כפול מחיר העלות</div></div>
+   <div class="kpi"><div class="l">חוב לספקים</div><div class="v num">${ils(c.debt)}</div><div class="s">יתרות מנויים: ${ils(c.subBal+c.subBonus)}</div><div class="how">סכום הקניות פחות מה ששולם</div></div>
+  </div></div></section>
+  <section class="band"><div class="wrap"><h2>מה דורש טיפול</h2>${al.length?`<ul class="alerts">${al.join('')}</ul>`:'<div class="empty">הכול מסודר.</div>'}</div></section>
+  <section class="band" style="padding-top:0"><div class="wrap grid2">
+   <div><h2>רווח לפי שבוע</h2>${wk.length?`<div class="bars">${wk.map(([k,w])=>`<div class="bar"><span>${fdate(k).slice(0,5)}</span><div class="tr" title="${w.n} בדיקות"><div class="fi" style="width:${Math.max(2,w.profit/mx*100)}%"></div></div><span class="num" style="text-align:left">${ils0(w.profit)}</span></div><div class="bar" style="margin-top:-8px"><span></span><span class="g ${w.gap<0?'neg':'muted'}">פער בקופה באותו שבוע: ${ils(w.gap)}</span><span></span></div>`).join('')}</div>`:'<div class="empty">אין עדיין נתונים</div>'}
+   <p class="how">שבוע מתחיל ביום ראשון. כל שורה מסכמת את הבדיקות שנעשו בשבוע.</p></div>
+   <div><h2>הכסף של הקיוסק</h2><div class="receipt">
+    ${S.wallets.map(w=>`<div class="row sub"><span>${esc(w.name)}</span><span>${ils(w.balance)}</span></div>`).join('')}
+    <div class="row"><span>בארנקים</span><span>${ils(c.wallets)}</span></div>
+    <div class="row"><span>+ מזומן שנשאר במקררים</span><span>${ils(c.fcash)}</span></div>
+    <div class="row"><span>+ מלאי לפי עלות</span><span>${ils(c.inv.c)}</span></div>
+    <div class="row"><span>− חוב לספקים</span><span>${ils(c.debt)}</span></div>
+    <div class="row"><span>− כסף של מנויים (בלי בונוס)</span><span>${ils(c.subBal)}</span></div>
+    ${c.dw.loans>0?`<div class="row"><span>+ הלוואות שעוד לא הוחזרו</span><span>${ils(c.dw.loans)}</span></div>`:''}
+    <div class="row tot"><span>שווי נקי</span><span>${ils(c.net)}</span></div>
+    <p class="how">מתחילת הדרך: הכנסות ${ils(c.tot.rev)} · עלות סחורה ${ils(c.tot.cost)} · רווח ${ils(c.tot.profit)}${c.dw.profit?` · נמשכו רווחים ${ils(c.dw.profit)}`:''}</p>
+   </div></div>
+  </div></section>`;
+};
+
+/* --- control check: step-by-step wizard --- */
+const STEPS=[['fridge','מקרר'],['count','ספירה'],['subs','מנויים'],['cash','קופה'],['refill','מילוי'],['sum','סיכום']];
+const DEN=[200,100,50,20,10,5,2,1,0.5,0.1];
+let CF=ls.get('draft',null);
+const newCF=()=>({step:0,fridgeId:(S.fridges.find(f=>f.isDefault)||S.fridges[0]||{}).id||'',cashOnly:false,counts:{},refill:{},subs:[],shopSkip:[],bills:{},useBills:true,counted:'',withdraw:'',walletId:(S.wallets[0]||{}).id||'',reason:''});
+function fixCF(){if(!CF||!F(CF.fridgeId))CF=newCF();CF.step=CF.step||0;CF.bills=CF.bills||{};if(CF.useBills==null)CF.useBills=true;CF.counts=CF.counts||{};CF.refill=CF.refill||{};CF.shopSkip=CF.shopSkip||[];CF.subs=(CF.subs||[]).filter(x=>x&&x.items).map(x=>({sid:x.sid||'',items:x.items,free:!!x.free,amount:x.amount??''}))}
+const saveDraft=()=>ls.set('draft',CF);
+const stepsOn=()=>STEPS.filter(([k])=>!(CF.cashOnly&&(k==='count'||k==='refill')));
+const itemsAmt=x=>r2(Object.entries(x.items).reduce((s,[pid,q])=>s+(P(pid)?P(pid).price:0)*q,0));
+const subAmt=x=>x.free?r2(Math.max(0,num(x.amount))):itemsAmt(x);
+function payFrom(b,a){let bal=b.balance||0,bon=b.bonus||0;const fromBal=Math.min(Math.max(bal,0),a);bal-=fromBal;let rest=a-fromBal;const fromBon=Math.min(Math.max(bon,0),rest);bon-=fromBon;rest-=fromBon;bal-=rest;return {balance:r2(bal),bonus:r2(bon),short:r2(rest)}}
+function subRun(){const run={};return CF.subs.map(x=>{const s=S.subs.find(s=>s.id===x.sid);if(!s)return null;const before=run[s.id]||{balance:s.balance||0,bonus:s.bonus||0},a=subAmt(x),after=payFrom(before,a);run[s.id]=after;return {s,a,before,after}})}
+function cfCalc(){
+  const f=F(CF.fridgeId);if(!f)return null;const st=f.stock||{};let rev=0,cost=0;const rows=[];
+  for(const pid of Object.keys(st)){const p=P(pid);if(!p||p.active===false)continue;const prev=st[pid]||0,raw=CF.cashOnly?null:CF.counts[pid],counted=raw===''||raw==null?null:num(raw),sold=counted==null?0:Math.max(0,prev-counted);rev+=sold*p.price;cost+=sold*p.cost;rows.push({p,prev,counted,sold,more:counted!=null&&counted>prev})}
+  rows.sort((a,b)=>a.p.name.localeCompare(b.p.name,'he'));
+  const fids=new Set(rows.map(r=>r.p.id)),shopAll=CF.cashOnly?[]:shopItems().filter(x=>fids.has(x.i.pid)).sort((a,b)=>(a.t.date||'').localeCompare(b.t.date||'')),shopIn=shopAll.filter(x=>!CF.shopSkip.includes(x.key)),shopAmt=r2(shopIn.reduce((s,x)=>s+x.i.qty*x.i.price,0));
+  const subQ={};for(const x of CF.subs)if(!x.free)for(const [pid,q] of Object.entries(x.items))subQ[pid]=(subQ[pid]||0)+q;
+  for(const x of shopIn)subQ[x.i.pid]=(subQ[x.i.pid]||0)+(+x.i.qty||0);
+  const subOver=CF.cashOnly?[]:rows.filter(r=>(subQ[r.p.id]||0)>r.sold);
+  const subs=r2(CF.subs.reduce((s,x)=>s+subAmt(x),0)+shopAmt);
+  const hasCash=CF.useBills?DEN.some(d=>CF.bills[d]!=null&&CF.bills[d]!==''):CF.counted!=='';
+  const counted=r2(CF.useBills?DEN.reduce((s,d)=>s+d*num(CF.bills[d]||0),0):num(CF.counted));
+  const prevCash=f.cash||0,expected=r2(prevCash+rev-subs),wd=num(CF.withdraw);
+  return {f,shopAll,shopIn,shopAmt,rows,rev:r2(rev),cost:r2(cost),profit:r2(rev-cost),subs,subQ,subOver,prevCash,counted,expected,gap:r2(counted-expected),wd,left:r2(counted-wd),missing:rows.filter(r=>r.counted==null).length,hasCash}
+}
+function cfErr(key,k){
+  if(key==='fridge'&&!BY)return 'רשמו מי בודק';
+  if(key==='count'&&k.missing)return `${k.missing>1?'נשארו '+k.missing+' מוצרים שלא נספרו':'נשאר מוצר אחד שלא נספר'}. אפשר ללחוץ "כל מה שלא נספר = כמו קודם".`;
+  if(key==='subs'){for(const [i,x] of CF.subs.entries()){if(!x.sid)return `בכרטיס ${i+1} לא נבחר מנוי`;if(x.free&&num(x.amount)<0)return `בכרטיס ${i+1} הסכום שלילי`;if(!subAmt(x))return x.free?`בכרטיס ${i+1} לא נכתב סכום`:`בכרטיס ${i+1} לא נבחר אף מוצר`}
+    if(!CF.cashOnly&&!k.missing&&k.subs>k.rev+0.009)return `סך קניות המנויים (${ils(k.subs)}) גדול מכל המכירות שנספרו במקרר הזה (${ils(k.rev)}). בדקו את הסכומים או את הספירה.`;
+    if(k.subOver.length)return 'מנויים לקחו יותר ממה שנספר כנמכר: '+k.subOver.map(r=>`${r.p.name} (מנויים ${k.subQ[r.p.id]}, נמכרו ${r.sold})`).join(' · ')+'. בדקו את הספירה או את הכרטיסים'+(k.shopIn.length?', ובטלו את הסימון של קנייה מהאתר שלא נלקחה מהמקרר הזה':'')+'.'}
+  if(key==='cash'){if(!k.hasCash)return 'ספרו את הכסף בקופה';if(k.wd<0)return 'סכום לא תקין';if(k.wd>k.counted+0.009)return 'אי אפשר לקחת יותר ממה שיש בקופה';if(k.wd>0&&!W(CF.walletId))return 'בחרו ארנק'}
+  if(key==='refill')for(const pid in CF.refill){const q=num(CF.refill[pid]),p=P(pid);if(q>0&&p&&q>(p.wh||0))return `אין מספיק ${p.name} במחסן (יש ${p.wh||0})`}
+  return ''}
+const CK={
+  fridge:k=>`<div class="choice">${S.fridges.map(f=>`<button class="opt${f.id===CF.fridgeId?' sel':''}" data-act="cffridge" data-id="${esc(f.id)}"><b>${esc(f.name)}</b><span>בקופה ${ils(f.cash)} · ${Object.values(f.stock||{}).reduce((s,q)=>s+q,0)} יח׳ במקרר</span></button>`).join('')}</div>
+   <div class="form" style="margin-top:16px"><label>מי בודק<input id="cf-by" value="${esc(BY)}" placeholder="שם" autocomplete="name"></label></div>
+   <label class="check"><input type="checkbox" id="cf-cashonly" ${CF.cashOnly?'checked':''}> ספירת קופה בלבד, בלי ספירת מוצרים<small>הפער של בדיקה כזו לא נכנס לפער המצטבר עד הבדיקה המלאה הבאה</small></label>`,
+  count:k=>`<p class="muted">כמה יש עכשיו במקרר מכל מוצר? <b id="cf-miss"></b></p>
+   <div class="bar-actions"><button class="sm" data-act="cfsame">כל מה שלא נספר = כמו קודם</button></div>
+   <div class="cnt">${k.rows.map(r=>`<div class="crow" id="row-${esc(r.p.id)}"><div class="cn"><b>${esc(r.p.name)}</b><span>היה ${r.prev}</span></div>
+   <div class="stepper"><button data-act="cfdec" data-id="${esc(r.p.id)}" aria-label="פחות">−</button><input inputmode="numeric" data-cnt="${esc(r.p.id)}" value="${esc(CF.counts[r.p.id]??'')}" placeholder="?" aria-label="כמה ${esc(r.p.name)} יש"><button data-act="cfinc" data-id="${esc(r.p.id)}" aria-label="יותר">+</button></div>
+   <div class="cs" id="sold-${esc(r.p.id)}"></div></div>`).join('')}</div>`,
+  subs:k=>{const run=subRun(),list=[...k.rows].sort((a,b)=>(b.sold>0)-(a.sold>0)||a.p.name.localeCompare(b.p.name,'he'));
+   const sg=[...new Set(k.shopAll.map(x=>x.t))],sw=CF.cashOnly?shopItems().length:shopItems().filter(x=>!k.shopAll.some(y=>y.key===x.key)).length;
+   return `${sg.length?`<h2>קניות באתר מאז הבדיקה הקודמת</h2><p class="muted">הן כבר ירדו מהיתרה כשנקנו. הבדיקה רק מאשרת שהפריטים נלקחו. מסומן כל מה שיש ממנו במקרר הזה; בטלו סימון של מוצר שלא נלקח מכאן.</p>${sg.map(t=>`<div class="card"><div class="cardh"><b>${esc(t.name)}</b><span class="muted">${fdate(t.date)} ${esc((t.date||'').slice(11))} · באתר</span></div>${k.shopAll.filter(x=>x.t===t).map(x=>`<label class="check" style="margin:4px 0"><input type="checkbox" data-shopinc="${esc(x.key)}"${CF.shopSkip.includes(x.key)?'':' checked'}> ${esc(x.i.name)} ×${+x.i.qty||0} · ${ils(x.i.qty*x.i.price)}</label>`).join('')}<small class="muted"><a href="#shop">עריכה או מחיקה</a></small></div>`).join('')}`:''}${sw?`<p class="how">${sw} פריטים מקניות באתר יחכו ${CF.cashOnly?'לבדיקה מלאה (בבדיקת קופה בלבד הם לא נכללים)':'לבדיקה של מקרר אחר (אין מהם במקרר הזה)'}.</p>`:''}${sg.length?'<h2 style="margin-top:22px">קניות שנרשמות ידנית</h2>':''}<p class="muted">כל קנייה של מנוי בכרטיס נפרד: בוחרים מנוי ומה הוא לקח, והסכום מחושב לבד לפי המחירים.</p>
+   ${CF.subs.map((x,i)=>{const r=run[i];return `<div class="card"><div class="cardh"><span class="cnum">${i+1}</span><select data-sub="${i}" aria-label="מנוי"><option value="">בחירת מנוי…</option>${S.subs.filter(s=>s.active!==false||s.id===x.sid).map(s=>`<option value="${esc(s.id)}"${s.id===x.sid?' selected':''}>${esc(s.name)}</option>`).join('')}</select><button class="sm" data-act="cfdelsub" data-i="${i}">מחיקה</button></div>
+    <div class="seg"><button class="${x.free?'':'on'}" data-act="sbmode" data-i="${i}" data-id="0">לפי מוצרים</button><button class="${x.free?'on':''}" data-act="sbmode" data-i="${i}" data-id="1">רק סכום</button></div>
+    ${x.free?`<label>כמה המנוי שילם (בלי פירוט מוצרים)<input inputmode="decimal" data-subamt="${i}" value="${esc(x.amount)}" placeholder="₪"></label><p class="how">בלי פירוט, הבדיקה לא יכולה לוודא שהמנוי לקח רק מוצרים שנמכרו. היא בודקת רק שסך הקניות של המנויים לא גדול מכל המכירות.</p>`:`<div class="pgrid">${list.map(row=>{const q=x.items[row.p.id]||0;return `<div class="pchip${q?' on':''}"><span>${esc(row.p.name)} <small class="muted">${ils(row.p.price)}${CF.cashOnly?'':' · נמכרו '+row.sold}</small></span><div class="stepper sm"><button data-act="sbdec" data-i="${i}" data-id="${esc(row.p.id)}" aria-label="פחות">−</button><b>${q}</b><button data-act="sbinc" data-i="${i}" data-id="${esc(row.p.id)}" aria-label="יותר">+</button></div></div>`}).join('')}</div>`}
+    <div class="cardf"><div><span>סה״כ הקנייה</span><b>${ils(subAmt(x))}</b></div>${r?`<div><span>יתרה לפני</span><b>${ils(tot(r.before))}</b></div><div><span>יתרה אחרי</span><b class="${tot(r.after)<0?'neg':''}">${ils(tot(r.after))}</b></div>`:''}</div>
+    ${r&&r.after.short>0.009?`<p class="err">ליתרה של ${esc(r.s.name)} חסרים ${ils(r.after.short)}. היתרה תרד למינוס.</p>`:''}</div>`}).join('')}
+   <button class="addcard" data-act="cfaddsub">+ קנייה של מנוי</button>
+   ${CF.subs.length||k.shopIn.length?`<p class="muted">סה״כ קניות מנויים: <b>${ils(k.subs)}</b>${k.shopIn.length?` (מתוכן באתר ${ils(k.shopAmt)})`:''}</p>`:'<p class="muted">אין קניות של מנויים? אפשר להמשיך.</p>'}`},
+  cash:k=>`<p class="muted">ספרו את הכסף בקופה. הסכום שאמור להיות יוצג רק בסיכום, כדי שהספירה תהיה עיוורת.</p>
+   <div class="seg"><button class="${CF.useBills?'on':''}" data-act="cfbills" data-id="1">לפי שטרות ומטבעות</button><button class="${CF.useBills?'':'on'}" data-act="cfbills" data-id="0">סכום כולל</button></div>
+   ${CF.useBills?`<div class="bills">${DEN.map(d=>`<label class="bill"><span>${d>=1?'₪'+d:Math.round(d*100)+' אג׳'}</span><input inputmode="numeric" data-bill="${d}" value="${esc(CF.bills[d]??'')}" placeholder="0" aria-label="כמה ${d>=1?'של ₪'+d:'של '+Math.round(d*100)+' אגורות'}"></label>`).join('')}</div>`:`<label>מזומן שנספר בקופה<input inputmode="decimal" id="cf-counted" value="${esc(CF.counted)}"></label>`}
+   <div class="total">נספר בקופה: <b id="cf-cnt">—</b></div>
+   <div class="form"><label>לוקחים מהקופה<input inputmode="decimal" id="cf-wd" value="${esc(CF.withdraw)}"></label><label>לאיזה ארנק<select id="cf-wallet">${wOpts(CF.walletId)}</select></label></div>
+   <div class="bar-actions"><button class="sm" data-act="cfleave">להשאיר ${ils(k.prevCash)} בקופה</button></div>
+   <p>נשאר בקופה: <b id="cf-left"></b></p>`,
+  refill:k=>`<p class="muted">הוספתם למקרר מהמחסן אחרי הספירה? רשמו כמה. אם לא, ממשיכים.</p>
+   <div class="cnt">${k.rows.map(r=>`<div class="crow"><div class="cn"><b>${esc(r.p.name)}</b><span>במקרר ${r.counted??r.prev} · במחסן ${r.p.wh||0}</span></div><div class="stepper"><button data-act="rfdec" data-id="${esc(r.p.id)}" aria-label="פחות">−</button><input inputmode="numeric" data-ref="${esc(r.p.id)}" value="${esc(CF.refill[r.p.id]??'')}" placeholder="0" aria-label="כמה ${esc(r.p.name)} הוספתם"><button data-act="rfinc" data-id="${esc(r.p.id)}" aria-label="יותר">+</button></div></div>`).join('')}</div>`,
+  sum:k=>{const run=subRun(),fill=Object.entries(CF.refill).filter(([,v])=>num(v)>0);
+   return `<div class="grid2"><div class="receipt">
+    ${CF.cashOnly?'<p class="muted">ספירת קופה בלבד: לא נספרו מוצרים.</p>':`<div class="row"><span>מכירות לפי הספירה</span><span>${ils(k.rev)}</span></div>`}
+    ${run.map(r=>r?`<div class="row sub"><span>− ${esc(r.s.name)} (מנוי)</span><span>${ils(r.a)}</span></div>`:'').join('')}
+    ${[...new Set(k.shopIn.map(x=>x.t))].map(t=>`<div class="row sub"><span>− ${esc(t.name)} (קנייה באתר)</span><span>${ils(k.shopIn.filter(x=>x.t===t).reduce((s,x)=>s+x.i.qty*x.i.price,0))}</span></div>`).join('')}
+    <div class="row"><span>+ היה בקופה בבדיקה הקודמת</span><span>${ils(k.prevCash)}</span></div>
+    <div class="row tot"><span>צריך להיות בקופה</span><span>${ils(k.expected)}</span></div>
+    <div class="row"><span>נספר בקופה</span><span>${ils(k.counted)}</span></div>
+    <div class="row tot"><span>פער</span><span class="${k.gap<-0.009?'neg':k.gap>0.009?'pos':''}">${Math.abs(k.gap)<0.01?'אין פער ✓':(k.gap<0?'חסרים ':'עודף ')+ils(Math.abs(k.gap))}</span></div></div>
+    <div class="receipt"><div class="row"><span>רווח מהבדיקה</span><span>${ils(k.profit)}</span></div>
+    <div class="row"><span>לוקחים לארנק${W(CF.walletId)?' '+esc(W(CF.walletId).name):''}</span><span>${ils(k.wd)}</span></div>
+    <div class="row"><span>נשאר בקופה</span><span>${ils(k.left)}</span></div>
+    ${fill.length?`<div class="row"><span>מילוי מהמחסן</span><span>${fill.map(([pid,v])=>esc(P(pid)?P(pid).name:'')+' '+num(v)).join(', ')}</span></div>`:''}
+    <label style="margin-top:12px">הסבר לפער${Math.abs(k.gap)>=1?' (מומלץ)':''}<input id="cf-reason" value="${esc(CF.reason)}"></label></div></div>`}
+};
+function histHtml(){const hist=byDate(S.checks).slice(0,40);
+  return `<section class="band" style="padding-top:0"><div class="wrap"><h2>בדיקות קודמות</h2><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>תאריך</th><th>מקרר</th><th class="n">מכירות</th><th class="n">רווח</th><th class="n">פער</th><th>הסבר</th><th></th></tr></thead><tbody>
+  ${hist.map(c=>`<tr><td>${c.n}${c.cashOnly?' <span class="tag">קופה בלבד</span>':''}</td><td>${fdate(c.date)}</td><td>${esc(c.fridge)}</td><td class="n">${ils(c.rev)}</td><td class="n">${ils(c.profit)}</td><td class="n ${c.gap<0?'neg':''}">${ils(c.gap)}</td><td>${esc(c.reason)}</td><td><button class="sm" data-act="fixcheck" data-id="${esc(c.id)}">עריכת קופה</button></td></tr>`).join('')}
+  </tbody></table></div></div></section>`}
+V.check=()=>{fixCF();const k=cfCalc();
+  if(!k)return `<section class="band"><div class="wrap"><div class="empty">אין מקררים. הוסיפו מקרר בעמוד המלאי.</div></div></section>`;
+  const steps=stepsOn();if(CF.step>=steps.length)CF.step=steps.length-1;const key=steps[CF.step][0],last=CF.step===steps.length-1;
+  return `<section class="band wiz"><div class="wrap"><div class="wizhead"><h1>בדיקה · ${esc(k.f.name)}</h1><button class="sm" data-act="cfreset">התחלה מחדש</button></div>
+  <ol class="steps">${steps.map(([,l],i)=>`<li class="${i===CF.step?'on':i<CF.step?'done':''}"><button data-act="cfgo" data-i="${i}"${i>CF.step?' disabled':''}>${i<CF.step?'✓ ':''}${l}</button></li>`).join('')}</ol>
+  <div id="cf-body">${CK[key](k)}</div><p id="cf-err" class="err" role="alert"></p></div>
+  <div class="wizbar"><button data-act="cfprev"${CF.step===0?' disabled':''}>→ הקודם</button><div id="cf-live" class="live"></div>${last?'<button class="pri" data-act="cfsave">שמירת הבדיקה</button>':'<button class="pri" data-act="cfnext">הבא ←</button>'}</div></section>
+  ${CF.step===0?histHtml():''}`;
+};
+function cfLive(){const k=cfCalc();if(!k)return;saveDraft();const key=(stepsOn()[CF.step]||[])[0];
+  if(key==='count'){for(const r of k.rows){const el=$('#sold-'+CSS.escape(r.p.id));if(el)el.innerHTML=r.counted==null?'<span class="muted">לא נספר</span>':r.more?'<span class="neg">יותר ממה שהיה</span>':`נמכרו ${r.sold} · ${ils(r.sold*r.p.price)}`;const row=$('#row-'+CSS.escape(r.p.id));if(row)row.classList.toggle('ok',r.counted!=null)}
+    const m=$('#cf-miss');if(m)m.textContent=k.missing>1?`נשארו ${k.missing} לספור`:k.missing?'נשאר מוצר אחד לספור':'הכול נספר ✓'}
+  if(key==='cash'){const c=$('#cf-cnt');if(c)c.textContent=k.hasCash?ils(k.counted):'—';const l=$('#cf-left');if(l)l.textContent=ils(k.left)}
+  const live=$('#cf-live');if(live)live.innerHTML=CF.cashOnly?'<span>ספירת קופה בלבד</span>':`<span>מכירות עד עכשיו</span><b>${ils(k.rev)}</b>`;
+  const e=$('#cf-err');if(e)e.textContent=''}
+function cfGo(i){CF.step=i;saveDraft();render();scrollTo(0,0)}
+function bump(obj,id,d,start){const cur=obj[id];const base=cur===''||cur==null?start:num(cur);obj[id]=String(Math.max(0,base+d));return obj[id]}
+async function cfSave(){
+  const k=cfCalc();if(!k)return;for(const [key] of stepsOn()){const e=cfErr(key,k);if(e){$('#cf-err').textContent=e;return}}
+  const btn=$('[data-act="cfsave"]');if(btn){btn.disabled=true;btn.textContent='שומר…'}
+  const n=Math.max(0,...S.checks.map(c=>c.n||0))+1,id=uid(),by=BY,run=subRun();
+  const items=k.rows.filter(r=>r.counted!=null).map(r=>({pid:r.p.id,name:r.p.name,prev:r.prev,counted:r.counted,sold:r.sold,price:r.p.price,cost:r.p.cost}));
+  const subsList=run.map((r,i)=>r&&({sid:r.s.id,name:r.s.name,amount:r.a,free:!!CF.subs[i].free,items:CF.subs[i].free?[]:Object.entries(CF.subs[i].items).filter(([,q])=>q>0).map(([pid,q])=>({pid,name:P(pid).name,qty:q,price:P(pid).price}))})).filter(Boolean);
+  try{
+    await put('checks',{id,n,date:nowIso(),fridgeId:k.f.id,fridge:k.f.name,prev:r2(k.prevCash),counted:k.counted,withdrawn:r2(k.wd),left:k.left,rev:k.rev,cost:k.cost,profit:k.profit,subs:k.subs,expected:k.expected,gap:k.gap,reason:CF.reason,by,items,subsList,shop:k.shopAmt,shopIds:k.shopIn.map(x=>x.key),cashOnly:!!CF.cashOnly,bills:CF.useBills?CF.bills:null});
+    const st={...(k.f.stock||{})};for(const r of k.rows)if(r.counted!=null)st[r.p.id]=r.counted;
+    for(const pid in CF.refill){const q=num(CF.refill[pid]);if(q>0){st[pid]=(st[pid]||0)+q;await upd('products',pid,{wh:r2((P(pid).wh||0)-q)})}}
+    await upd('fridges',k.f.id,{stock:st,cash:k.left});
+    const fin={};for(const [i,r] of run.entries()){if(!r)continue;fin[r.s.id]={after:r.after,spent:(fin[r.s.id]?fin[r.s.id].spent:(r.s.spent||0))+r.a};
+      await put('subtx',{id:uid(),date:nowIso(),subId:r.s.id,name:r.s.name,type:'purchase',amount:r.a,checkN:n,note:'בדיקה #'+n+' · '+k.f.name+' · '+(subsList[i].free?'סכום בלי פירוט':subsList[i].items.map(it=>it.name+' ×'+it.qty).join(', ')),items:subsList[i].items,by})}
+    for(const t of new Set(k.shopIn.map(x=>x.t))){const mine=k.shopIn.filter(x=>x.t===t),keys=new Set(mine.map(x=>x.ix)),items=(t.items||[]).map((i,ix)=>keys.has(ix)?{...i,chk:n}:i),all=items.every(i=>i.chk!=null||i.auto||!(+i.qty>0)),amt=r2(mine.reduce((x,y)=>x+y.i.qty*y.i.price,0));
+      await upd('subtx',t.id,{items,...(all?{checkN:n}:{}),...(t.defer?{charged:r2((+t.charged||0)+amt)}:{}),note:(t.note||'')+' · בדיקה #'+n+' · '+k.f.name});
+      const sb=t.defer&&amt>0&&S.subs.find(x=>x.id===t.subId);
+      if(sb){const cur=fin[sb.id]||{after:{balance:sb.balance||0,bonus:sb.bonus||0},spent:sb.spent||0};fin[sb.id]={after:payFrom(cur.after,amt),spent:r2(cur.spent+amt)}}}
+    for(const sid in fin)await upd('subs',sid,{balance:fin[sid].after.balance,bonus:fin[sid].after.bonus,spent:r2(fin[sid].spent)});
+    if(k.wd>0)await walletMove(CF.walletId,k.wd,'הוצאה מהקופה · בדיקה #'+n+' · '+k.f.name,{checkN:n});
+    const fid=k.f.id;CF=newCF();CF.fridgeId=fid;ls.set('draft',null);toast('בדיקה #'+n+' נשמרה');location.hash='home';render();
+  }catch(e){toast('השמירה נכשלה: '+(e.message||e));if(btn){btn.disabled=false;btn.textContent='שמירת הבדיקה'}}
+}
+
+/* --- stock --- */
+V.stock=()=>{const fr=S.fridges,ps=active(),c=calc();
+  return `<section class="band"><div class="wrap"><h1>מלאי</h1>
+  <p class="muted">${c.inv.u} יחידות · עלות ${ils(c.inv.c)} · שווי מכירה ${ils(c.inv.s)} · רווח צפוי ${ils(c.inv.s-c.inv.c)}</p>
+  <div class="bar-actions"><a class="btn pri" href="#xfer">העברת סחורה</a><button data-act="editprod">+ מוצר חדש</button><button data-act="addfridge">+ מקרר</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>מוצר</th><th class="n">מחסן</th>${fr.map(f=>`<th class="n">${esc(f.name)}</th>`).join('')}<th class="n">סה״כ</th><th class="n">עלות</th><th class="n">מחיר</th><th class="n">רווח ליח׳</th><th></th></tr></thead><tbody>
+  ${ps.map(p=>{const t=(p.wh||0)+fq(p.id),low=t===0||(p.min>0&&t<p.min);return `<tr><td>${esc(p.name)}${low?' <span class="tag">לקנות</span>':''}</td><td class="n">${p.wh||0}</td>${fr.map(f=>`<td class="n">${(f.stock||{})[p.id]||0}</td>`).join('')}<td class="n"><b>${t}</b></td><td class="n">${ils(p.cost)}</td><td class="n">${ils(p.price)}</td><td class="n">${ils(p.price-p.cost)}</td><td><button class="sm" data-act="editprod" data-id="${esc(p.id)}">עריכה</button></td></tr>`}).join('')}
+  </tbody></table></div>
+  ${S.products.some(p=>p.active===false)?`<p class="muted">מוצרים מוסתרים: ${S.products.filter(p=>p.active===false).map(p=>`<button class="sm" data-act="editprod" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join(' ')}</p>`:''}
+  </div></section>`};
+
+/* --- stock reconciliation --- */
+V.recon=()=>{
+  const now=p=>(p.wh||0)+fq(p.id),add=(o,k,v)=>{o[k]=(o[k]||0)+v};
+  const bought={},fixd={};for(const pu of S.purchases)for(const i of pu.items||[])add(bought,i.pid,+i.qty||0);
+  for(const x of S.stk)add(fixd,x.pid,x.kind==='loss'?-(+x.qty||0):(+x.qty||0));const lossU=S.stk.filter(x=>x.kind==='loss').reduce((s,x)=>s+(+x.qty||0),0);
+  const rows=S.products.map(p=>({p,b:bought[p.id]||0,n:now(p)})).filter(r=>r.b||r.n).map(r=>({...r,out:r.b-r.n+(fixd[r.p.id]||0)})).sort((a,b)=>b.out*b.p.price-a.out*a.p.price);
+  const outVal=rows.reduce((s,r)=>s+Math.max(0,r.out)*r.p.price,0),outCost=rows.reduce((s,r)=>s+Math.max(0,r.out)*r.p.cost,0),rev=sum(S.checks,'rev'),cost=sum(S.checks,'cost'),miss=outVal-rev;
+  const over=rows.filter(r=>r.out<0);
+  const bl=S.baseline.find(b=>b.id==='main');let part2='';
+  if(!bl)part2=`<div class="empty">עוד לא נקבעה נקודת התחלה.<br><button class="pri" data-act="setbase" style="margin-top:10px">קביעת נקודת התחלה מהמלאי הנוכחי</button></div>`;
+  else{const since=bl.date,ba={},sold={};
+    for(const pu of S.purchases)if((pu.date||'')>since)for(const i of pu.items||[])add(ba,i.pid,+i.qty||0);
+    const after=S.checks.filter(c=>(c.date||'')>since),noItems=after.filter(c=>!c.cashOnly&&!(c.items||[]).length);
+    for(const c of after)for(const it of c.items||[])add(sold,it.pid,+it.sold||0);
+    const fx={};for(const x of S.stk)if((x.date||'')>since)add(fx,x.pid,x.kind==='loss'?-(+x.qty||0):(+x.qty||0));
+    const r2s=S.products.filter(p=>bl.stock[p.id]!=null||ba[p.id]||now(p)).map(p=>{const st=bl.stock[p.id]||0,exp=st+(ba[p.id]||0)-(sold[p.id]||0)+(fx[p.id]||0),n=now(p);return {p,st,b:ba[p.id]||0,s:sold[p.id]||0,exp,n,d:n-exp}}).sort((a,b)=>a.d*a.p.price-b.d*b.p.price);
+    const lost=r2s.filter(r=>r.d<0).reduce((s,r)=>s-r.d*r.p.price,0);
+    part2=`<p class="muted">מאז ${fdate(since)} (${esc(bl.note||'')}): ${after.length} בדיקות, מתוכן ${after.filter(c=>c.cashOnly).length} של קופה בלבד.${noItems.length?` <span class="neg">${noItems.length} בדיקות בלי ספירת מוצרים לא נכללות.</span>`:''}</p>
+    ${lost>0.009?`<ul class="alerts" style="margin-bottom:14px"><li class="bad"><span class="tag">חסר</span><span class="t">מאז נקודת ההתחלה חסרה סחורה בשווי ${ils(lost)} (מחיר מכירה) שלא נמכרה בבדיקות</span></li></ul>`:''}
+    <div class="scroll"><table class="stack"><thead><tr><th>מוצר</th><th class="n">בהתחלה</th><th class="n">+ נקנה</th><th class="n">− נמכר בבדיקות</th><th class="n">= צריך להיות</th><th class="n">יש</th><th class="n">הפרש</th></tr></thead><tbody>
+    ${r2s.map(r=>`<tr><td>${esc(r.p.name)}</td><td class="n">${r.st}</td><td class="n">${r.b}</td><td class="n">${r.s}</td><td class="n">${r.exp}</td><td class="n">${r.n}</td><td class="n ${r.d<0?'neg':r.d>0?'pos':''}">${r.d===0?'✓':(r.d>0?'+':'')+r.d}</td></tr>`).join('')}
+    </tbody></table></div><p class="how">"יש" = מחסן + מקררים כפי שרשומים עכשיו. הפרש שלילי = סחורה שיצאה בלי להירשם כמכירה. הפרש חיובי = יש יותר ממה שצריך (למשל קנייה שלא נרשמה).</p>
+    <div class="bar-actions"><button data-act="setbase">קביעת נקודת התחלה חדשה (אחרי ספירת מחסן)</button></div>`}
+  return `<section class="band"><div class="wrap"><h1>התאמת מלאי</h1>
+  <h2>מאז כל הקניות</h2>
+  <div class="grid2"><div class="receipt">
+   <div class="row"><span>יצא מהמלאי, לפי מחיר מכירה</span><span>${ils(outVal)}</span></div>
+   <div class="row"><span>− הכנסות שנרשמו בבדיקות</span><span>${ils(rev)}</span></div>
+   <div class="row tot"><span>${miss>0?'סחורה שיצאה בלי להירשם':'נרשם יותר ממה שיצא'}</span><span class="${miss>0.009?'neg':''}">${ils(Math.abs(miss))}</span></div>
+   <p class="how">בעלות: יצא ${ils(outCost)}, נרשם בבדיקות ${ils(cost)}. "יצא" = נקנה פחות מה שיש עכשיו${lossU?`, בלי ${lossU} יח׳ שנזרקו בביטולים ובתוספת מה שהוחזר למלאי בביטולים`:''}.</p></div>
+  <div>${over.length?`<ul class="alerts"><li class="bad"><span class="tag">סתירה</span><span class="t">יש יותר ממה שנקנה: ${over.map(r=>esc(r.p.name)+' ('+(-r.out)+')').join(' · ')}. כנראה קנייה שלא נרשמה.</span></li></ul>`:'<div class="empty">אין מוצר שיש ממנו יותר ממה שנקנה.</div>'}</div></div>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>מוצר</th><th class="n">נקנה</th><th class="n">יש עכשיו</th><th class="n">יצא</th><th class="n">שווי מכירה</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(r.p.name)}</td><td class="n">${r.b}</td><td class="n">${r.n}</td><td class="n ${r.out<0?'neg':''}">${r.out}</td><td class="n">${ils(Math.max(0,r.out)*r.p.price)}</td></tr>`).join('')}
+  </tbody></table></div>
+  <h2 style="margin-top:30px">לפי מוצר, מנקודת ההתחלה</h2>${part2}</div></section>`};
+
+/* --- purchases --- */
+let BL=[{pid:'',qty:'',unit:''}];
+V.buy=()=>{const ps=active(),c=calc();const tot=BL.reduce((s,l)=>s+num(l.qty)*num(l.unit),0);
+  return `<section class="band"><div class="wrap"><h1>קניות</h1><p class="muted">חוב פתוח לספקים: <b>${ils(c.debt)}</b></p>
+  <h2>קנייה חדשה</h2><div class="form"><label>ספק<input id="b-sup" list="sups" value="${esc(ls.get('sup',''))}"></label><datalist id="sups">${[...new Set(S.purchases.map(p=>p.supplier))].map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
+  ${BL.map((l,i)=>`<div class="form"><label>מוצר<select data-bl="${i}" data-f="pid"><option value="">בחירה…</option>${ps.map(p=>`<option value="${esc(p.id)}"${p.id===l.pid?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label><label>כמות (יח׳)<input inputmode="decimal" data-bl="${i}" data-f="qty" value="${esc(l.qty)}"></label><label>עלות ליחידה<input inputmode="decimal" data-bl="${i}" data-f="unit" value="${esc(l.unit)}"></label></div>`).join('')}
+  <div class="bar-actions"><button data-act="bladd">+ שורה</button><button class="pri" data-act="blsave">שמירת קנייה · ${ils(tot)}</button></div>
+  <p class="how">הכמות נכנסת למחסן. עלות המוצר מתעדכנת לממוצע משוקלל של המלאי הקיים והקנייה.</p>
+  <h2 style="margin-top:26px">היסטוריה</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>תאריך</th><th>ספק</th><th>פריטים</th><th class="n">סכום</th><th class="n">שולם</th><th></th></tr></thead><tbody>
+  ${byDate(S.purchases).map(p=>{const open=(p.total||0)-(p.paid||0);return `<tr><td>${fdate(p.date)}</td><td>${esc(p.supplier)}</td><td>${(p.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</td><td class="n">${ils(p.total)}</td><td class="n ${open>0.009?'neg':'pos'}">${open>0.009?ils(p.paid||0):'שולם'}</td><td>${open>0.009?`<button class="sm" data-act="pay" data-id="${esc(p.id)}">תשלום</button>`:''}</td></tr>`}).join('')}
+  </tbody></table></div></div></section>`};
+
+/* --- subscribers --- */
+let MJ={dir:'in',bonusEdited:false,confirm:false};
+/* deposit bonus tiers: editable from the subscribers page, used only to pre-fill the bonus of a deposit */
+const BONUS_DEF=[{from:100,bonus:10},{from:200,bonus:25}];
+const bonusTiers=()=>{const d=S.settings.find(x=>x.id==='bonus');const t=d&&Array.isArray(d.tiers)?d.tiers:BONUS_DEF;return t.filter(x=>num(x.from)>0).map(x=>({from:num(x.from),bonus:Math.max(0,num(x.bonus))})).sort((a,b)=>a.from-b.from)};
+const bonusFor=a=>{let b=0;for(const t of bonusTiers())if(a>=t.from)b=t.bonus;return b};
+const bonusHint=()=>bonusTiers().map(t=>`${ils(t.from)} ← ${ils(t.bonus)}`).join(' · ')||'אין בונוסים מוגדרים';
+function mjSub(){const sid=($('#dlgf [name=sid]')||{}).value;return S.subs.find(x=>x.id===sid)}
+function mjCalc(v){const s=mjSub(),a=r2(num(v?v.amt:($('#mj-amt')||{}).value)),raw=(v?v.amt:($('#mj-amt')||{}).value);
+  if(!s)return {s};const cur=tot(s);
+  if(MJ.dir==='set'){if(raw===''||raw==null)return {s,cur};const d=r2(a-cur);return {s,cur,target:a,diff:d,after:a}}
+  if(!(a>0))return {s,cur};
+  if(MJ.dir==='in'){const b=r2(Math.max(0,num(v?v.bonus:($('#mj-bonus')||{}).value)));return {s,cur,a,b,after:r2(cur+a+b)}}
+  return {s,cur,a,after:r2(cur-a)}}
+function mjLive(){if(!$('#mj-dir'))return;const s=mjSub(),bi=$('#mj-bonus'),h=$('#mj-h'),cur=$('#mj-cur');
+  if(bi&&!MJ.bonusEdited)bi.value=bonusFor(num(($('#mj-amt')||{}).value));if(h)h.hidden=!s;if(cur&&s)cur.textContent=ils(tot(s));
+  const af=$('#mj-after'),k=mjCalc();if(!af)return;if(!s||k.after==null){af.hidden=true;return}af.hidden=false;
+  if(MJ.dir==='set'){af.className='mjafter '+(k.diff>0?'in':k.diff<0?'out':'');af.innerHTML=k.diff===0?'<span>זו בדיוק היתרה הנוכחית. אין מה לשנות.</span>':`<span>המערכת ${k.diff>0?'תוסיף':'תוריד'}</span><b class="${k.diff>0?'pos':'neg'}">${ils(Math.abs(k.diff))}</b><small>${ils(k.cur)} ← ${ils(k.target)}</small>`;return}
+  af.className='mjafter '+(MJ.dir==='in'?'in':'out');
+  af.innerHTML=`<span>יתרה אחרי</span><b class="${k.after<0?'neg':''}">${ils(k.after)}</b><small>${MJ.dir==='in'?'+'+ils(k.a)+(k.b>0?' ו־'+ils(k.b)+' בונוס':''):'−'+ils(k.a)}</small>`}
+/* checks before the confirm step; returns an error text or '' */
+function mjCheck(v){const k=mjCalc(v);if(!k.s)return 'בחרו מנוי';
+  if(MJ.dir==='set'){if(k.target==null||!isFinite(k.target))return 'כתבו מה היתרה הנכונה עכשיו';if(k.diff===0)return 'זו כבר היתרה של המנוי. אין מה לשנות.';return ''}
+  if(!(k.a>0))return 'כתבו סכום';
+  if(MJ.dir==='out'){if(!(v.note||'').trim())return 'במשיכה צריך לכתוב סיבה';if(v.owid&&k.a>(k.s.balance||0)+0.009)return 'אפשר להחזיר במזומן עד '+ils(Math.max(0,k.s.balance||0))+', כי הבונוס אינו כסף ששולם'}
+  return ''}
+function mjSummary(v){const k=mjCalc(v),nm=esc(k.s.name),W_=id=>esc((W(id)||{}).name||'');
+  const line=MJ.dir==='in'?`להפקיד <b>${ils(k.a)}</b> ל${nm}`+(k.b>0?` ועוד <b>${ils(k.b)}</b> בונוס`:'')+(v.wid?` · הכסף נכנס לארנק ${W_(v.wid)}`:'')
+    :MJ.dir==='out'?`להוריד <b>${ils(k.a)}</b> מ${nm}`+(v.owid?` · ${ils(k.a)} יוצאים במזומן מהארנק ${W_(v.owid)}`:' · בלי החזר במזומן')
+    :`לקבוע ל${nm} יתרה של <b>${ils(k.target)}</b> · המערכת ${k.diff>0?'תוסיף':'תוריד'} <b>${ils(Math.abs(k.diff))}</b>`;
+  return `<div class="mjconf ${MJ.dir}"><p class="mjq1">לאשר את הפעולה?</p><p>${line}</p>${(v.note||'').trim()?`<p class="muted">הערה: ${esc(v.note.trim())}</p>`:''}<div class="mjbig"><span>${ils(k.cur)}</span>←<b class="${k.after<0?'neg':''}">${ils(k.after)}</b></div></div>`}
+async function mjRun(v){const k=mjCalc(v),s=k.s,by=BY,note=(v.note||'').trim();
+  if(MJ.dir==='in'){const a=k.a,b=k.b;
+    await upd('subs',s.id,{balance:r2((s.balance||0)+a),bonus:r2((s.bonus||0)+b),paid:r2((s.paid||0)+a)});
+    await put('subtx',{id:uid(),date:nowIso(),subId:s.id,name:s.name,type:'deposit',amount:a,note,by});if(b>0)await put('subtx',{id:uid(),date:nowIso(),subId:s.id,name:s.name,type:'bonus',amount:b,note:'בונוס על הפקדה',by});
+    if(v.wid)await walletMove(v.wid,a,'הפקדת מנוי · '+s.name);toast(`הופקדו ${ils(a)}${b>0?' + '+ils(b)+' בונוס':''} ל${s.name} · יתרה ${ils(tot(S.subs.find(x=>x.id===s.id)))}`);return}
+  if(MJ.dir==='out'){const a=k.a;let after;if(v.owid)after={balance:r2(s.balance-a),bonus:s.bonus||0};else after=payFrom({balance:s.balance||0,bonus:s.bonus||0},a);
+    await upd('subs',s.id,{balance:r2(after.balance),bonus:r2(after.bonus),...(v.owid?{paid:r2((s.paid||0)-a)}:{})});
+    await put('subtx',{id:uid(),date:nowIso(),subId:s.id,name:s.name,type:'withdraw',amount:a,note:note+(v.owid?' · הוחזר במזומן':''),by});
+    if(v.owid)await walletMove(v.owid,-a,'החזר למנוי · '+s.name);toast(`ירדו ${ils(a)} מ${s.name} · יתרה ${ils(tot(S.subs.find(x=>x.id===s.id)))}`);return}
+  /* set: a correction, not money that moved; no wallet, no bonus, "paid" untouched */
+  const d=k.diff,after=d>0?{balance:r2((s.balance||0)+d),bonus:s.bonus||0}:payFrom({balance:s.balance||0,bonus:s.bonus||0},-d);
+  await upd('subs',s.id,{balance:r2(after.balance),bonus:r2(after.bonus)});
+  await put('subtx',{id:uid(),date:nowIso(),subId:s.id,name:s.name,type:'adjust',dir:d>0?'up':'down',amount:Math.abs(d),note:`תיקון יתרה: ${ils(k.cur)} ← ${ils(k.target)}`+(note?' · '+note:''),by});
+  toast(`היתרה של ${s.name} עכשיו ${ils(tot(S.subs.find(x=>x.id===s.id)))}`)}
+/* cancel a purchase and give the money back to the member's balance (here and on the site) */
+const refLeft=t=>r2((+t.amount||0)-(+t.refunded||0));
+const canRefund=t=>t.type==='purchase'&&!t.cancelled&&refLeft(t)>0.004;
+function refundAsk(id){const t=S.subtx.find(x=>x.id===id);if(!t||!canRefund(t))return toast('אין מה להחזיר על התנועה הזו');
+  if(t.src==='shop'&&!shopLocked(t)&&!(+t.refunded))return A.shopdel(id);
+  const left=refLeft(t),what=(t.items||[]).map(i=>esc(i.name)+' ×'+(+i.qty||0)).join(', ')||esc(t.note||'');
+  dlg('ביטול קנייה והחזרת כסף',`<p><b>${esc(t.name)}</b> · ${fdate(t.date)} · ${what} · ${ils(t.amount)}</p>
+    <p class="muted">הכסף חוזר ליתרה של המנוי, כאן ובאתר, ויופיע לו כ"החזר כסף". ${t.checkN!=null||shopLocked(t)?'הקנייה כבר נכללה בבדיקה, ולכן המלאי והבדיקה לא משתנים. ':''}${+t.refunded?'כבר הוחזרו '+ils(t.refunded)+'. ':''}אפשר להחזיר גם רק חלק.</p>
+    <div class="form">${fld('a','כמה להחזיר (עד '+ils(left)+')',left,'number','min="0.01" max="'+left+'" required')}${fld('note','סיבה','','text','required placeholder="למשל: המוצר היה פגום"')}</div>
+    ${stockRows(t)?`<h3 style="margin:14px 0 4px">מה חוזר למלאי?</h3><p class="muted" style="margin:0 0 8px">0 = לא חוזר (נאכל, נזרק). מה שחוזר נוסף למקום שתבחרו.</p><div class="form">${stockRows(t)}${sel('loc','לאן הוא חוזר',locOpts((S.fridges.find(f=>f.isDefault)||{}).id||'wh'))}</div>`:''}
+    ${hasKitchen(t)?'<label class="check"><input type="checkbox" name="keeppay" checked> הטבח מקבל את התשלום על ההזמנה<small>להוריד את הסימון אם גם הטבח לא אמור לקבל עליה כסף</small></label>':''}`,
+    async v=>{const a=r2(num(v.a)),note=(v.note||'').trim();if(!(a>0)||a>left+0.004)throw new Error('אפשר להחזיר עד '+ils(left));if(!note)throw new Error('כתבו סיבה');
+      const back=stockTaken(t,v),nb=Object.values(back).reduce((x,y)=>x+y,0),loc=v.loc||'wh',keepPay=hasKitchen(t)?!!v.keeppay:undefined;
+      const s=S.subs.find(x=>x.id===t.subId);
+      askSure('לאשר את ההחזר?',`<p>יחזרו <b>${ils(a)}</b> ליתרה של ${esc(t.name)}, כאן ובאתר.</p><p class="muted">סיבה: ${esc(note)}</p>${nb?`<p>חוזרים למלאי (${esc(loc==='wh'?'מחסן':(F(loc)||{}).name||'')}): ${Object.entries(back).filter(([,q])=>q>0).map(([pid,q])=>esc(P(pid).name)+' ×'+q).join(', ')}</p>`:stockRows(t)?'<p>שום דבר לא חוזר למלאי.</p>':''}${keepPay===false?'<p><b>גם התשלום לטבח על ההזמנה מבוטל.</b></p>':''}${s?`<div class="mjbig"><span>${ils(tot(s))}</span>←<b>${ils(tot(s)+a)}</b></div>`:''}`,async()=>{await refundRun(t.id,a,note,{back,loc,keepPay})},'כן, להחזיר')},'המשך')}
+/* stock moved by a cancellation: "back" = returned to a place, "loss" = thrown away (taken off a place) */
+async function stockFix(m,loc,kind,t){for(const [pid,q0] of Object.entries(m||{})){let q=Math.max(0,Math.round(num(q0)));const p=P(pid);if(!q||!p)continue;
+    if(kind==='loss'){const have=locQty(loc,pid);q=Math.min(q,Math.max(0,have));if(!q)continue;await locAdd(loc,pid,-q)}else await locAdd(loc,pid,q);
+    await put('stk',{id:uid(),date:nowIso(),pid,name:p.name,qty:q,kind,loc,locName:loc==='wh'?'מחסן':(F(loc)||{}).name||'',ref:t?t.id:'',who:t?t.name:'',by:BY||''})}}
+const hasKitchen=t=>t&&t.src==='shop'&&!!t.orderId&&(t.items||[]).some(i=>i.auto);
+const stockRows=(t,def)=>(t.items||[]).filter(i=>i.pid&&P(i.pid)&&(+i.qty||0)>0).map(i=>fld('sq_'+i.pid,i.name+` (מתוך ${+i.qty})`,def==='all'?+i.qty:0,'number',`min="0" max="${+i.qty}" step="1"`)).join('');
+const stockTaken=(t,v)=>{const m={};for(const i of t.items||[])if(i.pid&&v['sq_'+i.pid]!=null)m[i.pid]=Math.max(0,Math.min(+i.qty||0,Math.round(num(v['sq_'+i.pid]))));return m};
+async function refundRun(id,a,note,opt={}){const t=S.subtx.find(x=>x.id===id),s=t&&S.subs.find(x=>x.id===t.subId);if(!t||!s)throw new Error('המנוי לא נמצא');
+  if(a>refLeft(t)+0.004)throw new Error('כבר הוחזר כסף על הקנייה הזו');
+  await upd('subtx',t.id,{refunded:r2((+t.refunded||0)+a)});
+  await upd('subs',s.id,{balance:r2((s.balance||0)+a),spent:r2(Math.max(0,(s.spent||0)-a))});
+  await put('subtx',{id:uid(),date:nowIso(),subId:s.id,name:s.name,type:'refund',refOf:t.id,amount:a,note:'החזר על קנייה מ-'+fdate(t.date)+' · '+note,by:BY});
+  if(opt.back)await stockFix(opt.back,opt.loc,'back',t);
+  if(hasKitchen(t)&&opt.keepPay===false){try{await within(sbCall('mgr_ticket_pay',{p_order:String(t.orderId),p_keep:false}),20000)}catch(e){toast('הכסף הוחזר, אבל ביטול התשלום לטבח נכשל: '+(e.message||e))}}
+  toast(`הוחזרו ${ils(a)} ל${s.name} · יתרה ${ils(tot(S.subs.find(x=>x.id===s.id)))}`);if(s.shopId)shopSoon()}
+/* a second "are you sure?" before any other change of money */
+function askSure(title,html,run,label='כן, לאשר'){dlg(title,`<div class="mjconf">${html}</div>`,run,label)}
+const tot=s=>r2((+s.balance||0)+(+s.bonus||0)),MINUS=t=>t.type==='purchase'||t.type==='withdraw'||(t.type==='adjust'&&t.dir==='down');
+const subOpts=(id,all)=>[...S.subs].filter(s=>all||s.active!==false||s.id===id).sort((a,b)=>a.name.localeCompare(b.name,'he')).map(s=>`<option value="${esc(s.id)}"${s.id===id?' selected':''}>${esc(s.name)} (${ils(tot(s))})</option>`).join('');
+const locOpts=sel=>`<option value="wh"${sel==='wh'?' selected':''}>מחסן</option>`+S.fridges.map(f=>`<option value="${esc(f.id)}"${f.id===sel?' selected':''}>${esc(f.name)}</option>`).join('');
+const locQty=(loc,pid)=>loc==='wh'?(P(pid)?.wh||0):((F(loc)?.stock||{})[pid]||0);
+async function locAdd(loc,pid,q){if(loc==='wh'){const p=P(pid);await upd('products',pid,{wh:r2((p.wh||0)+q)})}else{const f=F(loc),st={...(f.stock||{})};st[pid]=r2((st[pid]||0)+q);await upd('fridges',loc,{stock:st})}}
+V.subs=()=>{const c=calc();return `<section class="band"><div class="wrap"><h1>מנויים</h1>
+  <p class="muted">סך יתרות המנויים: ${ils(c.subBal+c.subBonus)}.</p>
+  <div class="bar-actions"><button class="pri" data-act="money">הפקדה / משיכה</button><button data-act="refundpick">החזר כסף על קנייה</button><button data-act="addsub">+ מנוי חדש</button><button data-act="bonusset">טבלת בונוסים</button><a class="btn" href="#print">דף מנויים להדפסה</a></div>
+  ${[...S.subs].sort((a,b)=>a.name.localeCompare(b.name,'he')).map(s=>{const tx=byDate(S.subtx.filter(t=>t.subId===s.id));return `<details class="subrow"><summary><span class="sn"><b>${esc(s.name)}</b>${s.active===false?' <span class="tag">מוסתר</span>':''}</span><b class="sb ${tot(s)<0?'neg':''}">${ils(tot(s))}${shopHeld(s)>0?`<small class="held"> · ${ils(shopHeld(s))} ממתינים לבדיקה</small>`:''}</b><button class="sm pri" data-act="money" data-id="${esc(s.id)}">הפקדה / משיכה</button></summary>
+  <div class="scroll"><table><tbody>${tx.map(t=>`<tr><td>${fdate(t.date)}</td><td>${t.type==='deposit'?'הפקדה':t.type==='bonus'?'בונוס':t.type==='withdraw'?'משיכה':t.type==='adjust'?'תיקון יתרה':t.type==='refund'?'החזר כסף':t.src==='shop'?(t.cancelled?'בוטלה':'קנייה באתר'+(t.defer&&(+t.charged||0)<(+t.amount||0)?' · ממתינה לבדיקה':'')):'קנייה'}</td><td>${esc(t.note||'')}${+t.refunded?` <span class="muted">(הוחזרו ${ils(t.refunded)})</span>`:''}</td><td class="n ${t.cancelled?'muted':MINUS(t)?'neg':'pos'}">${t.cancelled?ils(0):(MINUS(t)?'−':'+')+ils(t.amount)}</td><td>${canRefund(t)?`<button class="sm" data-act="refund" data-id="${esc(t.id)}">ביטול והחזר</button>`:''}</td></tr>`).join('')||'<tr><td class="muted">אין תנועות</td></tr>'}</tbody></table></div>
+  <div class="bar-actions"><button class="sm" data-act="editsub" data-id="${esc(s.id)}">עריכת מנוי</button></div></details>`}).join('')}
+  </div></section>`};
+
+/* --- cash & wallets --- */
+V.cash=()=>{const c=calc();return `<section class="band"><div class="wrap"><h1>קופה וארנקים</h1>
+  <div class="grid2"><div><div class="receipt">${S.wallets.map(w=>`<div class="row"><span>${esc(w.name)}</span><span>${ils(w.balance)}</span></div>`).join('')}${S.fridges.map(f=>`<div class="row sub"><span>מזומן ב${esc(f.name)}</span><span>${ils(f.cash)}</span></div>`).join('')}<div class="row tot"><span>סה״כ כסף</span><span>${ils(c.wallets+c.fcash)}</span></div></div>
+  <div class="bar-actions" style="margin-top:14px"><button class="pri" data-act="draw">משיכה מהעסק</button>${c.dw.open.length?'<button data-act="repay">החזר הלוואה</button>':''}<button data-act="wmove">תנועה ידנית</button><button data-act="addwallet">+ ארנק</button></div>
+  <h2 style="margin-top:22px">משיכות מהעסק</h2><div class="receipt draws"><div class="row"><span>רווחים שנמשכו (מתחילת הדרך)</span><b>${ils(c.dw.profit)}</b></div>
+  ${c.dw.open.map(([w,v])=>`<div class="row sub"><span>הלוואה פתוחה · ${esc(w)}</span><span>${ils(v)}</span></div>`).join('')}
+  <div class="row tot"><span>הלוואות שעוד לא הוחזרו</span><span>${ils(c.dw.loans)}</span></div></div>
+  <p class="how">משיכת רווחים מוציאה כסף מהעסק לתמיד. הלוואה יוצאת מהארנק אבל נשארת חלק מהשווי של הקיוסק עד שהיא מוחזרת.</p></div>
+  <div><h2>פער בקופה</h2><div class="receipt"><div class="row"><span>סכום הפערים בבדיקות</span><span>${ils(c.gapChecks)}</span></div><div class="row"><span>תיקונים ידניים</span><span>${ils(c.gapAdj)}</span></div>${c.pending.length?`<div class="row"><span>− ממתין לקיזוז (קופה בלבד)</span><span>${ils(c.pendingGap)}</span></div>`:''}<div class="row tot"><span>פער מצטבר</span><span class="${c.gap<0?'neg':''}">${ils(c.gap)}</span></div></div>
+  <p class="how">תיקון ידני מסביר פער (למשל הנחה שניתנה). סכום חיובי מכסה חוסר.</p>
+  <div class="bar-actions"><button data-act="addadj">+ תיקון פער</button></div>
+  ${byDate(S.adj).map(a=>`<div class="row sub"><span>${fdate(a.date)} · ${esc(a.reason)}</span><span>${ils(a.amount)}</span></div>`).join('')}</div></div>
+  <h2 style="margin-top:26px">תנועות בארנקים</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>תאריך</th><th>ארנק</th><th>תיאור</th><th class="n">סכום</th><th class="n">יתרה</th></tr></thead><tbody>
+  ${byDate(S.wtx).slice(0,80).map(t=>`<tr><td>${fdate(t.date)}</td><td>${esc(t.wallet)}</td><td>${esc(t.note)}</td><td class="n ${t.amount<0?'neg':'pos'}">${ils(t.amount)}</td><td class="n">${ils(t.balanceAfter)}</td></tr>`).join('')}
+  </tbody></table></div></div></section>`};
+
+/* ---------- dialogs ---------- */
+function dlg(title,body,ok,okLabel='שמירה'){const f=$('#dlgf');f.innerHTML=`<h2>${esc(title)}</h2>${body}<div class="acts"><button class="pri" value="ok">${esc(okLabel)}</button><button value="cancel" formnovalidate>ביטול</button></div>`;
+  const d=$('#dlg');d.showModal();f.onsubmit=async e=>{if(!e.submitter||e.submitter.value!=='ok')return;e.preventDefault();const v=Object.fromEntries(new FormData(f));d.close();try{await ok(v);render()}catch(err){toast('נכשל: '+(err.message||err))}}}
+const fld=(n,l,v='',t='text',x='')=>`<label>${esc(l)}<input name="${n}" type="${t}" value="${esc(v)}" ${t==='number'?'step="any" inputmode="decimal"':''} ${x}></label>`;
+const sel=(n,l,opts)=>`<label>${esc(l)}<select name="${n}">${opts}</select></label>`;
+const A={
+  fixcheck(id){const c=S.checks.find(c=>c.id===id);if(!c)return;
+    dlg('עריכת קופה · בדיקה #'+c.n,`<p class="muted">מזומן צפוי בבדיקה: ${ils(c.expected)}. הפער יחושב מחדש. אם תשנו את "לקחתי מהקופה", ההפרש יירשם בארנק שתבחרו.</p>${fld('counted','מזומן שנספר',c.counted,'number','required')}${fld('withdrawn','לקחתי מהקופה',c.withdrawn,'number','required')}${sel('wid','ארנק להפרש',wOpts())}${fld('reason','הסבר',c.reason||'')}`,
+    async v=>{const counted=num(v.counted),wd=num(v.withdrawn),left=r2(counted-wd),delta=r2(wd-(c.withdrawn||0));
+      await upd('checks',id,{counted:r2(counted),withdrawn:r2(wd),left,gap:r2(counted-(c.expected||0)),reason:v.reason});
+      if(Math.abs(delta)>0.009)await walletMove(v.wid,delta,'תיקון בדיקה #'+c.n,{checkN:c.n});
+      const latest=byDate(S.checks.filter(x=>x.fridgeId===c.fridgeId))[0];if(latest&&latest.id===id)await upd('fridges',c.fridgeId,{cash:left});toast('הבדיקה עודכנה')})},
+  editprod(id){const p=id?P(id):{name:'',cost:'',price:'',min:0,wh:0,cat:'שתייה',active:true};const isNew=!id;
+    dlg(isNew?'מוצר חדש':'עריכת מוצר',fld('name','שם',p.name,'text','required')+`<div class="form">${fld('cost','עלות ליח׳',p.cost,'number','required')}${fld('price','מחיר מכירה',p.price,'number','required')}${fld('min','מינימום במלאי',p.min||0,'number')}${fld('wh','כמות במחסן',p.wh||0,'number')}</div>`+`<div class="form">${S.fridges.map(f=>fld('f_'+f.id,'כמות ב'+f.name,(f.stock||{})[id]||0,'number')).join('')}</div>`+`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" style="width:auto;min-height:0" ${p.active!==false?'checked':''}> פעיל</label>`,
+    async v=>{const nid=id||uid();await put('products',{...p,id:nid,name:v.name.trim(),cost:num(v.cost),price:num(v.price),min:num(v.min),wh:num(v.wh),active:!!v.active});
+      for(const f of S.fridges){const q=num(v['f_'+f.id]);const cur=(f.stock||{})[nid];if(q!==(cur||0)||(cur==null&&q>0)){const st={...(f.stock||{})};st[nid]=q;await upd('fridges',f.id,{stock:st})}}toast('נשמר')})},
+  move(){dlg('העברה מהמחסן למקרר',sel('pid','מוצר',active().filter(p=>(p.wh||0)>0).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (במחסן ${p.wh})</option>`).join(''))+sel('fid','למקרר',S.fridges.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join(''))+fld('qty','כמות','','number','required min="1"'),
+    async v=>{const p=P(v.pid),f=F(v.fid),q=num(v.qty);if(!p||!f||q<=0)return;if(q>(p.wh||0))throw new Error('אין מספיק במחסן');await upd('products',p.id,{wh:r2(p.wh-q)});const st={...(f.stock||{})};st[p.id]=(st[p.id]||0)+q;await upd('fridges',f.id,{stock:st});toast('הועבר')},'העברה')},
+  xfer(){const fr=S.fridges;if(!fr.length)return toast('אין מקררים');dlg('העברת סחורה',sel('from','מאיפה',locOpts(fr[0].id))+sel('to','לאן',locOpts((fr[1]||{id:'wh'}).id))+sel('pid','מוצר',active().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''))+fld('qty','כמות','','number','required min="1"')+'<p class="muted">הכמות יורדת מהמקום הראשון ונוספת לשני. סך המלאי לא משתנה.</p>',
+    async v=>{const q=num(v.qty),p=P(v.pid);if(!p||q<=0)return;if(v.from===v.to)throw new Error('בחרו שני מקומות שונים');const have=locQty(v.from,p.id);if(q>have)throw new Error('יש שם רק '+have+' '+p.name);
+      await locAdd(v.from,p.id,-q);await locAdd(v.to,p.id,q);const nm=l=>l==='wh'?'המחסן':F(l).name;toast('הועברו '+q+' '+p.name+' מ'+nm(v.from)+' ל'+nm(v.to))},'העברה')},
+  addfridge(){dlg('מקרר חדש',fld('name','שם','','text','required')+fld('cash','מזומן בקופה כרגע',0,'number'),async v=>{await put('fridges',{id:uid(),name:v.name.trim(),cash:num(v.cash),stock:{},isDefault:!S.fridges.length})})},
+  pay(id){const p=S.purchases.find(x=>x.id===id);const open=r2(p.total-(p.paid||0));
+    dlg('תשלום לספק · '+p.supplier,fld('amt','סכום',open,'number','required')+sel('wid','מאיזה ארנק',wOpts()),async v=>{const a=num(v.amt);if(a<=0)return;await upd('purchases',id,{paid:r2((p.paid||0)+a),paidAt:nowIso()});await walletMove(v.wid,-a,'תשלום לספק · '+p.supplier);toast('נרשם תשלום')},'תשלום')},
+  money(id,el){const s0=S.subs.find(x=>x.id===id);MJ={dir:'in',bonusEdited:false,confirm:false};
+    dlg('יתרת מנוי',`<div id="mj-form" class="mjsec">${s0?`<input type="hidden" name="sid" value="${esc(s0.id)}"><div class="mjh"><b>${esc(s0.name)}</b><span>יתרה נוכחית <b id="mj-cur">${ils(tot(s0))}</b></span></div>`:sel('sid','מנוי',subOpts('')).replace('<select name="sid">','<select name="sid" id="mj-sid"><option value="">בחירת מנוי…</option>')+'<div class="mjh" id="mj-h" hidden><span>יתרה נוכחית <b id="mj-cur"></b></span></div>'}
+      <input type="hidden" name="dir" id="mj-dir" value="in">
+      <div class="mjseg"><button type="button" class="on" data-act="mjdir" data-id="in">+ הפקדה</button><button type="button" data-act="mjdir" data-id="out">− משיכה</button><button type="button" data-act="mjdir" data-id="set">= קביעת יתרה</button></div>
+      <label><span id="mj-amtl">סכום</span><input name="amt" id="mj-amt" type="number" step="any" inputmode="decimal" min="0.01" required placeholder="למשל 100" class="mjamt"></label>
+      <div class="mjq" id="mj-q">${[50,100,200].map(n=>`<button type="button" class="sm" data-act="mjq" data-id="${n}">₪${n}</button>`).join('')}</div>
+      <div id="mj-in" class="mjsec"><label>בונוס<input name="bonus" id="mj-bonus" type="number" step="any" inputmode="decimal" min="0" value="0"><small class="muted">לפי טבלת הבונוסים: ${esc(bonusHint())}. אפשר לשנות כאן לפעם הזו.</small></label>${sel('wid','הכסף נכנס לארנק',wOpts())}</div>
+      <div id="mj-out" class="mjsec" hidden>${sel('owid','הכסף הוחזר במזומן?','<option value="">לא, רק להוריד מהיתרה</option>'+S.wallets.map(w=>`<option value="${esc(w.id)}">כן, יצא מהארנק ${esc(w.name)}</option>`).join(''))}</div>
+      <label>הערה <span id="mj-noteh">(לא חובה)</span><input name="note" id="mj-note" placeholder="למשל: מזומן, ביט"></label>
+      <div class="mjafter" id="mj-after" hidden></div><p class="err" id="mj-err"></p></div><div id="mj-conf" hidden></div>`,async()=>{},'המשך');
+    const f=$('#dlgf'),d=$('#dlg');
+    f.onsubmit=async e=>{if(!e.submitter||e.submitter.value!=='ok')return;e.preventDefault();const v=Object.fromEntries(new FormData(f));
+      if(!MJ.confirm){const er=mjCheck(v);$('#mj-err').textContent=er;if(er)return;MJ.confirm=true;$('#mj-conf').innerHTML=mjSummary(v)+'<button type="button" class="mjback" data-act="mjback">→ חזרה לתיקון</button>';$('#mj-form').hidden=true;$('#mj-conf').hidden=false;e.submitter.textContent='כן, לאשר';return}
+      e.submitter.disabled=true;d.close();try{await mjRun(v);render()}catch(err){toast('נכשל: '+(err.message||err))}};
+    A.mjdir(el&&el.dataset.dir==='out'?'out':'in');setTimeout(()=>{const i=$('#mj-sid')||$('#mj-amt');if(i)i.focus()},50)},
+  mjback(){MJ.confirm=false;$('#mj-form').hidden=false;$('#mj-conf').hidden=true;$('#dlgf button[value=ok]').textContent='המשך'},
+  mjdir(d){MJ.dir=d;$('#mj-dir').value=d;for(const b of document.querySelectorAll('[data-act=mjdir]'))b.classList.toggle('on',b.dataset.id===d);
+    $('#mj-in').hidden=d!=='in';$('#mj-out').hidden=d!=='out';$('#mj-q').hidden=d==='set';
+    const amt=$('#mj-amt');$('#mj-amtl').textContent=d==='set'?'מה היתרה הנכונה עכשיו?':d==='out'?'כמה להוריד':'כמה להפקיד';if(d==='set'){amt.removeAttribute('min');amt.placeholder='היתרה הכוללת, למשל 85'}else{amt.min='0.01';amt.placeholder='למשל 100'}
+    $('#mj-noteh').textContent=d==='out'?'(חובה: למה מורידים)':d==='set'?'(מומלץ: למה מתקנים)':'(לא חובה)';$('#mj-note').placeholder=d==='in'?'למשל: מזומן, ביט':'למשל: טעות ברישום';$('#mj-err').textContent='';mjLive();amt.focus()},
+  mjq(n){const i=$('#mj-amt');i.value=n;mjLive();i.focus()},
+  bonusset(){const t=bonusTiers(),rows=[...t,{from:'',bonus:''},{from:'',bonus:''}];
+    dlg('טבלת בונוסים',`<p class="muted">כמה בונוס מקבל מנוי לפי סכום ההפקדה. הבונוס של המדרגה הגבוהה שהגיע אליה נכתב לבד בחלון ההפקדה, ואפשר לשנות אותו שם בכל פעם. שורה ריקה נמחקת.</p>
+      <div class="btiers"><b>מסכום הפקדה</b><b>בונוס</b>${rows.map((r,i)=>`<input name="f${i}" type="number" step="any" inputmode="decimal" min="0" value="${esc(r.from)}" placeholder="למשל 300"><input name="b${i}" type="number" step="any" inputmode="decimal" min="0" value="${esc(r.bonus)}" placeholder="למשל 40">`).join('')}</div>`,
+      async v=>{const tiers=rows.map((_,i)=>({from:num(v['f'+i]),bonus:num(v['b'+i])})).filter(x=>x.from>0).sort((a,b)=>a.from-b.from);await put('settings',{id:'bonus',tiers});toast('טבלת הבונוסים נשמרה')})},
+  editsub(id){const s=S.subs.find(x=>x.id===id);if(!s)return;dlg('עריכת מנוי',fld('name','שם',s.name,'text','required')+fld('email','מייל לחשבון באתר (לא חובה)',s.email||'','email','placeholder="name@gmail.com" dir="ltr"')+`<p class="muted">יתרה כוללת: ${ils(tot(s))}. לשינוי היתרה השתמשו ב"הפקדה" או ב"הורדת כסף", כדי שיישאר תיעוד.</p><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" style="width:auto;min-height:0" ${s.active!==false?'checked':''}> פעיל (מופיע בדף ההדפסה ובבחירת מנוי)</label>`,
+    async v=>{const name=v.name.trim();if(!name)return;if(S.subs.some(x=>x.id!==id&&x.name.trim()===name))throw new Error('כבר יש מנוי בשם הזה');await upd('subs',id,{name,active:!!v.active,email:(v.email||'').trim().toLowerCase()});shopSoon();toast('המנוי עודכן')})},
+  addsub(){dlg('מנוי חדש',fld('name','שם','','text','required')+fld('email','מייל לחשבון באתר (לא חובה)','','email','placeholder="name@gmail.com" dir="ltr"')+'<p class="muted">המנוי ייווצר גם באתר הקיוסק. מי שנרשם באתר עם המייל הזה יתחבר אליו לבד.</p>',
+    async v=>{const name=v.name.trim();if(S.subs.some(x=>x.name.trim()===name))throw new Error('כבר יש מנוי בשם הזה');await put('subs',{id:uid(),name,email:(v.email||'').trim().toLowerCase(),balance:0,bonus:0,paid:0,spent:0,shopId:''});shopSoon();toast('המנוי נוצר')})},
+  wmove(){dlg('תנועה ידנית בארנק',sel('wid','ארנק',wOpts())+fld('amt','סכום (שלילי = הוצאה)','','number','required')+fld('note','תיאור','','text','required'),async v=>{await walletMove(v.wid,num(v.amt),v.note);toast('נרשם')})},
+  draw(){if(!S.wallets.length)return toast('אין ארנקים');const names=drawsCalc().open.map(([w])=>w);
+    dlg('משיכה מהעסק',sel('kind','מה זה','<option value="profit">לקיחת רווחים (לא חוזר)</option><option value="loan">הלוואה (צריך להחזיר)</option>')+sel('wid','מאיזה ארנק',S.wallets.map(w=>`<option value="${esc(w.id)}">${esc(w.name)} (${ils(w.balance)})</option>`).join(''))+fld('amt','סכום','','number','required min="0.01"')+fld('who','למי (חובה בהלוואה)','','text','list="drawwho"')+`<datalist id="drawwho">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+fld('note','הערה',''),
+      async v=>{const a=r2(num(v.amt)),w=W(v.wid),who=(v.who||'').trim(),kind=v.kind==='loan'?'loan':'profit';if(!(a>0))throw new Error('סכום לא תקין');if(!w)throw new Error('בחרו ארנק');
+        if(a>(w.balance||0)+0.004)throw new Error(`בארנק ${w.name} יש רק ${ils(w.balance)}`);if(kind==='loan'&&!who)throw new Error('כתבו למי ההלוואה');
+        const note=(kind==='loan'?'הלוואה ל'+who:'משיכת רווחים'+(who?' · '+who:''))+(v.note?' · '+v.note.trim():'');
+        setTimeout(()=>askSure('לאשר את המשיכה?',`<p>יצאו <b>${ils(a)}</b> מהארנק ${esc(w.name)}: ${esc(note)}.</p><p class="muted">${kind==='loan'?'ההלוואה תירשם כחוב לעסק עד שתוחזר.':'הכסף יוצא מהעסק ולא חוזר.'}</p>`,async()=>{await walletMove(w.id,-a,note,{draw:kind,who});toast('נרשם')},'כן, למשוך'),0)},'המשך')},
+  repay(){const open=drawsCalc().open;if(!open.length)return toast('אין הלוואות פתוחות');
+    dlg('החזר הלוואה',sel('who','מי מחזיר',open.map(([w,v])=>`<option value="${esc(w)}">${esc(w)} (חייב ${ils(v)})</option>`).join(''))+sel('wid','לאיזה ארנק',wOpts())+fld('amt','סכום','','number','required min="0.01"')+fld('note','הערה',''),
+      async v=>{const a=r2(num(v.amt)),o=open.find(([w])=>w===v.who);if(!o)throw new Error('בחרו מי מחזיר');if(!(a>0))throw new Error('סכום לא תקין');if(a>o[1]+0.004)throw new Error(`${o[0]} חייב רק ${ils(o[1])}`);
+        await walletMove(v.wid,a,'החזר הלוואה · '+o[0]+(v.note?' · '+v.note.trim():''),{draw:'repay',who:o[0]});toast('ההחזר נרשם')},'רישום ההחזר')},
+  addwallet(){dlg('ארנק חדש',fld('name','שם','','text','required')+fld('bal','יתרת פתיחה',0,'number'),async v=>{await put('wallets',{id:uid(),name:v.name.trim(),balance:num(v.bal)})})},
+  addadj(){dlg('תיקון פער',fld('amt','סכום (חיובי מכסה חוסר)','','number','required')+fld('reason','סיבה','','text','required'),async v=>{await put('adj',{id:uid(),date:nowIso(),amount:num(v.amt),reason:v.reason})})},
+  setbase(){dlg('נקודת התחלה חדשה','<p class="muted">המלאי שרשום עכשיו (מחסן + מקררים) יישמר כנקודת ההתחלה של ההתאמה. כדאי לעשות את זה רק אחרי שספרתם את המחסן ועדכנתם אותו בעמוד המלאי.</p>'+fld('note','הערה','ספירת מחסן'),
+    async v=>{const st={};for(const p of S.products)st[p.id]=(p.wh||0)+fq(p.id);const cur=S.baseline.find(b=>b.id==='main');if(cur)await put('baseline',{id:'main',date:nowIso(),note:v.note,stock:st});else await put('baseline',{id:'main',date:nowIso(),note:v.note,stock:st});toast('נשמרה נקודת התחלה')},'שמירה')},
+  cffridge(id){if(id!==CF.fridgeId){CF=newCF();CF.fridgeId=id}saveDraft();render()},
+  cfgo(_,el){cfGo(+el.dataset.i)},
+  cfnext(){const k=cfCalc(),key=stepsOn()[CF.step][0],e=cfErr(key,k);if(e){$('#cf-err').textContent=e;return}cfGo(CF.step+1)},
+  cfprev(){cfGo(Math.max(0,CF.step-1))},
+  cfsame(){const k=cfCalc();for(const r of k.rows)if(r.counted==null)CF.counts[r.p.id]=String(r.prev);saveDraft();render()},
+  cfdec(id){const v=bump(CF.counts,id,-1,(F(CF.fridgeId).stock||{})[id]||0),i=$('[data-cnt="'+CSS.escape(id)+'"]');if(i)i.value=v;cfLive()},
+  cfinc(id){const v=bump(CF.counts,id,1,(F(CF.fridgeId).stock||{})[id]||0),i=$('[data-cnt="'+CSS.escape(id)+'"]');if(i)i.value=v;cfLive()},
+  rfdec(id){const v=bump(CF.refill,id,-1,0),i=$('[data-ref="'+CSS.escape(id)+'"]');if(i)i.value=v;cfLive()},
+  rfinc(id){const v=bump(CF.refill,id,1,0),i=$('[data-ref="'+CSS.escape(id)+'"]');if(i)i.value=v;cfLive()},
+  sbinc(id,el){const x=CF.subs[+el.dataset.i];x.items[id]=(x.items[id]||0)+1;saveDraft();render()},
+  sbdec(id,el){const x=CF.subs[+el.dataset.i];x.items[id]=Math.max(0,(x.items[id]||0)-1);if(!x.items[id])delete x.items[id];saveDraft();render()},
+  cfbills(id){CF.useBills=id==='1';saveDraft();render()},
+  cfleave(){const k=cfCalc();CF.withdraw=String(r2(Math.max(0,k.counted-k.prevCash)));saveDraft();render()},
+  cfaddsub(){if(!S.subs.length)return toast('אין מנויים');CF.subs.push({sid:'',items:{}});saveDraft();render()},
+  sbmode(id,el){const x=CF.subs[+el.dataset.i];const f=id==='1';if(f&&!x.free&&!x.amount&&itemsAmt(x))x.amount=String(itemsAmt(x));x.free=f;saveDraft();render()},
+  cfdelsub(_,el){CF.subs.splice(+el.dataset.i,1);saveDraft();render()},
+  cfreset(){CF=newCF();ls.set('draft',null);render();scrollTo(0,0)},
+  cfsave(){cfSave()},
+  resync(){netErr='';flush()},
+  install(){deskInstall()},
+  bladd(){BL.push({pid:'',qty:'',unit:''});render()},
+  async blsave(){const lines=BL.filter(l=>l.pid&&num(l.qty)>0);if(!lines.length)return toast('הוסיפו לפחות מוצר אחד');const sup=($('#b-sup').value||'ספק כללי').trim();ls.set('sup',sup);
+    const items=lines.map(l=>{const p=P(l.pid);return {pid:p.id,name:p.name,qty:num(l.qty),unit:num(l.unit)}}),total=r2(items.reduce((s,i)=>s+i.qty*i.unit,0));
+    try{await put('purchases',{id:uid(),date:nowIso(),supplier:sup,items,total,paid:0});
+      for(const i of items){const p=P(i.pid),have=(p.wh||0)+fq(p.id),cost=have+i.qty>0?(have*p.cost+i.qty*i.unit)/(have+i.qty):i.unit;await upd('products',p.id,{wh:r2((p.wh||0)+i.qty),cost:Math.round(cost*1000)/1000})}
+      BL=[{pid:'',qty:'',unit:''}];toast('הקנייה נשמרה');render()}catch(e){toast('נכשל: '+(e.message||e))}}
+};
+
+/* ---------- link to the shop site: Supabase, through the viewer's own Supabase connector (no key in this page) ---------- */
+const SHOP={fix:[],proj:'myvkbzurhxpqrmmrijmf',mcp:null,state:'wait',err:'',busy:false,at:ls.get('shop.at',''),P:ls.get('shop.p',[]),M:ls.get('shop.m',[]),unlink:ls.get('shop.unlink',[]),t:0,started:false};
+/* a shop purchase waits item by item: each item is settled by the check of the fridge it was taken from */
+const shopItems=()=>S.subtx.filter(t=>t.src==='shop'&&!t.cancelled&&t.checkN==null).flatMap(t=>(t.items||[]).map((i,ix)=>({t,i,ix,key:t.id+':'+ix})).filter(x=>x.i.chk==null&&!x.i.auto&&(+x.i.qty||0)>0));
+/* a site purchase made after the balance link ("defer") is charged only when a check settles it; until then it is held */
+const shopHeld=s=>r2(S.subtx.filter(t=>t.subId===s.id&&t.src==='shop'&&t.defer&&!t.cancelled).reduce((x,t)=>x+Math.max(0,(+t.amount||0)-(+t.charged||0)),0));
+const avail=s=>r2(tot(s)-shopHeld(s));
+const shopPend=()=>[...new Set(shopItems().map(x=>x.t))];
+const shopQty=pid=>shopItems().reduce((s,x)=>s+(x.i.pid===pid?(+x.i.qty||0):0),0);
+const shopLocked=t=>t.checkN!=null||(t.items||[]).some(i=>i.chk!=null);
+const sqlJson=o=>'$k$'+JSON.stringify(o).replace(/\$/g,'\\u0024')+'$k$::jsonb';
+const sqlTxt=s=>'$k$'+String(s).replace(/\$/g,'')+'$k$';
+const localIso=s=>{const d=new Date(s);return isNaN(d)?nowIso():d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+function shopRows(x,d=0){if(d>5||x==null)return null;
+  if(typeof x==='string'){const w=x.trim();if(w[0]==='"'){try{return shopRows(JSON.parse(w),d+1)}catch(e){}}
+    const m=w.match(/<untrusted-data-[^>]*>([\s\S]*?)<\/untrusted-data/),s=(m?m[1]:w).trim();
+    try{return shopRows(JSON.parse(s),d+1)}catch(e){const a=s.indexOf('['),b=s.lastIndexOf(']');if(a>=0&&b>a){try{return shopRows(JSON.parse(s.slice(a,b+1)),d+1)}catch(e2){}}return null}}
+  if(Array.isArray(x))return x.length&&x[0]&&x[0].type==='text'&&'text' in x[0]?shopRows(x[0].text,d+1):x;
+  if(typeof x==='object')for(const k of ['result','rows','data','text','content']){if(x[k]!=null){const r=shopRows(x[k],d+1);if(r)return r}}
+  return null}
+const netFail=e=>!e||/fetch|network|timeout|Load failed/i.test(String(e.message||e));
+function shopStock(){const st={};for(const p of S.products)if(p.shopId)st[p.shopId]=Math.max(0,Math.floor((+p.wh||0)+fq(p.id)-shopQty(p.id)));return st}
+const nm=s=>String(s||'').replace(/^מיץ\s+/,'').replace(/[\s־-]+/g,' ').trim();
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+async function shopPair(col,list,shop,near){const taken=new Set(list.map(x=>x.shopId).filter(Boolean));
+  for(const pass of [0,1])for(const x of list){if(x.shopId!==undefined)continue;const n=nm(x.name);
+    const c=shop.filter(s=>!taken.has(s.id)&&(pass?near(n,nm(s.name)):nm(s.name)===n));if(c.length===1){taken.add(c[0].id);x.shopId=c[0].id;await upd(col,x.id,{shopId:c[0].id})}}}
+async function shopAutoLink(){
+  await shopPair('products',S.products.map(p=>({id:p.id,name:p.name,shopId:p.shopId})),SHOP.P,(a,b)=>a.length>2&&b.length>2&&(a.includes(b)||b.includes(a)));
+  await shopPair('subs',S.subs.map(s=>({id:s.id,name:s.name,shopId:s.shopId})),SHOP.M,(a,b)=>a.length>4&&lev(a,b)<=2)}
+async function shopImport(o){const id='shop-'+o.id;if(S.subtx.some(t=>t.id===id))return;
+  let s=S.subs.find(x=>x.shopId&&x.shopId===o.member_id);
+  if(!s){const ns={id:uid(),name:o.member_name||'מנוי מהאתר',balance:0,bonus:0,paid:0,spent:0,shopId:o.member_id||''};await put('subs',ns);s=S.subs.find(x=>x.id===ns.id)}
+  /* the site already took the purchase off the balance; the same amount comes off here now. The check only confirms the items. */
+  const items=(o.items||[]).map(i=>{const p=S.products.find(p=>p.shopId&&p.shopId===i.product_id);return {pid:p?p.id:'',spid:String(i.product_id||''),name:p?p.name:String(i.name||''),qty:+i.qty||0,price:+i.price||0,...(p?{}:{auto:true})}});
+  const a=r2(o.total);
+  await put('subtx',{id,date:localIso(o.created_at),subId:s.id,name:s.name,type:'purchase',src:'shop',orderId:String(o.id),amount:a,items,checkN:null,note:'קנייה באתר · '+items.map(i=>i.name+' ×'+i.qty).join(', '),by:'האתר'});
+  if(a>0){const after=payFrom(s,a);await upd('subs',s.id,{balance:after.balance,bonus:after.bonus,spent:r2((s.spent||0)+a)})}}
+/* what the site gets: members (name, active, email), and each money change made here once, as an amount to add or take off.
+   The balance itself is sent only once, in the "reset" that lines both sides up, and for a member the user chose to align. */
+const LEDGER_T={deposit:'deposit',bonus:'bonus',withdraw:'withdrawal',adjust:'adjustment',purchase:'fridge',refund:'refund'};
+const ledgerOf=t=>!t.pushed&&t.src!=='shop'&&LEDGER_T[t.type];
+function shopPayload(){const reset=!S.settings.some(x=>x.id==='delta');
+  /* a member new to the site starts there at 0 and gets its money changes like everyone else (a new member here starts at 0 too) */
+  const subs=S.subs.filter(x=>x.shopId!==undefined||SHOP.linked);
+  const members=subs.map(x=>({kid:x.id,sid:x.shopId||'',name:x.name,active:x.active!==false,email:x.email||'',...(reset?{balance:tot(x)}:{})}));
+  if(reset){/* everything done here so far is inside the balance sent now; held site purchases are taken off on both sides */
+    const inc=new Set(subs.map(x=>x.id)),settle={},held=[];for(const t of S.subtx)if(t.src==='shop'&&t.defer&&!t.cancelled&&t.orderId){const rest=r2((+t.amount||0)-(+t.charged||0));held.push([t,rest]);if(rest>0)settle[t.orderId]=rest}
+    return {reset,members,settle,held,ledger:[],done:S.subtx.filter(t=>ledgerOf(t)&&inc.has(t.subId)).map(t=>t.id)}}
+  const lt=S.subtx.filter(ledgerOf).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,100);
+  const ledger=lt.map(t=>{const neg=t.type==='purchase'||t.type==='withdraw'||(t.type==='adjust'&&t.dir==='down'),n=(t.note||'').trim();
+    return {id:t.id,kid:t.subId,amount:(neg?-1:1)*r2(+t.amount||0),type:LEDGER_T[t.type],at:t.date,
+      note:t.type==='deposit'?'הפקדה'+(n?' · '+n:''):t.type==='withdraw'?'משיכה'+(n?' · '+n:''):t.type==='purchase'?(t.items||[]).map(i=>i.name+' ×'+i.qty).join(', '):n||'עדכון יתרה'}});
+  const fix=SHOP.fix.map(kid=>S.subs.find(x=>x.id===kid)).filter(Boolean).map(x=>({kid:x.id,balance:tot(x)}));
+  return {reset,members,ledger,fix}}
+async function shopSync(){if(!SHOP.mcp||SHOP.busy||!MIGRATED()||COLS.some(c=>!loaded.has(c)))return;
+  if(navigator.onLine===false){SHOP.state='offline';shopUI();return}
+  SHOP.busy=true;shopUI();
+  try{if(!S.settings.some(x=>x.id==='link'))await put('settings',{id:'link',since:nowIso()});
+    /* the site keeps sending an order until it is listed here, so an answer lost on the way never loses a purchase */
+    const ack=byDate(S.subtx.filter(t=>t.src==='shop'&&t.orderId)).slice(0,300).map(t=>String(t.orderId));
+    const stock=shopStock(),unl=SHOP.unlink.filter(x=>!(x in stock)),pl=shopPayload(),r=await within(sbCall('mgr_sync',{p:{ack,stock,unlink:unl,members:pl.members,ledger:pl.ledger,reset:pl.reset,settle:pl.settle||{},fix:pl.fix||[]}}),30000);
+    if(!Array.isArray(r.orders))throw Object.assign(new Error('השרת החזיר תשובה לא צפויה'),{code:'parse'});
+    SHOP.unlink=SHOP.unlink.filter(x=>!unl.includes(x)&&!(x in stock));ls.set('shop.unlink',SHOP.unlink);
+    SHOP.P=Array.isArray(r.products)?r.products:[];SHOP.M=Array.isArray(r.members)?r.members:[];ls.set('shop.p',SHOP.P);ls.set('shop.m',SHOP.M);
+    for(const [kid,sid] of Object.entries(r.created||{})){const x=S.subs.find(y=>y.id===kid);if(x&&x.shopId!==sid)await upd('subs',kid,{shopId:sid})}
+    if(pl.reset&&r.reset){for(const id of pl.done)await upd('subtx',id,{pushed:1});
+      for(const [t,rest] of pl.held){if(rest>0){const x=S.subs.find(y=>y.id===t.subId);if(x){const after=payFrom(x,rest);await upd('subs',x.id,{balance:after.balance,bonus:after.bonus,spent:r2((x.spent||0)+rest)})}}
+        await upd('subtx',t.id,{defer:false,charged:r2(+t.amount||0)})}
+      await put('settings',{id:'delta',at:nowIso()})}
+    if(pl.fix&&pl.fix.length){SHOP.fix=SHOP.fix.filter(k=>!pl.fix.some(f=>f.kid===k));toast('היתרה באתר עודכנה')}
+    for(const id of Array.isArray(r.acked)?r.acked:[])if(S.subtx.some(t=>t.id===id&&!t.pushed))await upd('subtx',id,{pushed:1});
+    await shopAutoLink();SHOP.linked=true;
+    for(const o of r.orders)await shopImport(o);
+    SHOP.at=nowIso();ls.set('shop.at',SHOP.at);SHOP.state='on';SHOP.err='';
+    if(r.orders.length)toast(r.orders.length===1?'נכנסה קנייה חדשה מהאתר':`נכנסו ${r.orders.length} קניות מהאתר`);
+  }catch(e){SHOP.state=netFail(e)?'offline':'error';SHOP.err=String(e&&e.message||e)}
+  SHOP.busy=false;shopUI()}
+function shopSoon(){clearTimeout(SHOP.t);SHOP.t=setTimeout(shopSync,2500)}
+async function shopStart(){if(SHOP.started)return;SHOP.started=true;
+  SHOP.mcp=sb;
+  if(!SHOP.mcp){SHOP.state='nomcp';shopUI();return}
+  shopSync();setInterval(()=>{if(document.visibilityState==='visible')shopSync()},45000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')shopSoon()});addEventListener('online',shopSoon)}
+const SHOPMSG={wait:'מתחבר לאתר…',on:'',offline:'אין חיבור לשרת. הקניות מהאתר ייכנסו כשהחיבור יחזור.',
+  nomcp:'צריך להתחבר כדי לסנכרן עם האתר.',
+  server_not_connected:'צריך לחבר את Supabase ב-claude.ai: הגדרות ← Connectors ← Supabase. אחר כך לחצו "סנכרון עכשיו".',
+  needs_reauth:'החיבור ל-Supabase פג. חברו אותו מחדש ב-claude.ai: הגדרות ← Connectors.',
+  selection_required:'יש יותר מחיבור אחד בשם Supabase. בחרו אחד בהודעה של Claude.',
+  not_in_manifest:'לא אושרה לעמוד הזה גישה ל-Supabase. לחצו "סנכרון עכשיו" ואשרו.',approval_required:'צריך לאשר לעמוד גישה ל-Supabase. לחצו "סנכרון עכשיו" ואשרו.',
+  consent_required:'צריך לאשר לעמוד גישה ל-Supabase. לחצו "סנכרון עכשיו" ואשרו.',blocked_by_policy:'הפעולה הזו של Supabase לא זמינה לעמוד הזה.',held_export:'בעמוד הזה אי אפשר להשתמש בחיבורים.'};
+function shopMsg(){return SHOPMSG[SHOP.state]??('החיבור לאתר נכשל: '+SHOP.err)}
+function shopUI(){const el=$('#shopst');if(el)el.textContent=SHOP.busy?'מסנכרן…':shopMsg()||('מחובר · סונכרן '+(SHOP.at?fdate(SHOP.at)+' '+SHOP.at.slice(11):''));
+  if(view()==='shop'&&!$('#dlg').open&&!SHOP.busy)render()}
+async function shopEdit(t,items,opt={}){const tot=r2(items.reduce((s,i)=>s+i.qty*i.price,0)),cancel=tot<=0;
+  if(navigator.onLine===false)throw new Error('צריך אינטרנט כדי לשנות קנייה מהאתר');
+  try{await within(sbCall('mgr_order_edit',{p_order:String(t.orderId),p_items:items.map(i=>({product_id:i.spid,qty:i.qty})),p_note:cancel?'ביטול מניהול הקיוסק':'תיקון מניהול הקיוסק',p_keep_pay:!!opt.keepPay}),30000)}
+  catch(e){if(netFail(e))throw new Error('לא ברור אם השינוי נשמר באתר. לחצו "סנכרון עכשיו" ובדקו את ההזמנה בניהול באתר לפני שמנסים שוב.');throw e}
+  if(opt.loss)await stockFix(opt.loss,opt.loc,'loss',t);
+  const s=S.subs.find(x=>x.id===t.subId),keep=items.filter(i=>i.qty>0);
+  if(t.defer){const now=r2(keep.filter(i=>i.auto).reduce((x,i)=>x+i.qty*i.price,0)),back=r2((+t.charged||0)-now);
+    await upd('subtx',t.id,cancel?{cancelled:true,amount:0,was:t.amount,charged:0,note:'בוטלה · '+(t.note||'')}:{items:keep,amount:tot,charged:now,note:'קנייה באתר (תוקנה) · '+keep.map(i=>i.name+' ×'+i.qty).join(', ')});
+    if(s&&back)await upd('subs',s.id,{balance:r2((s.balance||0)+back),spent:r2((s.spent||0)-back)});
+    toast(cancel?'הקנייה בוטלה':'הקנייה עודכנה');shopSoon();return}
+  const diff=r2((t.amount||0)-tot);
+  await upd('subtx',t.id,cancel?{cancelled:true,amount:0,was:t.amount,note:'בוטלה · '+(t.note||'')}:{items:keep,amount:tot,note:'קנייה באתר (תוקנה) · '+keep.map(i=>i.name+' ×'+i.qty).join(', ')});
+  if(s&&diff)await upd('subs',s.id,{balance:r2((s.balance||0)+diff),spent:r2((s.spent||0)-diff)});
+  toast(cancel?'הקנייה בוטלה והכסף הוחזר':'הקנייה עודכנה');shopSoon()}
+V.shop=()=>{const pend=byDate(shopPend()),done=byDate(S.subtx.filter(t=>t.src==='shop'&&!pend.includes(t))).slice(0,60),pendAmt=r2(shopItems().reduce((s,x)=>s+x.i.qty*x.i.price,0));
+  const sp=id=>SHOP.P.find(x=>x.id===id),sm=id=>SHOP.M.find(x=>x.id===id),ok=SHOP.state==='on';
+  const row=(t,act)=>`<tr class="${t.cancelled?'cx':''}"><td>${fdate(t.date)} ${esc((t.date||'').slice(11))}</td><td>${esc(t.name)}</td><td>${(t.items||[]).map(i=>esc(i.name)+' ×'+(+i.qty||0)+(i.chk!=null&&t.checkN==null?' <span class="muted">(בדיקה #'+esc(i.chk)+')</span>':'')).join(', ')}</td><td class="n">${t.cancelled?'בוטלה':ils(t.amount)}</td><td>${act&&!shopLocked(t)?`<div class="bar-actions" style="margin:0"><button class="sm" data-act="shopedit" data-id="${esc(t.id)}">עריכה</button><button class="sm" data-act="shopdel" data-id="${esc(t.id)}">מחיקה</button></div>`:`${t.checkN!=null&&!t.cancelled?`<span class="muted">בדיקה #${esc(t.checkN)}</span> `:''}${canRefund(t)?`<button class="sm" data-act="refund" data-id="${esc(t.id)}">ביטול והחזר</button>`:+t.refunded?`<span class="muted">הוחזרו ${ils(t.refunded)}</span>`:''}`}</td></tr>`;
+  const head='<thead><tr><th>מתי</th><th>מנוי</th><th>מה</th><th class="n">סכום</th><th></th></tr></thead>';
+  return `<section class="band"><div class="wrap"><h1>קניות באתר</h1>
+  <div class="shopbar"><span id="shopst" class="${ok||SHOP.state==='wait'?'':'neg'}">${esc(SHOP.busy?'מסנכרן…':shopMsg()||('מחובר · סונכרן '+(SHOP.at?fdate(SHOP.at)+' '+SHOP.at.slice(11):'')))}</span><button class="sm" data-act="shopsync">סנכרון עכשיו</button></div>
+  <p class="muted">כל קנייה של מנוי באתר נכנסת לכאן לבד, יורדת מהיתרה שלו, ומחכה לבדיקת הבקרה הבאה, שם היא מופיעה בכרטיס משלה. המלאי שמוצג באתר מתעדכן מהמלאי כאן, פחות הקניות שעוד לא נבדקו. מוצר שנגמר אי אפשר לקנות באתר.</p>
+  <h2>ממתינות לבדיקה${pend.length?' · '+ils(pendAmt):''}</h2>
+  ${pend.length?`<div class="scroll"><table class="stack">${head}<tbody>${pend.map(t=>row(t,true)).join('')}</tbody></table></div>`:'<div class="empty">אין קניות מהאתר שממתינות לבדיקה.</div>'}
+  <p class="how">עריכה או מחיקה מעדכנות גם את האתר: הכסף חוזר ליתרה של המנוי שם, והמלאי חוזר. קנייה שכבר נכללה בבדיקה מבטלים עם "ביטול והחזר": הכסף חוזר ליתרה, כולו או חלק, והמלאי לא משתנה.</p>
+  <h2 style="margin-top:26px">מוצרים: מה מקושר למה</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>מוצר כאן</th><th>מוצר באתר</th><th class="n">יש כאן</th><th class="n">ממתין לבדיקה</th><th class="n">מוצג באתר</th></tr></thead><tbody>
+  ${[...S.products].sort((a,b)=>a.name.localeCompare(b.name,'he')).map(p=>{const s=sp(p.shopId);return `<tr><td>${esc(p.name)}${p.active===false?' <span class="muted">(מוסתר)</span>':''}</td><td><select data-linkp="${esc(p.id)}" aria-label="מוצר באתר עבור ${esc(p.name)}"><option value="">לא מקושר</option>${SHOP.P.map(x=>`<option value="${esc(x.id)}"${x.id===p.shopId?' selected':''}>${esc(x.name)}${x.active?'':' (מוסתר באתר)'}</option>`).join('')}</select></td><td class="n">${(+p.wh||0)+fq(p.id)}</td><td class="n">${shopQty(p.id)||''}</td><td class="n">${s?(s.stock<0?'ללא הגבלה':s.stock===0?'<span class="neg">אזל</span>':esc(s.stock)):'<span class="muted">—</span>'}</td></tr>`}).join('')}
+  </tbody></table></div>
+  ${SHOP.P.filter(x=>!S.products.some(p=>p.shopId===x.id)).length?`<p class="how">מוצרים באתר בלי קישור (נמכרים שם בלי הגבלת מלאי): ${SHOP.P.filter(x=>!S.products.some(p=>p.shopId===x.id)).map(x=>esc(x.name)).join(' · ')}</p>`:''}
+  <h2 style="margin-top:26px">מנויים: מה מקושר למה</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>מנוי כאן</th><th>מנוי באתר</th><th class="n">יתרה כאן</th><th class="n">יתרה באתר</th></tr></thead><tbody>
+  ${[...S.subs].sort((a,b)=>a.name.localeCompare(b.name,'he')).map(s=>{const m=sm(s.shopId);return `<tr><td>${esc(s.name)}</td><td><select data-links="${esc(s.id)}" aria-label="מנוי באתר עבור ${esc(s.name)}"><option value="">לא מקושר</option>${SHOP.M.map(x=>`<option value="${esc(x.id)}"${x.id===s.shopId?' selected':''}>${esc(x.name)}</option>`).join('')}</select></td><td class="n">${ils(tot(s))}</td><td class="n">${m?(Math.abs(r2(m.balance-tot(s)))<0.01?ils(m.balance):`<b class="neg">${ils(m.balance)}</b> <button class="sm" data-act="shopfix" data-id="${esc(s.id)}">ליישר לפי כאן</button>`):'—'}</td></tr>`}).join('')}
+  </tbody></table></div>
+  <p class="how">כל מנוי כאן קיים גם באתר. כל הפקדה, משיכה או תיקון שעושים כאן נשלחים לאתר כסכום להוסיף או להוריד, וקנייה באתר יורדת מיד בשני המקומות. באתר אי אפשר לשנות יתרות. אם יש הבדל, אפשר ליישר את האתר לפי הסכום כאן.</p>
+  ${done.length?`<h2 style="margin-top:26px">קניות קודמות מהאתר</h2><div class="scroll"><table class="stack">${head}<tbody>${done.map(t=>row(t,false)).join('')}</tbody></table></div>`:''}
+  </div></section>`};
+Object.assign(A,{
+  refund(id){refundAsk(id)},
+  refundpick(){const l=byDate(S.subtx.filter(canRefund)).slice(0,120);if(!l.length)return toast('אין קניות שאפשר להחזיר עליהן כסף');
+    dlg('החזר כסף על קנייה',`<p class="muted">בוחרים את הקנייה, ובשלב הבא כותבים כמה להחזיר (הכול או חלק) ולמה. הכסף חוזר ליתרה של המנוי, כאן ובאתר.</p><div class="form">${sel('t','איזו קנייה',l.map(t=>`<option value="${esc(t.id)}">${esc(fdate(t.date)+' · '+t.name+' · '+((t.items||[]).map(i=>i.name+' ×'+(+i.qty||0)).join(', ')||t.note||'')+' · '+ils(refLeft(t)))}</option>`).join(''))}</div>`,async v=>{if(v.t)setTimeout(()=>refundAsk(v.t),0)},'המשך')},
+  shopfix(id){const x=S.subs.find(y=>y.id===id),m=x&&SHOP.M.find(y=>y.id===x.shopId);if(!x)return;askSure('ליישר יתרה באתר',`${esc(x.name)}: באתר ${m?ils(m.balance):'—'}, כאן ${ils(tot(x))}.<br>היתרה באתר תהיה ${ils(tot(x))} (פחות קניות מהאתר שעוד לא נכנסו לכאן).`,()=>{if(!SHOP.fix.includes(id))SHOP.fix.push(id);shopSync()})},
+  shopsync(){SHOP.state=SHOP.state==='on'?'on':'wait';if(!SHOP.mcp)return toast(shopMsg());shopSync()},
+  shopedit(id){const t=S.subtx.find(x=>x.id===id);if(!t||t.cancelled||shopLocked(t))return toast('אפשר לשנות רק קנייה שעוד לא נכללה בבדיקה');
+    dlg('עריכת קנייה מהאתר · '+t.name,`<p class="muted">${fdate(t.date)} ${esc((t.date||'').slice(11))} · ${ils(t.amount)}. שנו כמויות (0 = להוריד את המוצר). ההפרש יחזור ליתרה של המנוי באתר וכאן.</p><div class="form">${(t.items||[]).map((i,n)=>fld('q'+n,i.name+' · '+ils(i.price),i.qty,'number','min="0" max="50" step="1" required')).join('')}</div>`,
+      async v=>{const items=(t.items||[]).map((i,n)=>({...i,qty:Math.max(0,Math.min(50,Math.round(num(v['q'+n]))))})),nt=r2(items.reduce((x,i)=>x+i.qty*i.price,0)),d=r2(t.amount-nt);if(!d)return toast('לא שונה כלום');
+      askSure('לאשר את השינוי?',`<p>${esc(t.name)} · קנייה של ${ils(t.amount)} תהיה <b>${ils(nt)}</b>.</p><p>${d>0?'יחזרו':'יירדו'} <b>${ils(Math.abs(d))}</b> ${d>0?'ליתרה':'מהיתרה'} של המנוי, כאן ובאתר.</p>`,async()=>{await shopEdit(t,items)})})},
+  shopdel(id){const t=S.subtx.find(x=>x.id===id);if(!t||t.cancelled||shopLocked(t))return toast('אפשר למחוק רק קנייה שעוד לא נכללה בבדיקה');
+    dlg('ביטול קנייה מהאתר',`<p>${esc(t.name)} · ${fdate(t.date)} · ${(t.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</p><p class="muted">הקנייה תבוטל גם באתר, ו-${ils(t.amount)} יחזרו ליתרה של המנוי שם וכאן.</p>
+      ${stockRows(t)?`<h3 style="margin:14px 0 4px">מה חוזר למלאי?</h3><p class="muted" style="margin:0 0 8px">אם המוצר לא נלקח או הוחזר למקרר, משאירים את הכמות המלאה. מה שלא חוזר (נאכל, נזרק) יורד מהמלאי של המקום שתבחרו.</p><div class="form">${stockRows(t,'all')}${sel('loc','מאיפה הוא נלקח',locOpts((S.fridges.find(f=>f.isDefault)||{}).id||'wh'))}</div>`:''}
+      ${hasKitchen(t)?'<label class="check"><input type="checkbox" name="keeppay"> הטבח מקבל בכל זאת את התשלום<small>למשל כשהלקוח קיבל את המנה בחינם כזיכוי, אבל הטבח עבד עליה</small></label>':''}`,
+      async v=>{const back=stockTaken(t,v),loss={};for(const i of t.items||[])if(i.pid&&back[i.pid]!=null&&back[i.pid]<(+i.qty||0))loss[i.pid]=(+i.qty||0)-back[i.pid];
+        await shopEdit(t,(t.items||[]).map(i=>({...i,qty:0})),{keepPay:!!v.keeppay,loss,loc:v.loc||'wh'})},'ביטול והחזרת הכסף')}
+});
+async function shopLink(col,id,val){const x=S[col].find(o=>o.id===id);if(!x)return;
+  if(col==='products'&&x.shopId&&x.shopId!==val){SHOP.unlink=[...new Set([...SHOP.unlink,x.shopId])];ls.set('shop.unlink',SHOP.unlink)}
+  if(val)for(const o of S[col])if(o.id!==id&&o.shopId===val)await upd(col,o.id,{shopId:''});
+  await upd(col,id,{shopId:val});if(col==='products')shopSoon();render()}
+
+/* ---------- printable members sheet (same layout as the old site's "דף מנויים": A4 portrait, 16 members a page, 14 cells) ---------- */
+const PG={W:794,H:1123,ROWS:16,CELLS:14};
+const printSubs=()=>[...S.subs].filter(s=>s.active!==false).sort((a,b)=>a.name.localeCompare(b.name,'he'));
+const lastCheckN=()=>Math.max(0,...S.checks.map(c=>+c.n||0));
+const dmy=()=>{const d=new Date();return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()};
+function drawSheet(cv,rows,pi,pages,sc){const {W,H,CELLS}=PG,g=cv.getContext('2d');cv.width=W*sc;cv.height=H*sc;g.setTransform(sc,0,0,sc,0,0);
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);const R=W-30,L=30,F='Heebo, Arial, sans-serif';
+  const txt=(t,x,y,size,weight,color,align='right',dir='rtl',maxW=0)=>{let s=size;g.direction=dir;g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;
+    do{g.font=`${weight} ${s}px ${F}`;if(!maxW||g.measureText(t).width<=maxW)break;s-=.5}while(s>8);g.fillText(t,x,y)};
+  const n=lastCheckN();
+  txt('קיוסק-פלוס · דף מנויים',R,36,14,700,'#475569');
+  txt('נא לרשום את הסכום בכל קנייה',R,75,30,800,'#0F172A');
+  txt('כתבו את סכום הקנייה בתא הפנוי הבא בשורה של שמכם.',R,108,15,500,'#0F172A');
+  txt('תאריך: '+dmy()+(n?' · בדיקה אחרונה: '+n:''),R,140,12,500,'#475569');
+  txt('עמוד '+(pi+1)+' מתוך '+pages,L,140,12,500,'#475569','left');
+  g.fillStyle='#0F172A';g.fillRect(L,161,R-L,2);
+  const top=185,hh=38,rh=50,nw=136,bw=82,cw=(R-L-nw-bw)/CELLS,line=(x1,y1,x2,y2)=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+  g.fillStyle='#E2E8F0';g.fillRect(L,top,R-L,hh);
+  rows.forEach((s,i)=>{const y=top+hh+i*rh;g.fillStyle='#F8FAFC';g.fillRect(R-nw-bw,y,nw+bw,rh)});
+  g.strokeStyle='#64748B';g.lineWidth=1;const bot=top+hh+rows.length*rh;
+  for(let i=0;i<=rows.length;i++)line(L,top+hh+i*rh,R,top+hh+i*rh);line(L,top,R,top);
+  line(R,top,R,bot);line(R-nw,top,R-nw,bot);line(R-nw-bw,top,R-nw-bw,bot);line(L,top,L,bot);
+  for(let c=1;c<CELLS;c++){const x=R-nw-bw-c*cw;line(x,top+hh,x,bot)}
+  txt('שם המנוי',R-nw/2,top+hh/2,13,700,'#0F172A','center');txt('יתרה נוכחית',R-nw-bw/2,top+hh/2,13,700,'#0F172A','center');
+  txt('סכומי קניות (₪)',(L+R-nw-bw)/2,top+hh/2,13,700,'#0F172A','center');
+  rows.forEach((s,i)=>{const y=top+hh+i*rh+rh/2;txt(s.name,R-8,y,13,700,'#0F172A','right','rtl',nw-16);
+    txt(ils(avail(s)),R-nw-bw/2,y,13,600,'#0F172A','center','ltr',bw-8)});
+  txt('סה״כ לתקופה: ______________',L,bot+20,12,500,'#475569','left')}
+function sheetPages(){const a=printSubs(),p=[];for(let i=0;i<a.length;i+=PG.ROWS)p.push(a.slice(i,i+PG.ROWS));return p}
+async function drawAll(){try{await Promise.all(['500','600','700','800'].map(w=>document.fonts.load(w+' 16px Heebo','אב')))}catch(e){}
+  const pages=sheetPages();document.querySelectorAll('canvas[data-pg]').forEach(cv=>drawSheet(cv,pages[+cv.dataset.pg]||[],+cv.dataset.pg,pages.length,2))}
+const loadLib=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('לא הצלחתי לטעון את רכיב ה-PDF'));document.head.appendChild(s)});
+V.print=()=>{const pages=sheetPages(),n=lastCheckN();setTimeout(drawAll,0);
+  return `<section class="band"><div class="wrap"><h1>דף מנויים</h1><p class="muted">דף A4 לאורך: שורה לכל מנוי, עם יתרה ותאים לרישום סכומי הקניות. היתרה כוללת בונוס, ומחושבת מהנתונים של עכשיו.</p>
+  ${pages.length?`<div class="shopbar"><span>${printSubs().length} מנויים · ${pages.length} עמודים${n?' · בדיקה אחרונה: '+n:''}</span><button class="pri" data-act="pdf">הורדת PDF</button></div>
+  ${pages.map((_,i)=>`<div class="a4"><canvas data-pg="${i}" aria-label="עמוד ${i+1} של דף המנויים"></canvas></div>`).join('')}`:'<div class="empty">אין מנויים. <a href="#subs">להוספת מנויים</a></div>'}
+  </div></section>`};
+A.pdf=async()=>{const b=$('[data-act="pdf"]');const lab=b&&b.textContent;if(b){b.disabled=true;b.textContent='מכין…'}
+  try{
+    await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    await drawAll();const pages=sheetPages(),doc=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'}),cv=document.createElement('canvas');
+    pages.forEach((rows,i)=>{drawSheet(cv,rows,i,pages.length,2.5);if(i)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297)});
+    const u=URL.createObjectURL(doc.output('blob')),a=document.createElement('a');a.href=u;a.download='דף-מנויים-'+dmy()+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('הדף מוכן')}
+  catch(e){toast(e&&e.code==='declined'?'ההורדה בוטלה':'יצירת ה-PDF נכשלה: '+(e&&e.message||e))}
+  if(b){b.disabled=false;b.textContent=lab}};
+
+/* --- move stock between places (warehouse / fridges), many products at once, with a pick list and a report --- */
+const xd=ls.get('xfDraft',{})||{};
+let XF={from:ls.get('xfFrom',''),to:ls.get('xfTo',''),q:xd.q||{},got:xd.got||{},mode:xd.mode==='pick'?'pick':'edit',show:'',f:''};
+const xfSave=()=>ls.set('xfDraft',{q:XF.q,got:XF.got,mode:XF.mode});
+const xfName=l=>l==='wh'?'מחסן':(F(l)||{}).name||'';
+const xfOk=l=>l==='wh'||!!F(l);
+const xfItems=l=>active().map(p=>({p,have:locQty(l,p.id)})).filter(x=>x.have>0).sort((a,b)=>a.p.name.localeCompare(b.p.name,'he'));
+const xfPicked=()=>xfItems(XF.from).map(x=>({p:x.p,have:x.have,q:Math.min(x.have,num(XF.q[x.p.id]))})).filter(x=>x.q>0);
+function xfFix(){const locs=['wh',...S.fridges.map(f=>f.id)];if(!xfOk(XF.from))XF.from=S.fridges[0]?S.fridges[0].id:'wh';if(!xfOk(XF.to)||XF.to===XF.from)XF.to=locs.find(l=>l!==XF.from&&l!=='wh')||locs.find(l=>l!==XF.from)||''}
+const xfSum=()=>{const m=xfPicked();return {n:m.length,u:m.reduce((s,x)=>s+x.q,0)}};
+const hhmm=d=>d?d.slice(11,16):'';
+function xpLive(){const m=xfPicked(),g=m.filter(x=>XF.got[x.p.id]).length,el=$('#xf-prog'),t=$('#xf-tot');xfSave();if(t)t.innerHTML=`<b>${m.reduce((s,x)=>s+x.q,0)} יח׳</b>${m.length} מוצרים`;if(el)el.textContent=!m.length?'לא נשאר מה להעביר':g===m.length?'הכול נלקח. אפשר ללחוץ "בוצע"':'נלקחו '+g+' מתוך '+m.length;
+  for(const r of document.querySelectorAll('.xpr')){const q=num(XF.q[r.dataset.pid]);r.classList.toggle('zero',!q)}}
+function xfLive(){if(XF.mode!=='edit')return xpLive();const {n,u}=xfSum(),l=$('#xf-live');if(l)l.innerHTML=n?`<b>${u} יח׳</b>${n} מוצרים`:'<b>0</b>לא נבחר';for(const b of document.querySelectorAll('.xf-need'))b.disabled=!n;xfSave();
+  for(const r of document.querySelectorAll('.xrow')){const id=r.dataset.pid,q=num(XF.q[id]),h=+r.dataset.have;r.classList.toggle('on',q>0);const s=r.querySelector('.cn span');if(s){const m=Math.min(q,h),t=locQty(XF.to,id);s.textContent=m>0?`${xfName(XF.from)}: ${h}←${h-m} · ${xfName(XF.to)}: ${t}←${t+m}`:`${xfName(XF.from)}: ${h} · ${xfName(XF.to)}: ${t}`}}}
+const mvText=m=>`העברת סחורה · ${fdate(m.date)} ${hhmm(m.date)}\n${m.fromName} ← ${m.toName}\n`+m.items.map(i=>`• ${i.name} ×${i.qty}`).join('\n')+`\nסה״כ ${m.units} יח׳ (${m.items.length} מוצרים)`+(m.by?`\nביצע: ${m.by}`:'');
+const pickText=()=>{const m=xfPicked();return `רשימת ליקוט · ${fdate(nowIso())}\n${xfName(XF.from)} ← ${xfName(XF.to)}\n`+m.map(x=>`☐ ${x.p.name} ×${x.q}`).join('\n')+`\nסה״כ ${m.reduce((s,x)=>s+x.q,0)} יח׳`};
+async function copyText(t){try{await navigator.clipboard.writeText(t);return toast('הועתק. אפשר להדביק בווטסאפ או בהערות')}catch(e){}
+  const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(ok)return toast('הועתק. אפשר להדביק בווטסאפ או בהערות');
+  dlg('העתקה',`<p class="muted">הדפדפן לא נתן להעתיק אוטומטית. לחצו לחיצה ארוכה על הטקסט, בחרו "בחר הכול" ואז "העתק".</p><textarea readonly rows="10" style="width:100%">${esc(t)}</textarea>`,async()=>{},'סגירה');const x=$('#dlgf textarea');if(x){x.focus();x.select()}}
+const mvTable=m=>`<table class="xrep"><thead><tr><th>מוצר</th><th class="n">כמות</th></tr></thead><tbody>${m.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="n"><b>${i.qty}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>סה״כ</td><td class="n"><b>${m.units}</b></td></tr></tfoot></table>`;
+const mvHist=()=>{const ms=byDate(S.moves).slice(0,15);return ms.length?`<h2 style="margin-top:28px">העברות אחרונות</h2>${ms.map(m=>`<details><summary><b>${fdate(m.date)} ${hhmm(m.date)}</b> · ${esc(m.fromName)} ← ${esc(m.toName)} · ${m.units} יח׳${m.by?` <span class="muted">· ${esc(m.by)}</span>`:''}</summary>${mvTable(m)}<div class="bar-actions"><button class="sm" data-act="xfcopy" data-id="${esc(m.id)}">העתקה</button></div></details>`).join('')}`:''};
+V.xfer=()=>{xfFix();const back='<p><a href="#stock">→ חזרה למלאי</a></p>';
+  if(XF.show){const m=S.moves.find(x=>x.id===XF.show);if(m)return `<section class="band"><div class="wrap">${back}<div class="xdone"><div class="xok">✓</div><h1>ההעברה בוצעה</h1><p class="muted">${fdate(m.date)} · ${hhmm(m.date)}${m.by?' · '+esc(m.by):''}</p>
+    <div class="xroute"><span>${esc(m.fromName)}</span>←<span>${esc(m.toName)}</span></div>${mvTable(m)}
+    <div class="bar-actions"><button class="pri" data-act="xfcopy" data-id="${esc(m.id)}">העתקת הדוח</button><button data-act="xfnew">העברה חדשה</button><a class="btn" href="#stock">למלאי</a></div></div>${mvHist()}</div></section>`;XF.show=''}
+  if(XF.mode==='pick'){const m=xfPicked(),got=m.filter(x=>XF.got[x.p.id]).length;if(!m.length){XF.mode='edit';xfSave()}else
+    return `<section class="band"><div class="wrap">${back}<h1>רשימת ליקוט</h1><p class="muted">קחו את הכמויות האלה וסמנו כל שורה. המלאי עוד לא השתנה: הוא יתעדכן רק כשתלחצו "בוצע".</p>
+    <div class="xroute"><span>${esc(xfName(XF.from))}</span>←<span>${esc(xfName(XF.to))}</span></div>
+    <div class="xpick">${m.map(x=>`<div class="xpr${XF.got[x.p.id]?' got':''}" data-pid="${esc(x.p.id)}"><label class="xck"><input type="checkbox" data-xgot="${esc(x.p.id)}"${XF.got[x.p.id]?' checked':''}><span class="nm">${esc(x.p.name)}<small>יש ${x.have} ב${esc(xfName(XF.from))}</small></span></label>
+      <div class="stepper"><button data-act="xfdec" data-id="${esc(x.p.id)}" aria-label="פחות">−</button><input inputmode="numeric" data-xq="${esc(x.p.id)}" value="${x.q}" aria-label="כמה ${esc(x.p.name)} מביאים"><button data-act="xfinc" data-id="${esc(x.p.id)}" aria-label="יותר">+</button></div></div>`).join('')}</div>
+    <p class="muted" id="xf-prog">${got===m.length?'הכול נלקח. אפשר ללחוץ "בוצע"':'נלקחו '+got+' מתוך '+m.length}</p></div></section>
+    <div class="wizbar"><div class="live" id="xf-tot"><b>${m.reduce((s,x)=>s+x.q,0)} יח׳</b>${m.length} מוצרים</div><div class="bar-actions" style="margin:0"><button data-act="xfedit">חזרה לעריכה</button><button data-act="xfcopypick">העתקה</button><button class="pri" data-act="xfgo">בוצע, לעדכן מלאי</button></div></div>`}
+  const locs=['wh',...S.fridges.map(f=>f.id)],units=l=>l==='wh'?active().reduce((s,p)=>s+(p.wh||0),0):Object.values((F(l)||{}).stock||{}).reduce((s,q)=>s+(+q>0?+q:0),0);
+  const loc=(l,act,on,dis)=>`<button class="${on?'sel':''}" data-act="${act}" data-id="${esc(l)}"${dis?' disabled':''}><b>${esc(xfName(l))}</b><span>${units(l)} יח׳</span></button>`;
+  const items=xfItems(XF.from);
+  return `<section class="band"><div class="wrap">${back}<h1>העברת סחורה</h1>
+  <div class="xh"><i>1</i>מאיפה מוציאים</div><div class="xloc">${locs.map(l=>loc(l,'xffrom',l===XF.from)).join('')}</div>
+  <div class="xh"><i>2</i>לאן מכניסים</div><div class="xloc">${locs.map(l=>loc(l,'xfto',l===XF.to,l===XF.from)).join('')}</div>
+  <div class="xh"><i>3</i>מה מעבירים</div>
+  ${XF.to?`<div class="xroute"><span>${esc(xfName(XF.from))}</span>←<span>${esc(xfName(XF.to))}</span></div>`:''}
+  ${items.length?`<div class="xtools"><input id="xf-find" type="search" placeholder="חיפוש מוצר…" value="${esc(XF.f)}" aria-label="חיפוש מוצר"><button data-act="xfall">להעביר הכול</button><button data-act="xfclear">לנקות</button></div>
+  <div class="cnt">${items.map(({p,have})=>`<div class="xrow" data-pid="${esc(p.id)}" data-have="${have}" data-name="${esc(p.name)}"${XF.f&&!p.name.includes(XF.f)?' hidden':''}><div class="cn"><b>${esc(p.name)}</b><span></span></div>
+    <div class="stepper"><button data-act="xfdec" data-id="${esc(p.id)}" aria-label="פחות">−</button><input inputmode="numeric" data-xq="${esc(p.id)}" value="${esc(XF.q[p.id]??'')}" placeholder="0" aria-label="כמה ${esc(p.name)} להעביר"><button data-act="xfinc" data-id="${esc(p.id)}" aria-label="יותר">+</button><button class="all" data-act="xfmax" data-id="${esc(p.id)}">הכול (${have})</button></div></div>`).join('')}</div>`
+  :`<div class="empty">אין כרגע סחורה ב${esc(xfName(XF.from))}.</div>`}
+  ${mvHist()}</div></section><div class="wizbar"><div class="live" id="xf-live"></div><div class="bar-actions" style="margin:0"><button class="xf-need" data-act="xfpick" disabled>רשימה לליקוט</button><button class="pri xf-need" data-act="xfgo" disabled>להעביר עכשיו</button></div></div>`};
+const xfSet=(id,v)=>{const h=locQty(XF.from,id);v=Math.max(0,Math.min(h,Math.round(v)));if(v)XF.q[id]=String(v);else delete XF.q[id];const i=document.querySelector('[data-xq="'+CSS.escape(id)+'"]');if(i)i.value=v||'';xfLive()};
+Object.assign(A,{
+  xffrom(id){if(id===XF.from)return;XF.from=id;XF.q={};XF.got={};if(XF.to===id)XF.to='';xfFix();ls.set('xfFrom',XF.from);ls.set('xfTo',XF.to);xfSave();render()},
+  xfto(id){if(id===XF.from)return;XF.to=id;ls.set('xfTo',id);render()},
+  xfinc(id){xfSet(id,num(XF.q[id])+1)},xfdec(id){xfSet(id,num(XF.q[id])-1)},xfmax(id){xfSet(id,locQty(XF.from,id))},
+  xfall(){for(const r of document.querySelectorAll('.xrow:not([hidden])'))xfSet(r.dataset.pid,+r.dataset.have)},
+  xfclear(){XF.q={};XF.got={};xfSave();render()},
+  xfpick(){if(!xfPicked().length)return;XF.mode='pick';XF.got={};xfSave();render();scrollTo(0,0)},
+  xfedit(){XF.mode='edit';xfSave();render()},
+  xfnew(){XF.show='';XF.mode='edit';render();scrollTo(0,0)},
+  xfcopypick(){copyText(pickText())},
+  xfcopy(id){const m=S.moves.find(x=>x.id===id);if(m)copyText(mvText(m))},
+  async xfgo(){const from=XF.from,to=XF.to;if(!to||from===to)return toast('בחרו לאן מעבירים');
+    const mv=xfPicked();if(!mv.length)return;
+    try{for(const [loc,sign] of [[from,-1],[to,1]]){if(loc==='wh'){for(const {p,q} of mv)await upd('products',p.id,{wh:r2((P(p.id).wh||0)+sign*q)})}else{const st={...(F(loc).stock||{})};for(const {p,q} of mv)st[p.id]=r2((st[p.id]||0)+sign*q);await upd('fridges',loc,{stock:st})}}
+      const rec={id:uid(),date:nowIso(),from,to,fromName:xfName(from),toName:xfName(to),items:mv.map(x=>({pid:x.p.id,name:x.p.name,qty:x.q})),units:mv.reduce((s,x)=>s+x.q,0),by:BY||''};await put('moves',rec);
+      XF.q={};XF.got={};XF.f='';XF.mode='edit';XF.show=rec.id;xfSave();render();scrollTo(0,0)}
+    catch(e){toast('נכשל: '+(e.message||e))}}});
+addEventListener('hashchange',()=>{if(location.hash!=='#xfer')XF.show=''});
+
+/* ---------- render & events ---------- */
+function view(){const h=location.hash.slice(1);return V[h]?h:'home'}
+function render(){const v=view();for(const a of document.querySelectorAll('#nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+v);
+  if(!db||COLS.some(c=>!loaded.has(c)))return;
+  if(!MIGRATED()){$('#app').innerHTML=`<section class="hero band"><div class="wrap"><p class="kick">ניהול הקיוסק</p><h1>הנתונים עוד לא הועברו לכאן</h1><p>פתחו פעם אחת את אפליקציית הניהול הישנה ב-Claude. היא תעביר את כל הנתונים לכאן לבד, ואז העמוד הזה יתמלא.</p></div></section>`;return}
+  const y=scrollY;$('#app').innerHTML=V[v]();if(v==='check')cfLive();if(v==='xfer')xfLive();scrollTo(0,y)}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();const f=A[b.dataset.act];if(f)f(b.dataset.id,b)});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(t.id==='mj-bonus')MJ.bonusEdited=true;if(t.closest&&t.closest('#dlgf')&&$('#mj-dir'))mjLive();
+  if(d.cnt!=null){CF.counts[d.cnt]=t.value;cfLive()}else if(d.ref!=null){CF.refill[d.ref]=t.value;cfLive()}else if(d.bill!=null){CF.bills[d.bill]=t.value;cfLive()}
+  else if(t.id==='cf-counted'){CF.counted=t.value;cfLive()}else if(t.id==='cf-wd'){CF.withdraw=t.value;cfLive()}else if(t.id==='cf-reason'){CF.reason=t.value;saveDraft()}
+  else if(t.id==='cf-by'){BY=t.value.trim();ls.set('by',BY)}
+  else if(d.subamt!=null){CF.subs[+d.subamt].amount=t.value;saveDraft()}
+  else if(d.bl!=null){BL[+d.bl][d.f]=t.value}
+  else if(d.xq!=null){const h=locQty(XF.from,d.xq),v=num(t.value);if(t.value==='')delete XF.q[d.xq];else XF.q[d.xq]=String(Math.min(h,Math.max(0,v)));xfLive()}
+  else if(t.id==='xf-find'){XF.f=t.value.trim();for(const r of document.querySelectorAll('.xrow'))r.hidden=!!XF.f&&!r.dataset.name.includes(XF.f)}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(t.id==='mj-sid')mjLive();
+  if(d.xgot!=null){if(t.checked)XF.got[d.xgot]=1;else delete XF.got[d.xgot];t.closest('.xpr').classList.toggle('got',t.checked);xpLive()}
+  else if(t.id==='cf-cashonly'){CF.cashOnly=t.checked;saveDraft();render()}
+  else if(t.id==='cf-wallet'){CF.walletId=t.value;saveDraft()}
+  else if(d.sub!=null){CF.subs[+d.sub].sid=t.value;saveDraft();render()}
+  else if(d.subamt!=null)render()
+  else if(d.shopinc!=null){CF.shopSkip=CF.shopSkip.filter(x=>x!==d.shopinc);if(!t.checked)CF.shopSkip.push(d.shopinc);saveDraft();render()}
+  else if(d.linkp!=null)shopLink('products',d.linkp,t.value)
+  else if(d.links!=null)shopLink('subs',d.links,t.value)
+  else if(d.bl!=null&&d.f==='pid'){const l=BL[+d.bl];l.pid=t.value;const p=P(t.value);if(p&&!l.unit)l.unit=p.cost;render()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target,attr=['cnt','ref','bill'].find(a=>t.dataset&&t.dataset[a]!=null);if(!attr)return;e.preventDefault();
+  const all=[...document.querySelectorAll('[data-'+attr+']')],nx=all[all.indexOf(t)+1];if(nx){nx.focus();nx.select()}else t.blur()});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('.stepper input,.bill input'))t.select()});
+
+const MIGRATED=()=>S.settings.some(x=>x.id==='migrated');
+const msg=t=>{const m=$('#loadmsg');if(m)m.textContent=t};
+function loginView(err=''){document.body.classList.add('nologin');$('#outbtn').hidden=true;$('#app').innerHTML=`<section class="hero band"><div class="wrap"><p class="kick">ניהול הקיוסק</p><h1>כניסה למנהל</h1></div></section>
+  <section class="band"><div class="wrap"><form class="login form" id="loginf"><p class="muted">נכנסים עם אותו מייל וסיסמה של אתר הקיוסק. רק מנהל רואה כאן נתונים.</p>
+  <label>מייל<input name="email" type="email" required autocomplete="email" dir="ltr"></label><label>סיסמה<input name="pw" type="password" required autocomplete="current-password" dir="ltr"></label>
+  <p class="err" id="loginerr">${esc(err)}</p><button class="pri" type="submit">כניסה</button><a href="/index.html#forgot" class="muted">שכחתי סיסמה</a></form></div></section>`;
+  $('#loginf').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),b=e.target.querySelector('button');b.disabled=true;b.textContent='נכנס…';
+    const {error}=await sb.auth.signInWithPassword({email:v.email.trim(),password:v.pw});if(error){b.disabled=false;b.textContent='כניסה';$('#loginerr').textContent=/Invalid login/i.test(error.message)?'המייל או הסיסמה לא נכונים':error.message;return}start()}}
+function noAccess(){document.body.classList.add('nologin');$('#outbtn').hidden=false;$('#app').innerHTML=`<section class="hero band"><div class="wrap"><p class="kick">ניהול הקיוסק</p><h1>אין לחשבון הזה גישה לניהול</h1><p>מחובר: ${esc(USER.email||'')}</p></div></section>`}
+async function loadAll(){const all=[];for(let f=0;;f+=1000){const {data,error}=await sb.from('mgr_docs').select('col,id,data').order('col').order('id').range(f,f+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
+  const by=Object.fromEntries(COLS.map(c=>[c,[]]));for(const r of all)if(by[r.col])by[r.col].push({id:r.id,...r.data});
+  for(const c of COLS){BASE[c]=by[c];ls.set('cache.'+c,by[c]);applyOps(c);loaded.add(c)}ls.set('syncedAt',nowIso())}
+let live=null,started=false;
+async function start(){const {data:{session}}=await sb.auth.getSession();USER=session&&session.user;if(!USER){db=null;return loginView()}
+  let admin=false;try{admin=!!(await sbCall('is_admin',{}))}catch(e){if(!loaded.size){msg('אין חיבור לשרת. נסו שוב כשיש אינטרנט.');return}admin=true}
+  if(!admin){db=null;return noAccess()}
+  db=true;document.body.classList.remove('nologin');$('#outbtn').hidden=false;netUI();flush();
+  try{await loadAll();netErr=''}catch(e){netErr=String(e&&e.message||e);if(!loaded.size){msg('שגיאה בטעינת הנתונים: '+netErr);netUI();return}}
+  netUI();render();if(started)return;started=true;
+  live=sb.channel('mgr').on('postgres_changes',{event:'*',schema:'public',table:'mgr_docs'},p=>{const r=p.new&&p.new.col?p.new:p.old;if(!r||!COLS.includes(r.col))return;
+    const a=(BASE[r.col]||[]).filter(d=>d.id!==r.id);if(p.eventType!=='DELETE')a.push({id:r.id,...r.data});BASE[r.col]=a;ls.set('cache.'+r.col,a);applyOps(r.col);
+    if(!$('#dlg').open&&view()!=='check'&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))render()}).subscribe();
+  setInterval(()=>{if(document.visibilityState==='visible'&&!OUT.length)loadAll().then(()=>{if(!$('#dlg').open&&view()!=='check')render()}).catch(()=>{})},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!OUT.length)loadAll().then(()=>{if(!$('#dlg').open&&view()!=='check')render()}).catch(()=>{})});
+  if(MIGRATED())shopStart()}
+A.logout=async()=>{if(OUT.length&&!confirm(OUT.length+' שינויים עוד לא נשמרו בשרת ויימחקו מהמכשיר. לצאת בכל זאת?'))return;
+  for(const k of Object.keys(localStorage))if(k.startsWith('mgr.'))localStorage.removeItem(k);await sb.auth.signOut();location.reload()};
+(()=>{const cached=loaded.size===COLS.length;netUI();
+  if(!window.supabase){msg('לא ניתן לטעון את האתר. בדקו את החיבור לאינטרנט ורעננו.');return}
+  sb=window.supabase.createClient('https://myvkbzurhxpqrmmrijmf.supabase.co','sb_publishable_XaEK7lClGru7h72ycM8SdA_6TcfaCUD');
+  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){db=null;USER=null;loginView()}});
+  start().then(()=>{if(cached&&db&&!loaded.size)render()})})();
+/* install as an app (phone or computer) */
+let DEFER=null;if(matchMedia('(display-mode: standalone)').matches)deskState='installed';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(deskState!=='installed'){deskState='available';render()}});
+addEventListener('appinstalled',()=>{deskState='installed';DEFER=null;render()});
+async function deskInstall(){if(DEFER){DEFER.prompt();const r=await DEFER.userChoice.catch(()=>null);DEFER=null;if(r&&r.outcome==='accepted'){deskState='installed';render()}}else toast('בתפריט הדפדפן: "התקנת אפליקציה" או "הוספה למסך הבית"')}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
