@@ -458,7 +458,7 @@ function gameScene(c,off){const sky=c.createLinearGradient(0,0,0,GY);sky.addColo
 function gameIdle(){const cv=$('#gcv');if(!cv)return;const c=cv.getContext('2d');gameScene(c,0);c.font='84px serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillText('🧑‍🍳',170,GY);
   c.fillStyle='#003a32';c.font='800 40px Rubik';c.fillText('נגיעה במסך = קפיצה',GW/2+60,170);c.font='600 26px Heebo';c.fillText('נגיעה נוספת באוויר = קפיצה כפולה',GW/2+60,215)}
 const OBS=[{e:'📦',w:52,h:52,n:1},{e:'📦',w:52,h:104,n:2},{e:'🛒',w:80,h:62,n:1},{e:'🔥',w:46,h:56,n:1},{e:'🧱',w:96,h:46,n:1}];
-function gameStart(){const cv=$('#gcv');if(!cv)return;const c=cv.getContext('2d');
+function gameStart(){const cv=$('#gcv');if(!cv)return;if(USER)rpc('game_start',{}).catch(()=>{});const c=cv.getContext('2d');
   Object.assign(GM,{on:true,p:{y:GY,vy:0,jumps:0},obs:[],coins:[],pops:[],dist:0,coin:0,speed:8,next:500,t0:performance.now(),last:performance.now(),score:0});
   const loop=now=>{if(!GM.on||!document.body.contains(cv))return;const dt=Math.min(50,now-GM.last)/16.7;GM.last=now;const P=GM.p;
     GM.speed=Math.min(18,8+(now-GM.t0)/9000);const mv=GM.speed*dt;GM.dist+=mv;
