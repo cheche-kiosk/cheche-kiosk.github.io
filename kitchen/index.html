@@ -201,7 +201,7 @@ dialog h3{margin:0 0 16px;font-size:22px}
 .cell.sm{display:inline-block;min-width:0;min-height:0;padding:1px 8px;cursor:default;font-size:12px}.cell.reg{border:1.5px solid var(--night2);background:#00594b18;color:var(--ink)}.cell.free{border:1.5px solid var(--ok);background:var(--lime);color:var(--night)}.cell.deal{border:1.5px solid var(--amber);background:#f5b40033;color:var(--ink)}
 .cmenu{position:fixed;z-index:80;width:min(300px,calc(100vw - 16px));background:var(--paper);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #0005;padding:10px;display:grid;gap:6px}
 .cmenu>b{font-size:14px;color:var(--mute);padding:2px 4px}.cmenu [data-cm]{min-height:46px;text-align:start;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:700 15px Heebo;padding:0 12px;cursor:pointer}
-.cmenu [data-cm].on,.cmf.on{border-color:var(--night2);background:#d4f36b33}.cmf{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;padding:6px 6px 6px 10px}.cmf span{font-weight:700;font-size:15px;white-space:nowrap}.cmf input{flex:1;min-width:0;min-height:40px;text-align:center}.cmf .btn{min-height:40px;padding:0 12px}
+.cmenu [data-cm].on,.cmf.on{border-color:var(--night2);background:#d4f36b33}.cmf{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;padding:6px 6px 6px 10px}.cmf span{font-weight:700;font-size:15px;white-space:nowrap}.cmf input{flex:1;min-width:0;min-height:40px;text-align:center}.cmf .btn{min-height:40px;padding:0 12px}.cmf.reg{border-style:dashed;margin-top:4px}.cmf span small{display:block;font-size:12px;color:var(--mute);font-weight:500}
 .savebadge{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));inset-inline-start:16px;z-index:70;background:var(--night);color:var(--lime);font:800 13px Heebo;border-radius:999px;padding:6px 14px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}.savebadge.on{opacity:1;transform:none}
 .gcell{border-style:solid;font-size:13px}.gcell.all{background:var(--night);color:var(--lime);border-color:var(--night)}.gcell.some{border-color:var(--night2);color:var(--ink)}
 .adl{display:grid;gap:8px;margin-bottom:12px}.adg{font-size:15px}.adrow{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}.adrow.off{opacity:.65}
@@ -652,14 +652,17 @@ function cellMenu(btn){menuClose();const [aid,did]=btn.dataset.cell.split('|'),a
   const l=LINKS.find(x=>x.addon_id===aid&&x.product_id===did),st=cellSt(a,l),reg=+a.price,m=document.createElement('div');m.id='cmenu';m.className='cmenu';m.dataset.y=scrollY;m.setAttribute('role','menu');
   m.innerHTML=`<b>${esc(a.name)} · ${esc(d.name)}</b>
    <button data-cm="none" class="${st===''?'on':''}">✕ לא במנה</button>
-   <button data-cm="reg" class="${st==='reg'?'on':''}">✓ ${reg?'במנה, במחיר הרגיל · '+ils(reg):'במנה (בלי תוספת מחיר)'}</button>
+   <button data-cm="reg" class="${st==='reg'?'on':''}">✓ במנה, במחיר הרגיל · ${reg?ils(reg):'בלי תוספת מחיר'}</button>
    ${reg?`<button data-cm="free" class="${st==='free'?'on':''}">🎁 במנה, בחינם (במקום ${ils(reg)})</button>`:''}
-   <form class="cmf${st==='deal'?' on':''}"><span>★ מחיר מיוחד</span><input name="p" inputmode="decimal" placeholder="₪" value="${st==='deal'?+l.price:''}" aria-label="מחיר מיוחד"><button class="btn sm pri">שמירה</button></form>`;
+   <form class="cmf${st==='deal'?' on':''}" data-f="deal"><span>★ מחיר מיוחד במנה הזו</span><input name="p" inputmode="decimal" placeholder="₪" value="${st==='deal'?+l.price:''}" aria-label="מחיר מיוחד"><button class="btn sm pri">שמירה</button></form>
+   <form class="cmf reg" data-f="reg"><span>המחיר הרגיל של ${esc(a.name)}<small>בכל המנות</small></span><input name="p" inputmode="decimal" value="${reg}" aria-label="מחיר רגיל"><button class="btn sm">עדכון</button></form>`;
   document.body.append(m);const r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
   m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';m.style.top=(r.bottom+h+8<innerHeight?r.bottom+6:Math.max(8,r.top-h-6))+'px';
   const apply=price=>{menuClose();linkLocal(aid,did,price);xRender()};
   m.addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b)return;const v=b.dataset.cm;apply(v==='none'?undefined:v==='reg'?null:0)});
-  m.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const pr=parseFloat(e.target.p.value);if(!(pr>=0))return toast('כתבו מחיר, למשל 2');apply(pr)})}
+  m.querySelector('[data-f=deal]').addEventListener('submit',e=>{e.preventDefault();const pr=parseFloat(e.target.p.value);if(!(pr>=0))return toast('כתבו מחיר, למשל 2');apply(pr)});
+  m.querySelector('[data-f=reg]').addEventListener('submit',e=>{e.preventDefault();const pr=parseFloat(e.target.p.value);if(!(pr>=0))return toast('כתבו מחיר, למשל 4');
+    const was=cellSt(a,l);a.price=pr;menuClose();if(!l||was==='reg'||(l.price!=null&&+l.price===pr))linkLocal(aid,did,null);xRender();toast(`המחיר הרגיל של ${a.name}: ${pr?ils(pr):'בלי תוספת מחיר'}`);bg(()=>q(sb.from('addons').update({price:pr}).eq('id',aid)))})}
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-cell]');if(c){e.preventDefault();cellMenu(c);return}if(!e.target.closest||!e.target.closest('#cmenu'))menuClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menuClose()});addEventListener('scroll',()=>{const m=$('#cmenu');if(m&&!m.contains(document.activeElement)&&Math.abs(scrollY-(+m.dataset.y))>80)menuClose()});
 addEventListener('hashchange',menuClose);
