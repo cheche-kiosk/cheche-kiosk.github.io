@@ -467,14 +467,16 @@ async function shiftsView(){const s=weekStart(SH.week),e=new Date(s);e.setDate(e
   const set=CM.settings,today=new Date().toDateString();
   const days=[...Array(7)].map((_,i)=>{const d=new Date(s);d.setDate(d.getDate()+i);const de=new Date(d);de.setDate(de.getDate()+1);
     const wins=BOARD.windows.filter(w=>new Date(w.s)<de&&new Date(w.e)>d),past=de<new Date();
-    return `<section class="day${d.toDateString()===today?' today':''}${past&&!wins.length?' past':''}"><div class="dayh"><h3>${'יום '+DAYS[i]}</h3><span class="dt">${d.toDateString()===today?'היום · ':''}${dmy(d)}</span>${wins.length?'':`<span class="dn">${past?'עבר':'אין שעות עבודה'}</span>`}${isAdmin()&&!past?`<button class="btn sm" data-act="winadd" data-id="${d.toISOString()}">+ שעות עבודה</button>`:''}</div>
+    return `<section class="day${d.toDateString()===today?' today':''}${past&&!wins.length?' past':''}"><div class="dayh"><h3>${'יום '+DAYS[i]}</h3><span class="dt">${d.toDateString()===today?'היום · ':''}${dmy(d)}</span>${wins.length?'':`<span class="dn">${past?'עבר':'אין משמרות'}</span>`}${isAdmin()&&!past?`<button class="btn sm" data-act="winadd" data-id="${d.toISOString()}">+ משמרת</button>`:''}</div>
      ${wins.map(w=>{const ws=new Date(w.s),we=new Date(w.e),len=mins(ws,we),sh=BOARD.shifts.filter(x=>new Date(x.s)<we&&new Date(x.e)>ws);
        const hours=Math.max(1,len/60);
-       const acts=`${isCook()&&we>new Date()?`<button class="btn lime sm" data-act="book" data-id="${esc(w.id)}">שריון משמרת</button>`:''}${isAdmin()?`<button class="btn sm" data-act="ashift" data-id="${esc(w.id)}">+ טבח</button><button class="btn sm" data-act="winedit" data-id="${esc(w.id)}">עריכה</button>`:''}`;
-       return `<div class="win"><div class="wh"><div class="wt"><b>${hm(ws)}–${hm(we)}</b>${w.note?`<span>${esc(w.note)}</span>`:''}</div>${acts?`<div class="wacts">${acts}</div>`:''}</div>
+       const slots=+w.slots||1,inw=BOARD.shifts.filter(x=>x.win===w.id||(!x.win&&new Date(x.s)<we&&new Date(x.e)>ws)),mineX=inw.find(x=>x.mine),full=inw.length>=slots,future=ws>new Date();
+       const clash=!mineX&&BOARD.shifts.some(x=>x.mine&&new Date(x.s)<we&&new Date(x.e)>ws);
+       const acts=`${isCook()&&future?(mineX?`<span class="tag mine">המשמרת שלך</span><button class="btn sm" data-act="cancelshift" data-id="${esc(mineX.id)}">ביטול</button>`:full?'<span class="tag">מלאה</span>':clash?'<span class="tag">יש לך משמרת אחרת בזמן הזה</span>':`<button class="btn lime sm" data-act="take" data-id="${esc(w.id)}">אני לוקח את המשמרת</button>`):''}${isAdmin()?`<span class="tag">${inw.length}/${slots} טבחים</span>${full?'':`<button class="btn sm" data-act="ashift" data-id="${esc(w.id)}">+ טבח</button>`}<button class="btn sm" data-act="winedit" data-id="${esc(w.id)}">עריכה</button>`:''}`;
+       return `<div class="win"><div class="wh"><div class="wt"><b>${hm(ws)}–${hm(we)}</b><span>${durTxt(len)}${slots>1?' · עד '+slots+' טבחים':''}${w.note?' · '+esc(w.note):''}</span></div>${acts?`<div class="wacts">${acts}</div>`:''}</div>
         <div class="tl" style="--hour:${100/hours}%">${sh.map(x=>{const a=Math.max(0,mins(ws,x.s)),b=Math.min(len,mins(ws,x.e));return `<i class="${x.mine?'mine':''}" style="inset-inline-start:${a/len*100}%;width:${(b-a)/len*100}%" ${isAdmin()||x.mine?`data-act="shiftmenu" data-id="${esc(x.id)}" role="button" tabindex="0"`:''} title="${esc(x.name)} ${hm(x.s)}–${hm(x.e)}">${esc(x.name)} · ${hm(x.s)}–${hm(x.e)}</i>`}).join('')}</div>
         <div class="ticks"><span>${hm(ws)}</span><span>${hm(we)}</span></div></div>`}).join('')}</section>`}).join('');
-  return W(`${PH('משמרות',isAdmin()?'פותחים שעות עבודה בכל יום, והטבחים משריינים בתוכן משמרות של '+durTxt(set.shift_min)+' עד '+durTxt(set.shift_max)+'.':'בוחרים משמרת בתוך השעות שיוסי פתח. משמרת היא '+durTxt(set.shift_min)+' עד '+durTxt(set.shift_max)+'. אפשר לבטל עד '+set.cancel_hours+' שעות לפני.',isAdmin()?'<button class="btn sm" data-act="copyweek">העתקה מהשבוע הקודם</button>':'')}
+  return W(`${PH('משמרות',isAdmin()?'יוצרים משמרות בכל יום (שעה, אורך, כמה טבחים), וכל טבח בוחר לעצמו איזה משמרות פתוחות הוא לוקח.':'אלה המשמרות הפתוחות. בוחרים משמרת ולוחצים "אני לוקח את המשמרת". אפשר לבטל עד '+set.cancel_hours+' שעות לפני.',isAdmin()?'<button class="btn sm" data-act="copyweek">העתקה מהשבוע הקודם</button>':'')}
    ${up.length?`<div class="sech" style="margin-top:0"><h3>המשמרות הבאות שלי</h3></div><div class="mylist" style="margin-bottom:26px">${up.map(x=>`<div class="ms"><div class="md"><b>${'יום '+DAYS[new Date(x.s).getDay()]}</b><span>${dmy(x.s)}</span></div><div class="mt"><b>${hm(x.s)}–${hm(x.e)}</b><span>${durTxt(mins(x.s,x.e))}</span></div><button class="btn sm" data-act="cancelshift" data-id="${esc(x.id)}">ביטול</button></div>`).join('')}</div>`:''}
    <div class="week"><button class="ibtn" data-act="wk" data-id="-1" aria-label="שבוע קודם" title="שבוע קודם">→</button><div><b>${dmy(s)} – ${dmy(new Date(e-864e5))}</b><small>${SH.week===0?'השבוע':SH.week===1?'שבוע הבא':SH.week===-1?'שבוע שעבר':''}${SH.week?' · <a href="#" data-act="wk" data-id="0" style="color:var(--night2);font-weight:700">חזרה להשבוע</a>':''}</small></div><button class="ibtn" data-act="wk" data-id="1" aria-label="שבוע הבא" title="שבוע הבא">←</button></div>
    <div class="days">${days}</div>`)}
@@ -495,14 +497,15 @@ function bookDialog(w){const set=CM.settings,ws=new Date(w.s),we=new Date(w.e),s
   const upd=()=>{const f=$('#dlgf'),s=new Date(f.start.value),e=new Date(+s+f.len.value*6e4);$('#bkend').textContent='עד '+hm(e)+(e>we?' · יוצא מהשעות הפתוחות':'')};
   $('#dlgf').addEventListener('change',upd);upd()}
 function winDialog(w,dayIso){const d=w?new Date(w.s):new Date(dayIso),toT=x=>hm(x);
-  dlg(`<h3>${w?'עריכת שעות עבודה':'שעות עבודה'} · ${'יום '+DAYS[d.getDay()]} ${dmy(d)}</h3><div class="form"><div class="two"><label>מ-<input type="time" name="s" step="900" value="${w?toT(w.s):'12:00'}" required></label><label>עד<input type="time" name="e" step="900" value="${w?toT(w.e):'14:00'}" required></label></div>
+  dlg(`<h3>${w?'עריכת משמרת':'משמרת חדשה'} · ${'יום '+DAYS[d.getDay()]} ${dmy(d)}</h3><div class="form"><div class="two"><label>מ-<input type="time" name="s" step="900" value="${w?toT(w.s):'12:00'}" required></label><label>עד<input type="time" name="e" step="900" value="${w?toT(w.e):'14:00'}" required></label></div>
+   <label>כמה טבחים במשמרת<select name="slots">${[1,2,3,4,5].map(n=>`<option value="${n}"${(w?+w.slots||1:1)===n?' selected':''}>${n}</option>`).join('')}</select></label>
    <label>הערה לטבחים (לא חובה)<input name="note" value="${esc(w?w.note:'')}" placeholder="למשל: ארוחת צהריים"></label>
-   ${w?'':'<label class="chk"><input type="checkbox" name="rep"> לחזור על זה כל יום עד סוף השבוע</label>'}</div>`,
+   ${w?'<p class="muted" style="margin:0">טבחים שכבר לקחו את המשמרת עוברים איתה לשעות החדשות. מחיקה מבטלת להם את המשמרת.</p>':'<label class="chk"><input type="checkbox" name="rep"> לחזור על זה כל יום עד סוף השבוע</label>'}</div>`,
    async v=>{let s=at(d,v.s),e=at(d,v.e);if(e<=s)e.setDate(e.getDate()+1);
-     if(w)await q(sb.from('kitchen_windows').update({starts_at:s.toISOString(),ends_at:e.toISOString(),note:v.note.trim()}).eq('id',w.id));
-     else{const rows=[];for(let i=0;i<(v.rep?7-d.getDay():1);i++){const a=new Date(s),b=new Date(e);a.setDate(a.getDate()+i);b.setDate(b.getDate()+i);rows.push({starts_at:a.toISOString(),ends_at:b.toISOString(),note:v.note.trim()})}await q(sb.from('kitchen_windows').insert(rows))}
+     if(w)await q(sb.from('kitchen_windows').update({starts_at:s.toISOString(),ends_at:e.toISOString(),note:v.note.trim(),slots:+v.slots||1}).eq('id',w.id));
+     else{const rows=[];for(let i=0;i<(v.rep?7-d.getDay():1);i++){const a=new Date(s),b=new Date(e);a.setDate(a.getDate()+i);b.setDate(b.getDate()+i);rows.push({starts_at:a.toISOString(),ends_at:b.toISOString(),note:v.note.trim(),slots:+v.slots||1})}await q(sb.from('kitchen_windows').insert(rows))}
      toast('נשמר')},'שמירה',w?{extra:`<button class="btn sm coral" value="del" formnovalidate>מחיקה</button>`,on:async b=>{if(b==='del'){await q(sb.from('kitchen_windows').delete().eq('id',w.id));$('#dlg').close();toast('נמחק');render()}}}:{})}
-function adminShiftDialog(x,w){const base=x?{s:x.s,e:x.e}:{s:w.s,e:new Date(Math.min(+new Date(w.e),+new Date(w.s)+90*6e4)).toISOString()},d=new Date(base.s);
+function adminShiftDialog(x,w){const base=x?{s:x.s,e:x.e}:{s:w.s,e:w.e},d=new Date(base.s);
   dlg(`<h3>${x?'עריכת משמרת':'הוספת טבח למשמרת'}</h3><div class="form"><label>טבח<select name="cook" required>${(COOKS||[]).filter(c=>c.active||(x&&c.id===x.cook)).map(c=>`<option value="${c.id}"${x&&x.cook===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
    <div class="two"><label>מ-<input type="time" name="s" step="300" value="${hm(base.s)}" required></label><label>עד<input type="time" name="e" step="300" value="${hm(base.e)}" required></label></div>
    <p class="muted" style="margin:0">כמנהל אפשר לקבוע כל שעה ואורך, גם מחוץ לשעות הפתוחות.</p></div>`,
@@ -662,16 +665,16 @@ const A={
   async tdone(b){b.disabled=true;try{await rpc('cook_ticket',{p_id:b.dataset.id,p_action:'done'});await refreshKds()}catch(e){toast(errMsg(e));b.disabled=false}},
   async tback(b){try{await rpc('cook_ticket',{p_id:b.dataset.id,p_action:'back'});await refreshKds()}catch(e){toast(errMsg(e))}},
   wk(b){SH.week=b.dataset.id==='0'?0:SH.week+(+b.dataset.id);render()},
-  book(b){bookDialog(BOARD.windows.find(w=>w.id===b.dataset.id))},
+  take(b){const w=BOARD.windows.find(x=>x.id===b.dataset.id);if(!w)return;sure(`לקחת את המשמרת ${'ביום '+DAYS[new Date(w.s).getDay()]} ${dmy(w.s)}, ${hm(w.s)}–${hm(w.e)}?`,async()=>{await rpc('cook_take',{p_window:w.id});toast('המשמרת שלך 👍')},'כן, אני לוקח')},
   cancelshift(b){sure('לבטל את המשמרת?',async()=>{await rpc('cook_cancel_shift',{p_id:b.dataset.id});toast('המשמרת בוטלה')},'כן, לבטל')},
   shiftmenu(b){const x=BOARD.shifts.find(s=>s.id===b.dataset.id);if(!x)return;
     if(isAdmin())return adminShiftDialog(x);sure(`המשמרת שלך ${hm(x.s)}–${hm(x.e)}. לבטל אותה?`,async()=>{await rpc('cook_cancel_shift',{p_id:x.id});toast('המשמרת בוטלה')},'לבטל')},
   winadd(b){winDialog(null,b.dataset.id)},winedit(b){winDialog(BOARD.windows.find(w=>w.id===b.dataset.id))},
   ashift(b){adminShiftDialog(null,BOARD.windows.find(w=>w.id===b.dataset.id))},
   async copyweek(){const s=weekStart(SH.week),ps=new Date(s);ps.setDate(ps.getDate()-7);
-    const prev=await rpc('cook_board',{p_from:ps.toISOString(),p_to:s.toISOString()});if(!prev.windows.length)return toast('בשבוע הקודם אין שעות עבודה');
-    sure(`להעתיק ${prev.windows.length} חלונות של שעות עבודה מהשבוע הקודם לשבוע הזה?`,async()=>{const add=d=>{d=new Date(d);d.setDate(d.getDate()+7);return d.toISOString()};
-      const exist=BOARD.windows.map(w=>w.s);await q(sb.from('kitchen_windows').insert(prev.windows.filter(w=>!exist.includes(add(w.s))).map(w=>({starts_at:add(w.s),ends_at:add(w.e),note:w.note}))));toast('הועתק')},'להעתיק')},
+    const prev=await rpc('cook_board',{p_from:ps.toISOString(),p_to:s.toISOString()});if(!prev.windows.length)return toast('בשבוע הקודם אין משמרות');
+    sure(`להעתיק ${prev.windows.length} משמרות מהשבוע הקודם לשבוע הזה? (בלי הטבחים, כל אחד יבחר מחדש)`,async()=>{const add=d=>{d=new Date(d);d.setDate(d.getDate()+7);return d.toISOString()};
+      const exist=BOARD.windows.map(w=>w.s);await q(sb.from('kitchen_windows').insert(prev.windows.filter(w=>!exist.includes(add(w.s))).map(w=>({starts_at:add(w.s),ends_at:add(w.e),note:w.note,slots:+w.slots||1}))));toast('הועתק')},'להעתיק')},
   dedit(b){dishDialog(b.dataset.id)},
   async soldout(b){try{await rpc('cook_dish_active',{p_product:b.dataset.id,p_active:b.dataset.v==='1'});toast(b.dataset.v==='1'?'חזר לחנות':'סומן כאזל. הלקוחות לא יראו אותו');render()}catch(e){toast(errMsg(e))}},
   stimgdel(b){const all=stepsRaw();all[+b.dataset.id].img='';$('#sted').outerHTML=stepsEditor(all)},
