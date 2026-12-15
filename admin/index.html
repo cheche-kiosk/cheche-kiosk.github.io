@@ -583,7 +583,10 @@ V.subs=()=>{const c=calc();return `<section class="band"><div class="wrap"><h1>�
 /* --- cash & wallets --- */
 V.cash=()=>{const c=calc();return `<section class="band"><div class="wrap"><h1>קופה וארנקים</h1>
   <div class="grid2"><div><div class="receipt">${S.wallets.map(w=>`<div class="row"><span>${esc(w.name)}</span><span>${ils(w.balance)}</span></div>`).join('')}${S.fridges.map(f=>`<div class="row sub"><span>מזומן ב${esc(f.name)}</span><span>${ils(f.cash)}</span></div>`).join('')}<div class="row tot"><span>סה״כ כסף</span><span>${ils(c.wallets+c.fcash)}</span></div></div>
-  <div class="bar-actions" style="margin-top:14px"><button class="pri" data-act="draw">משיכה מהעסק</button>${c.dw.open.length?'<button data-act="repay">החזר הלוואה</button>':''}<button data-act="wmove">תנועה ידנית</button><button data-act="addwallet">+ ארנק</button></div>
+  <div class="bar-actions" style="margin-top:14px"><button class="pri" data-act="draw">משיכה מהעסק</button>${c.dw.open.length?'<button data-act="repay">החזר הלוואה</button>':''}${S.wallets.length>1?'<button data-act="wxfer">העברה בין ארנקים</button>':''}<button data-act="wmove">תנועה ידנית</button><button data-act="addwallet">+ ארנק</button></div>
+  ${(()=>{const ng=S.wallets.filter(w=>(w.balance||0)<-0.004);if(!ng.length)return '';const t=r2(-ng.reduce((x,w)=>x+(+w.balance||0),0));
+    return `<div class="receipt draws" style="margin-top:14px">${ng.map(w=>`<div class="row sub"><span>${esc(w.name)} במינוס</span><span class="neg">${ils(w.balance)}</span></div>`).join('')}<div class="row tot"><span>הקיוסק חייב לך</span><span>${ils(t)}</span></div></div>
+    <p class="how">מינוס בארנק = יצא ממנו יותר ממה שהיה בו (למשל שילמת על סחורה מהכסף הפרטי שלך). הוא מתכסה כשנכנס כסף לארנק: משיכה מהמקרר בבדיקה, הפקדה, או "העברה בין ארנקים".</p>`})()}
   <h2 style="margin-top:22px">משיכות מהעסק</h2><div class="receipt draws"><div class="row"><span>רווחים שנמשכו (מתחילת הדרך)</span><b>${ils(c.dw.profit)}</b></div>
   ${c.dw.open.map(([w,v])=>`<div class="row sub"><span>הלוואה פתוחה · ${esc(w)}</span><span>${ils(v)}</span></div>`).join('')}
   <div class="row tot"><span>הלוואות שעוד לא הוחזרו</span><span>${ils(c.dw.loans)}</span></div></div>
@@ -654,9 +657,15 @@ const A={
   draw(){if(!S.wallets.length)return toast('אין ארנקים');const names=drawsCalc().open.map(([w])=>w);
     dlg('משיכה מהעסק',sel('kind','מה זה','<option value="profit">לקיחת רווחים (לא חוזר)</option><option value="loan">הלוואה (צריך להחזיר)</option>')+sel('wid','מאיזה ארנק',S.wallets.map(w=>`<option value="${esc(w.id)}">${esc(w.name)} (${ils(w.balance)})</option>`).join(''))+fld('amt','סכום','','number','required min="0.01"')+fld('who','למי (חובה בהלוואה)','','text','list="drawwho"')+`<datalist id="drawwho">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+fld('note','הערה',''),
       async v=>{const a=r2(num(v.amt)),w=W(v.wid),who=(v.who||'').trim(),kind=v.kind==='loan'?'loan':'profit';if(!(a>0))throw new Error('סכום לא תקין');if(!w)throw new Error('בחרו ארנק');
-        if(a>(w.balance||0)+0.004)throw new Error(`בארנק ${w.name} יש רק ${ils(w.balance)}`);if(kind==='loan'&&!who)throw new Error('כתבו למי ההלוואה');
+        if(kind==='loan'&&!who)throw new Error('כתבו למי ההלוואה');
         const note=(kind==='loan'?'הלוואה ל'+who:'משיכת רווחים'+(who?' · '+who:''))+(v.note?' · '+v.note.trim():'');
-        setTimeout(()=>askSure('לאשר את המשיכה?',`<p>יצאו <b>${ils(a)}</b> מהארנק ${esc(w.name)}: ${esc(note)}.</p><p class="muted">${kind==='loan'?'ההלוואה תירשם כחוב לעסק עד שתוחזר.':'הכסף יוצא מהעסק ולא חוזר.'}</p>`,async()=>{await walletMove(w.id,-a,note,{draw:kind,who});toast('נרשם')},'כן, למשוך'),0)},'המשך')},
+        setTimeout(()=>askSure('לאשר את המשיכה?',`<p>יצאו <b>${ils(a)}</b> מהארנק ${esc(w.name)}: ${esc(note)}.</p>${r2((w.balance||0)-a)<0?`<p class="neg">הארנק יהיה במינוס ${ils(-r2((w.balance||0)-a))}. המינוס הוא כסף שהקיוסק חייב לך, וכסף שייכנס לארנק יכסה אותו.</p>`:''}<p class="muted">${kind==='loan'?'ההלוואה תירשם כחוב לעסק עד שתוחזר.':'הכסף יוצא מהעסק ולא חוזר.'}</p>`,async()=>{await walletMove(w.id,-a,note,{draw:kind,who});toast('נרשם')},'כן, למשוך'),0)},'המשך')},
+  wxfer(){const neg=S.wallets.find(w=>(w.balance||0)<-0.004),src=S.wallets.filter(w=>w!==neg).sort((a,b)=>(b.balance||0)-(a.balance||0))[0];
+    const opts=id=>S.wallets.map(w=>`<option value="${esc(w.id)}"${w.id===id?' selected':''}>${esc(w.name)} (${ils(w.balance)})</option>`).join('');
+    const def=neg&&src?Math.max(0,Math.min(-neg.balance,src.balance||0)):0;
+    dlg('העברה בין ארנקים',sel('from','מאיזה ארנק',opts(src&&src.id))+sel('to','לאיזה ארנק',opts(neg?neg.id:''))+fld('amt','סכום',def?String(r2(def)):'','number','required min="0.01"')+fld('note','הערה',''),
+      async v=>{const a=r2(num(v.amt)),f=W(v.from),t=W(v.to);if(!f||!t||f===t)throw new Error('בחרו שני ארנקים שונים');if(!(a>0))throw new Error('סכום לא תקין');
+        const n=v.note?' · '+v.note.trim():'';await walletMove(f.id,-a,'העברה ל'+t.name+n,{xfer:t.id});await walletMove(t.id,a,'העברה מ'+f.name+n,{xfer:f.id});toast('הועבר')},'העברה')},
   repay(){const open=drawsCalc().open;if(!open.length)return toast('אין הלוואות פתוחות');
     dlg('החזר הלוואה',sel('who','מי מחזיר',open.map(([w,v])=>`<option value="${esc(w)}">${esc(w)} (חייב ${ils(v)})</option>`).join(''))+sel('wid','לאיזה ארנק',wOpts())+fld('amt','סכום','','number','required min="0.01"')+fld('note','הערה',''),
       async v=>{const a=r2(num(v.amt)),o=open.find(([w])=>w===v.who);if(!o)throw new Error('בחרו מי מחזיר');if(!(a>0))throw new Error('סכום לא תקין');if(a>o[1]+0.004)throw new Error(`${o[0]} חייב רק ${ils(o[1])}`);
