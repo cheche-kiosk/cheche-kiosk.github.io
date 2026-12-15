@@ -1,13 +1,13 @@
 /* Kitchen app: shows the order notification (with a long vibration) even when the app is closed,
    brings the app forward on tap, and serves the page from cache when offline. */
-const CACHE='kitchen-v9';
+const CACHE='kitchen-v10';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:'הזמנה חדשה למטבח',body:e.data&&e.data.text()}}
   const title=d.title||'הזמנה חדשה למטבח';
   e.waitUntil((async()=>{
     await self.registration.showNotification(title,{body:d.body||'',tag:d.tag||'order',renotify:true,requireInteraction:true,
-      vibrate:[600,200,600,200,600,200,900],icon:'icon-192.png',badge:'icon-192.png',lang:'he',dir:'rtl',data:{url:d.url||'./#kds',ticket:d.ticket}});
+      vibrate:[800,200,800,200,800,200,800,200,800,200,800,200,1500],icon:'icon-192.png',badge:'icon-192.png',lang:'he',dir:'rtl',data:{url:d.url||'./#kds',ticket:d.ticket}});
     for(const c of await self.clients.matchAll({type:'window',includeUncontrolled:true}))c.postMessage({type:'order',ticket:d.ticket});
   })())});
 self.addEventListener('notificationclick',e=>{e.notification.close();const url=new URL((e.notification.data&&e.notification.data.url)||'./#kds',self.registration.scope).href;
