@@ -198,6 +198,9 @@ footer{border-top:1px solid var(--line);padding:22px 0 100px;color:var(--mute);f
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:9px 9px 11px;border-radius:18px}.price{font-size:18px}.add{width:40px;height:40px}.qty button{width:32px;height:32px}
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.adfs{border:1px solid var(--line);border-radius:14px;padding:8px 12px 10px;margin:0 0 10px;display:grid;gap:4px}.adfs legend{font-weight:800;padding:0 6px}
+.adopt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-weight:600;cursor:pointer}.adopt input{width:22px;height:22px;min-height:0;margin:0}.adopt.off{opacity:.5}
+.adtot{margin:6px 0 0;font-size:17px}.lopts{font-size:14px;font-weight:700;color:var(--ink)}.hasadd{font-size:12px;color:var(--muted,#667);margin-top:4px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -239,7 +242,7 @@ async function q(p){const {data,error}=await p;if(error)throw error;return data}
 const rpc=(f,a)=>q(sb.rpc(f,a||{}));
 const W=w=>`<div class="wrap">${w}</div>`;
 
-let USER=null,ADMIN=false,ME=null,PRODUCTS=[],CATS=[],KS=null,CART=ss.get('cart',{}),FILTER={q:'',cat:'',sort:'default'},recovery=false;
+let USER=null,ADMIN=false,ME=null,PRODUCTS=[],CATS=[],KS=null,ADDONS=[],DLINKS=[],CART=ss.get('cart',{}),FILTER={q:'',cat:'',sort:'default'},recovery=false;
 const route=()=>{const h=location.hash.slice(1).split('/');return {v:h[0]||'shop',sub:h[1]||''}};
 
 function dlg(html,ok,label='שמירה'){const f=$('#dlgf');f.innerHTML=html+`<p class="err" id="dlgerr"></p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn sm" value="cancel" formnovalidate>ביטול</button><button class="btn pri sm" value="ok">${label}</button></div>`;
@@ -271,17 +274,38 @@ const ICON={check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" s
   mail:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#003a32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>'};
 
 /* ---------- data ---------- */
-async function loadShop(){[PRODUCTS,CATS,KS]=await Promise.all([q(sb.from('products').select('*').order('sort_order').order('name')),q(sb.from('categories').select('*').order('sort_order').order('name')),rpc('kitchen_status')])}
+async function loadShop(){[PRODUCTS,CATS,KS,ADDONS,DLINKS]=await Promise.all([q(sb.from('products').select('*').order('sort_order').order('name')),q(sb.from('categories').select('*').order('sort_order').order('name')),rpc('kitchen_status'),
+  q(sb.from('addons').select('*').eq('active',true).order('sort_order').order('name')).catch(()=>[]),q(sb.from('dish_addons').select('*')).catch(()=>[])])}
 async function loadMe(){ME=USER?await rpc('my_member'):null}
 async function loadUser(){const {data}=await sb.auth.getSession();USER=data.session?.user||null;if(!USER){ADMIN=false;ME=null;return}
   const [a,m]=await Promise.all([rpc('is_admin').catch(()=>false),rpc('my_member').catch(()=>null)]);ADMIN=!!a;ME=m}
 
 /* ---------- shop ---------- */
 const priceOf=p=>p.member_price!=null?+p.member_price:+p.price;
-const avail=p=>p.active&&p.stock!==0&&!(p.is_kitchen&&KS&&!KS.open);
-const cartItems=()=>Object.entries(CART).map(([id,qt])=>({p:PRODUCTS.find(p=>p.id===id),qt})).filter(x=>x.p&&x.qt>0);
+const avail=p=>p.active&&!p.soldout&&p.stock!==0&&!(p.is_kitchen&&KS&&!KS.open);
+/* add-ons: what a dish offers, at which price */
+const dishAdds=p=>DLINKS.filter(l=>l.product_id===p.id).map(l=>{const a=ADDONS.find(x=>x.id===l.addon_id);return a?{a,price:l.price!=null?+l.price:+a.price,ok:!a.soldout}:null}).filter(Boolean)
+  .sort((x,y)=>(x.a.sort_order-y.a.sort_order)||x.a.name.localeCompare(y.a.name,'he'));
+const hasAdds=p=>dishAdds(p).length>0;
+const keyPid=k=>k.split('|')[0],keyAds=k=>(k.split('|')[1]||'').split(',').filter(Boolean);
+const optsTxt=ads=>[...ads.filter(x=>x.a.kind==='option'),...ads.filter(x=>x.a.kind!=='option')].map(x=>(x.a.kind==='option'?'':'+ ')+x.a.name).join(' · ');
+const cartItems=()=>Object.entries(CART).map(([key,qt])=>{const p=PRODUCTS.find(p=>p.id===keyPid(key));if(!p)return null;const da=dishAdds(p);
+    const ads=keyAds(key).map(id=>da.find(x=>x.a.id===id));if(ads.some(x=>!x))return null;return {key,p,qt,ads,unit:priceOf(p)+ads.reduce((s,x)=>s+x.price,0)}}).filter(x=>x&&x.qt>0);
+const pidCount=pid=>Object.entries(CART).filter(([k])=>keyPid(k)===pid).reduce((s,[,n])=>s+n,0);
 const cartCount=()=>cartItems().reduce((s,x)=>s+x.qt,0);
-const cartTotal=()=>cartItems().reduce((s,x)=>s+priceOf(x.p)*x.qt,0);
+const cartTotal=()=>cartItems().reduce((s,x)=>s+x.unit*x.qt,0);
+function pickAdds(p){const da=dishAdds(p),groups={};for(const x of da)if(x.a.kind==='option')(groups[x.a.grp||'בחירה']=groups[x.a.grp||'בחירה']||[]).push(x);const extras=da.filter(x=>x.a.kind!=='option');
+  const gl=Object.entries(groups),pr=v=>v?'+'+ils(v):'חינם';
+  if(gl.some(([,l])=>!l.some(x=>x.ok)))return toast('אחת הבחירות במנה הזו אזלה כרגע');
+  dlg(`<h3 style="margin:0 0 4px">${esc(p.name)}</h3><p class="muted" style="margin:0 0 12px">${ils(priceOf(p))}</p>
+   ${gl.map(([g,l],i)=>`<fieldset class="adfs"><legend>${esc(g)} <span class="muted">(בוחרים אחת)</span></legend>${l.map((x,j)=>`<label class="adopt${x.ok?'':' off'}"><input type="radio" name="g${i}" value="${esc(x.a.id)}" ${x.ok?'':'disabled'} ${x.ok&&j===l.findIndex(y=>y.ok)?'checked':''} required><span>${esc(x.a.name)}</span><span class="muted">${x.ok?(x.price?'+'+ils(x.price):''):'אזל'}</span></label>`).join('')}</fieldset>`).join('')}
+   ${extras.length?`<fieldset class="adfs"><legend>תוספות</legend>${extras.map(x=>`<label class="adopt${x.ok?'':' off'}"><input type="checkbox" name="x_${esc(x.a.id)}" ${x.ok?'':'disabled'}><span>${esc(x.a.name)}</span><span class="muted">${x.ok?pr(x.price):'אזל'}</span></label>`).join('')}</fieldset>`:''}
+   <p class="adtot">סה״כ למנה: <b id="adtot">${ils(priceOf(p))}</b></p>`,
+   async v=>{const ids=[];gl.forEach(([g],i)=>{if(!v['g'+i])throw new Error('צריך לבחור '+g);ids.push(v['g'+i])});for(const x of extras)if(v['x_'+x.a.id])ids.push(x.a.id);
+     if(p.stock>=0&&pidCount(p.id)+1>p.stock)throw new Error('לא נשאר יותר במלאי');
+     const key=ids.length?p.id+'|'+ids.sort().join(','):p.id;CART[key]=(CART[key]||0)+1;saveCart();toast('נוסף לסל')},'הוספה לסל');
+  const f=$('#dlgf'),upd=()=>{let t=priceOf(p);for(const x of da){const i=f.querySelector(`input[value="${CSS.escape(x.a.id)}"],input[name="x_${CSS.escape(x.a.id)}"]`);if(i&&i.checked)t+=x.price}$('#adtot').textContent=ils(t)};
+  f.addEventListener('change',upd);upd()}
 const saveCart=()=>{ss.set('cart',CART);fcart()};
 function heroHtml(){const hasK=PRODUCTS.some(p=>p.is_kitchen&&p.active);
   const status=hasK?`<span class="kick"><i class="dot${KS.open?'':' off'}"></i>${KS.open?`המטבח פתוח עכשיו${KS.until?' · עד '+esc(KS.until):''}`:`המטבח סגור כרגע${KS.next?' · נפתח ב-'+esc(KS.next):''}`}</span>`:`<span class="kick"><i class="dot"></i>בלי מזומן · משלמים מהיתרה</span>`;
@@ -295,9 +319,9 @@ function shopView(){
   return heroHtml()+W(`<section class="sec">${USER?'':`<div class="steps"><div class="step"><b>1</b><h3>נרשמים</h3><p>חצי דקה עם המייל. אם היה לך כרטיס באתר הקודם, הוא מתחבר לבד.</p></div><div class="step"><b>2</b><h3>טוענים יתרה</h3><p>מפקידים אצל המנהל, והיתרה מופיעה בחשבון מיד.</p></div><div class="step"><b>3</b><h3>קונים בלחיצה</h3><p>בוחרים, משלמים מהיתרה ולוקחים מהמקרר.</p></div></div>`}
   <div class="bar"><div class="search">${ICON.search}<input id="q" type="search" placeholder="מה בא לך?" value="${esc(FILTER.q)}" aria-label="חיפוש מוצר"></div><select id="sort" aria-label="מיון">${[['default','מומלץ'],['name','לפי שם'],['price_asc','מהזול ליקר'],['price_desc','מהיקר לזול']].map(([v,l])=>`<option value="${v}"${FILTER.sort===v?' selected':''}>${l}</option>`).join('')}</select></div>
   <div class="cats" role="tablist"><button class="cat${FILTER.cat?'':' on'}" data-act="cat" data-id=""><span class="ic">✨</span>הכול</button>${CATS.map(c=>`<button class="cat${FILTER.cat===c.id?' on':''}" data-act="cat" data-id="${esc(c.id)}"><span class="ic">${esc(c.icon)}</span>${esc(c.name)}</button>`).join('')}</div>
-  ${list.length?`<div class="grid">${list.map(p=>{const n=CART[p.id]||0,ok=avail(p);return `<article class="card${n?' in':''}">${p.is_kitchen?'<span class="badge">מהמטבח</span>':''}${pic(p)}<h3>${esc(p.name)}</h3>${p.description?`<div class="desc">${esc(p.description)}</div>`:''}
+  ${list.length?`<div class="grid">${list.map(p=>{const n=pidCount(p.id),ok=avail(p),ha=hasAdds(p);return `<article class="card${n?' in':''}">${p.is_kitchen?'<span class="badge">מהמטבח</span>':''}${pic(p)}<h3>${esc(p.name)}</h3>${p.description?`<div class="desc">${esc(p.description)}</div>`:''}
     <div class="foot"><span class="price">${ils(priceOf(p))}${p.member_price!=null?`<span class="was">${ils(p.price)}</span>`:''}</span>
-    ${!ok?`<span class="na">${p.stock===0?'אזל':'לא זמין כרגע'}</span>`:n?`<div class="qty"><button data-act="dec" data-id="${esc(p.id)}" aria-label="פחות ${esc(p.name)}">−</button><b>${n}</b><button data-act="inc" data-id="${esc(p.id)}" aria-label="עוד ${esc(p.name)}">+</button></div>`:`<button class="add" data-act="inc" data-id="${esc(p.id)}" aria-label="הוספת ${esc(p.name)} לסל">+</button>`}</div></article>`}).join('')}</div>`:'<div class="empty">לא מצאנו מוצר כזה. אולי בשם אחר?</div>'}</section>`)}
+    ${!ok?`<span class="na">${p.stock===0||p.soldout?'אזל':'לא זמין כרגע'}</span>`:n?`<div class="qty"><button data-act="${ha?'decp':'dec'}" data-id="${esc(p.id)}" aria-label="פחות ${esc(p.name)}">−</button><b>${n}</b><button data-act="${ha?'pick':'inc'}" data-id="${esc(p.id)}" aria-label="עוד ${esc(p.name)}">+</button></div>`:`<button class="add" data-act="${ha?'pick':'inc'}" data-id="${esc(p.id)}" aria-label="הוספת ${esc(p.name)} לסל">+</button>`}</div>${ha&&ok?'<div class="hasadd">אפשר לבחור תוספות</div>':''}</article>`}).join('')}</div>`:'<div class="empty">לא מצאנו מוצר כזה. אולי בשם אחר?</div>'}</section>`)}
 function fcart(){const el=$('#fcart'),it=cartItems(),v=route().v;if(!it.length||v!=='shop'){el.innerHTML='';navCount();return}
   el.innerHTML=`<a class="fcart" href="#cart"><span><b>${cartCount()}</b> בסל · <b>${ils(cartTotal())}</b></span><span class="btn lime sm" style="min-height:44px">לתשלום ←</span></a>`;navCount()}
 function navCount(){const i=$('#navcount');if(i){const n=cartCount();i.textContent=n;i.hidden=!n}}
@@ -307,13 +331,13 @@ function cartView(){const it=cartItems();if(!it.length)return W(`<section class=
    :!ME?noSub()
    :`<div class="sum"><span class="muted">היתרה שלך</span><b>${ils(bal)}</b></div><div class="sum"><span class="muted">אחרי הקנייה</span><b class="${bal-tot<0?'neg':''}">${ils(bal-tot)}</b></div>
      ${bal<tot?'<div class="notice">אין מספיק יתרה לקנייה הזו. אפשר להוריד פריטים או לטעון יתרה אצל המנהל.</div>':''}<p class="err" id="payerr"></p><button class="btn lime big" data-act="pay" ${bal<tot?'disabled':''}>תשלום ${ils(tot)} מהיתרה</button>`;
-  return W(`<section class="sec"><h2 class="t">הסל שלך</h2><div class="two"><div class="panel">${it.map(x=>`<div class="li">${pic(x.p)}<div><b>${esc(x.p.name)}</b><div class="muted" style="font-size:14px">${ils(priceOf(x.p))} ליחידה</div></div><div style="display:grid;gap:6px;justify-items:end"><b>${ils(priceOf(x.p)*x.qt)}</b><div class="qty"><button data-act="dec" data-id="${esc(x.p.id)}" aria-label="פחות">−</button><b>${x.qt}</b><button data-act="inc" data-id="${esc(x.p.id)}" aria-label="עוד">+</button></div></div></div>`).join('')}
+  return W(`<section class="sec"><h2 class="t">הסל שלך</h2><div class="two"><div class="panel">${it.map(x=>`<div class="li">${pic(x.p)}<div><b>${esc(x.p.name)}</b>${x.ads.length?`<div class="lopts">${esc(optsTxt(x.ads))}</div>`:''}<div class="muted" style="font-size:14px">${ils(x.unit)} ליחידה</div></div><div style="display:grid;gap:6px;justify-items:end"><b>${ils(x.unit*x.qt)}</b><div class="qty"><button data-act="dec" data-id="${esc(x.key)}" aria-label="פחות">−</button><b>${x.qt}</b><button data-act="inc" data-id="${esc(x.key)}" aria-label="עוד">+</button></div></div></div>`).join('')}
    ${kitchen?`<label style="margin-top:12px">מתי להכין את מוצרי המטבח? (לא חובה)<input type="time" id="sched"></label>`:''}</div>
    <div class="panel"><div class="sum big"><span>סה״כ</span><span>${ils(tot)}</span></div>${pay}<p style="text-align:center;margin:12px 0 0"><a href="#shop" class="muted">← להמשיך לקנות</a></p></div></div></section>`)}
 async function pay(btn){btn.disabled=true;btn.textContent='משלם…';
-  const items=cartItems().map(x=>({product_id:x.p.id,qty:x.qt})),sched=$('#sched')?.value||null,req=ss.get('req',null)||rid();ss.set('req',req);
+  const items=cartItems().map(x=>({product_id:x.p.id,qty:x.qt,addons:x.ads.map(a=>a.a.id)})),sched=$('#sched')?.value||null,req=ss.get('req',null)||rid();ss.set('req',req);
   try{const r=await rpc('checkout',{p_items:items,p_scheduled_time:sched,p_request_id:req});CART={};ss.set('req',null);saveCart();await Promise.all([loadMe(),loadShop()]);
-    ss.set('lastOrder',r);if(r.ticket_id){TRK.paid=r;location.hash='shop';trkOpen(r.ticket_id);if(r.ticket_numbers&&r.ticket_numbers.length>1)toast('המנות נשלחו למטבח כ-'+r.ticket_numbers.length+' הזמנות נפרדות: '+r.ticket_numbers.map(n=>'#'+n).join(', '))}else location.hash='done'}catch(e){const m=errMsg(e);if(/לא נשאר מספיק|מוצר לא זמין/.test(m)){try{await loadShop();for(const id in CART){const p=PRODUCTS.find(x=>x.id===id),mx=!p||!avail(p)?0:p.stock<0?CART[id]:Math.min(CART[id],p.stock);if(mx>0)CART[id]=mx;else delete CART[id]}saveCart();ss.set('req',null);render();toast(m+'. הסל עודכן לפי מה שנשאר.');return}catch(_){}}$('#payerr').textContent=m;btn.disabled=false;btn.textContent='לנסות שוב';ss.set('req',null)}}
+    ss.set('lastOrder',r);if(r.ticket_id){TRK.paid=r;location.hash='shop';trkOpen(r.ticket_id)}else location.hash='done'}catch(e){const m=errMsg(e);if(/לא נשאר מספיק|מוצר לא זמין|אזל|תוספת|צריך לבחור|אפשרות/.test(m)){try{await loadShop();const okKeys=new Set(cartItems().map(x=>x.key));for(const id in CART){const p=PRODUCTS.find(x=>x.id===keyPid(id)),mx=!p||!avail(p)||!okKeys.has(id)?0:p.stock<0?CART[id]:Math.min(CART[id],p.stock);if(mx>0)CART[id]=mx;else delete CART[id]}saveCart();ss.set('req',null);render();toast(m+'. הסל עודכן לפי מה שנשאר.');return}catch(_){}}$('#payerr').textContent=m;btn.disabled=false;btn.textContent='לנסות שוב';ss.set('req',null)}}
 function doneView(){const r=ss.get('lastOrder',null);if(!r)return W(`<div class="empty" style="margin:40px 0"><a href="#shop">לחנות</a></div>`);
   return W(`<section class="sec"><div class="panel sent" style="max-width:520px;margin:20px auto"><div class="ic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#003a32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h2 class="t" style="margin:0">בתיאבון!</h2><p class="muted" style="margin:0">הקנייה שולמה מהיתרה. אפשר לקחת מהמקרר.</p>
    <div style="width:100%"><div class="sum"><span class="muted">שולם</span><b>${ils(r.total)}</b></div>${r.balance!=null?`<div class="sum"><span class="muted">יתרה עכשיו</span><b>${ils(r.balance)}</b></div>`:''}<div class="sum"><span class="muted">מספר הזמנה</span><b>${esc(String(r.order_id).slice(-6))}</b></div>
@@ -345,7 +369,7 @@ function trkText(t){const cook=t.cook?esc(t.cook):'הטבח';
 function trkCard(t){const [h,sub,step]=trkText(t),rate=(t.status==='ready'||t.status==='done')&&!t.rating;
   return `<article class="trk" data-trk="${esc(t.id)}"><div class="muted" style="font-size:13px">הזמנה מהמטבח${t.number?' #'+esc(t.number):''}</div>${trkRing(t)}<h3>${h}</h3>${sub?`<p class="sub">${sub}</p>`:''}
    ${step?`<div class="trsteps" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`:''}
-   ${t.items&&t.items.length?`<div class="items">${t.items.map(i=>esc(i.name)+' ×'+i.qty).join(' · ')}</div>`:''}
+   ${t.items&&t.items.length?`<div class="items">${t.items.map(i=>esc(i.name)+(i.opts?' ('+esc(i.opts)+')':'')+' ×'+i.qty).join(' · ')}</div>`:''}
    ${rate?`<div class="rate"><b>איך היה האוכל?</b><div class="rstars">${[1,2,3,4,5].map(n=>`<button type="button" data-act="rstar" data-id="${esc(t.id)}:${n}" class="${n<=(TRK.stars[t.id]||0)?'on':''}" aria-label="${n} כוכבים">★</button>`).join('')}</div>
      <textarea id="rt-${esc(t.id)}" maxlength="500" placeholder="רוצה להוסיף משהו לטבח? (לא חובה)" style="min-height:64px"></textarea><button class="btn pri" data-act="rate" data-id="${esc(t.id)}">שליחת דירוג</button></div>`
     :t.rating?`<div style="font-size:24px;color:#f5b400;letter-spacing:2px">${'★'.repeat(t.rating)}<span style="color:var(--line)">${'★'.repeat(5-t.rating)}</span></div>${t.rating_text?`<p class="sub" style="margin:0">"${esc(t.rating_text)}"</p>`:''}`:''}</article>`}
@@ -476,7 +500,7 @@ const AV={
     const per=days.map(d=>{const k=dayKey(d);return {l:d.toLocaleDateString('he-IL',{weekday:'short'}),v:orders.filter(o=>dayKey(o.created_at)===k).reduce((s,o)=>s+ +o.total,0)}}),mx=Math.max(1,...per.map(p=>p.v));
     return `<div class="kpis"><div class="kpi"><span>הכנסות היום</span><b>${ils(td.reduce((s,o)=>s+ +o.total,0))}</b></div><div class="kpi"><span>הזמנות היום</span><b>${td.length}</b></div><div class="kpi"><span>סך כל ההכנסות</span><b>${ils(orders.reduce((s,o)=>s+ +o.total,0))}</b></div><div class="kpi"><span>יתרות משתמשים</span><b>${ils(members.reduce((s,m)=>s+ +m.balance,0))}</b></div></div>
     <div class="panel"><h3 style="margin-top:0">הכנסות ב-7 הימים האחרונים</h3><div class="bars">${per.map(p=>`<div class="brow"><span>${p.l}</span><i style="width:${p.v/mx*100}%"></i><span class="n">${ils(p.v)}</span></div>`).join('')}</div></div>
-    <h3>הזמנות אחרונות</h3><div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>מה</th><th class="n">סכום</th></tr></thead><tbody>${orders.slice(0,8).map(o=>`<tr><td>${fdt(o.created_at)}</td><td>${esc(o.member_name)}</td><td>${o.items.map(i=>esc(i.name)+(i.qty>1?' ×'+i.qty:'')).join(', ')}</td><td class="n">${ils(o.total)}</td></tr>`).join('')}</tbody></table></div>
+    <h3>הזמנות אחרונות</h3><div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>מה</th><th class="n">סכום</th></tr></thead><tbody>${orders.slice(0,8).map(o=>`<tr><td>${fdt(o.created_at)}</td><td>${esc(o.member_name)}</td><td>${o.items.map(i=>esc(i.name)+(i.opts?' ('+esc(i.opts)+')':'')+(i.qty>1?' ×'+i.qty:'')).join(', ')}</td><td class="n">${ils(o.total)}</td></tr>`).join('')}</tbody></table></div>
     <h3>תנועות אחרונות</h3>${txTable(tx)}`},
   async products(){const ps=await q(sb.from('products').select('*').order('sort_order').order('name'));
     return `<button class="btn pri" data-act="pedit" data-id="">+ מוצר חדש</button><div class="panel scroll" style="margin-top:12px"><p class="muted" style="margin:10px 0 0">תמונה: לוחצים על "תמונה" ובוחרים קובץ מהטלפון או מהמחשב. האתר חותך לריבוע ומקטין לבד.</p><input type="file" id="pfile" accept="image/*" hidden><table class="stack"><thead><tr><th>מוצר</th><th>קטגוריה</th><th class="n">מחיר</th><th class="n">מחיר מנוי</th><th class="n">מלאי</th><th>מצב</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td><div class="thumb">${pic(p)}<span><b>${esc(p.name)}</b>${p.is_kitchen?' <span class="tag">מטבח</span>':''}</span></div></td><td>${esc(CATS.find(c=>c.id===p.category_id)?.name||'')}</td><td class="n">${ils(p.price)}</td><td class="n">${p.member_price!=null?ils(p.member_price):''}</td><td class="n">${p.stock<0?'ללא הגבלה':p.stock}</td><td>${p.active?'פעיל':'<span class="muted">מוסתר</span>'}</td><td><div class="row"><button class="btn sm pri" data-act="pimg" data-id="${esc(p.id)}">${p.image_url?'החלפת תמונה':'תמונה'}</button>${p.image_url?`<button class="btn sm" data-act="pimgdel" data-id="${esc(p.id)}">הסרת תמונה</button>`:''}<button class="btn sm" data-act="pedit" data-id="${esc(p.id)}">עריכה</button></div></td></tr>`).join('')}</tbody></table></div>`},
@@ -487,7 +511,7 @@ const AV={
   async orders(){const [ks,os]=await Promise.all([q(sb.from('kitchen_settings').select('purchases_audited_at').single()),q(sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300))]);
     const since=ks.purchases_audited_at,pend=os.filter(o=>o.status!=='cancelled'&&(!since||o.created_at>since));
     return `<div class="panel" style="margin-bottom:12px"><b>בדיקת רכישות:</b> ${pend.length} הזמנות בסך ${ils(pend.reduce((s,o)=>s+ +o.total,0))} מאז הבדיקה האחרונה${since?' ('+fdt(since)+')':''}. <button class="btn sm pri" data-act="audit">סימון שנבדק עד עכשיו</button></div>
-    <div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>מה</th><th class="n">סכום</th><th></th></tr></thead><tbody>${os.map(o=>`<tr${since&&o.created_at<=since?' class="muted"':''}><td>${fdt(o.created_at)}</td><td>${esc(o.member_name)}</td><td>${o.items.map(i=>esc(i.name)+(i.qty>1?' ×'+i.qty:'')).join(', ')}</td><td class="n">${o.status==='cancelled'?'<s>'+ils(o.total)+'</s>':ils(o.total)}</td><td>${o.status==='cancelled'?'<span class="tag">בוטלה</span>':!since||o.created_at>since?'<span class="tag">חדש</span>':''}</td></tr>`).join('')}</tbody></table></div>`},
+    <div class="panel scroll"><table class="stack"><thead><tr><th>מתי</th><th>מי</th><th>מה</th><th class="n">סכום</th><th></th></tr></thead><tbody>${os.map(o=>`<tr${since&&o.created_at<=since?' class="muted"':''}><td>${fdt(o.created_at)}</td><td>${esc(o.member_name)}</td><td>${o.items.map(i=>esc(i.name)+(i.opts?' ('+esc(i.opts)+')':'')+(i.qty>1?' ×'+i.qty:'')).join(', ')}</td><td class="n">${o.status==='cancelled'?'<s>'+ils(o.total)+'</s>':ils(o.total)}</td><td>${o.status==='cancelled'?'<span class="tag">בוטלה</span>':!since||o.created_at>since?'<span class="tag">חדש</span>':''}</td></tr>`).join('')}</tbody></table></div>`},
   async kitchen(){return `<div class="panel" style="display:grid;gap:12px;max-width:620px"><h3 style="margin:0">המטבח עבר לאפליקציה של הטבחים</h3>
     <p class="muted" style="margin:0">טבחים, מנות ותשלום לטבח, שעות עבודה ומשמרות, הזמנות בזמן אמת ודוחות. המטבח פתוח ללקוחות כשיש טבח במשמרת. כאן נשאר רק הסימון "מוצר מטבח" במוצרים.</p>
     <div class="row"><a class="btn pri" href="kitchen/#admin" target="_blank" rel="noopener">לניהול המטבח ←</a><span class="kick" style="background:var(--soft);border-color:var(--line)"><i class="dot${KS&&KS.open?'':' off'}"></i>${KS&&KS.open?'פתוח עכשיו'+(KS.until?' עד '+esc(KS.until):''):'סגור עכשיו'+(KS&&KS.next?' · נפתח ב-'+esc(KS.next):'')}</span></div></div>`},
@@ -547,7 +571,9 @@ const A={
     const blob=new Blob(['\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download='יומן-פעולות-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)},
   async install(){if(isStandalone())return toast('האפליקציה כבר פתוחה');if(installEvt){const e=installEvt;installEvt=null;e.prompt();try{const r=await e.userChoice;if(r&&r.outcome==='accepted')toast('מתקינים…')}catch(_){}return}installHelp()},
   cat(id){FILTER.cat=id;render()},
-  inc(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;const n=(CART[id]||0)+1;if(p.stock>=0&&n>p.stock)return toast('לא נשאר יותר במלאי');CART[id]=n;saveCart();render()},
+  inc(id){const p=PRODUCTS.find(x=>x.id===keyPid(id));if(!p)return;if(p.stock>=0&&pidCount(p.id)+1>p.stock)return toast('לא נשאר יותר במלאי');CART[id]=(CART[id]||0)+1;saveCart();render()},
+  pick(id){const p=PRODUCTS.find(x=>x.id===id);if(p)pickAdds(p)},
+  decp(id){const ks=Object.keys(CART).filter(k=>keyPid(k)===id);const k=ks[ks.length-1];if(!k)return;CART[k]=Math.max(0,CART[k]-1);if(!CART[k])delete CART[k];saveCart();render()},
   dec(id){CART[id]=Math.max(0,(CART[id]||0)-1);if(!CART[id])delete CART[id];saveCart();render()},
   pay(_,b){pay(b)},
   eye(_,b){const i=b.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'הסתר':'הצג';b.setAttribute('aria-label',show?'הסתרת הסיסמה':'הצגת הסיסמה')},
