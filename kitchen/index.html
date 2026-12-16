@@ -290,7 +290,26 @@ const SB_URL='https://myvkbzurhxpqrmmrijmf.supabase.co',SB_KEY='sb_publishable_X
 const HERE=location.origin+location.pathname.replace(/index\.html$/,'');
 let lockChain=Promise.resolve();const tabLock=(n,t,fn)=>{const r=lockChain.then(()=>fn(),()=>fn());lockChain=r.catch(()=>{});return r};
 /* own session key: signing in or out here does not touch the shop */
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,storageKey:'cheche-kitchen-auth',lock:tabLock}});
+function onNetBack(){if(USER&&CM&&canKitchen())refreshKds()}
+const RETRY_RPC=/\/rpc\/(cook_kds|my_tickets|kitchen_status|my_member|cook_me|game_top|cook_board|cook_earnings|cook_dishes|ticket_status|push_key|push_count|checkout|admin_kitchen_report|admin_users)$/;
+// every request has a time limit (a stuck request never freezes the screen); safe requests retry twice on a network hiccup
+async function netFetch(url,opt={}){const u=String(url),path=u.split('?')[0],m=String(opt.method||'GET').toUpperCase(),
+  retry=(m==='GET'||m==='HEAD'||(m==='POST'&&RETRY_RPC.test(path)))&&!path.includes('/auth/');
+  for(let i=0;;i++){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),path.includes('/storage/')?60000:20000);
+    if(opt.signal){if(opt.signal.aborted)ac.abort();else opt.signal.addEventListener('abort',()=>ac.abort(),{once:true})}
+    try{const r=await fetch(url,{...opt,signal:ac.signal});clearTimeout(tm);
+      if(retry&&i<2&&(r.status===502||r.status===503||r.status===504)){await new Promise(z=>setTimeout(z,700*(i+1)));continue}
+      return r}
+    catch(e){clearTimeout(tm);if(opt.signal&&opt.signal.aborted)throw e;
+      if(!retry||i>=2)throw new Error(navigator.onLine===false?'אין חיבור לאינטרנט. בדקו את הרשת ונסו שוב.':'בעיית תקשורת עם השרת. נסו שוב בעוד רגע.');
+      await new Promise(z=>setTimeout(z,700*(i+1)))}}}
+function netBar(off){let b=document.getElementById('netbar');if(!off){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='netbar';b.setAttribute('role','status');
+    b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9999;background:#b3261e;color:#fff;font:700 14px Heebo,system-ui,sans-serif;text-align:center;padding:8px calc(10px + env(safe-area-inset-left)) 8px;padding-top:calc(8px + env(safe-area-inset-top))';
+    b.textContent='אין חיבור לאינטרנט. מה שתעשו עכשיו לא יישמר עד שהחיבור יחזור.';document.body.appendChild(b)}}
+addEventListener('offline',()=>netBar(1));addEventListener('online',()=>{netBar(0);try{onNetBack()}catch(_){}});
+if(navigator.onLine===false)addEventListener('DOMContentLoaded',()=>netBar(1));
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,storageKey:'cheche-kitchen-auth',lock:tabLock},global:{fetch:netFetch}});
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ils=n=>{n=Math.round((+n||0)*100)/100;return (n<0?'−':'')+'₪'+Math.abs(n).toLocaleString('he-IL',{maximumFractionDigits:2})};
@@ -300,7 +319,7 @@ const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שיש
 const dmy=d=>{d=new Date(d);return d.getDate()+'.'+(d.getMonth()+1)};
 const fdt=d=>dmy(d)+' '+hm(d);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3400)};
-const errMsg=e=>(e&&(e.message||e.error_description))||String(e);
+const errMsg=e=>{const m=(e&&(e.message||e.error_description))||String(e);return /Failed to fetch|NetworkError|Load failed|network error|aborted|ERR_/i.test(m)?'בעיית תקשורת. בדקו את האינטרנט ונסו שוב.':/JWT expired|invalid JWT|Refresh Token/i.test(m)?'החיבור פג. התחברו מחדש.':m};
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
 const rpc=(f,a)=>q(sb.rpc(f,a||{}));
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem('kitchen.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('kitchen.'+k,JSON.stringify(v))}catch(e){}}};
