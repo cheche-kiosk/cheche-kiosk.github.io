@@ -225,9 +225,12 @@ footer{border-top:1px solid var(--line);padding:22px 0 100px;color:var(--mute);f
 <div id="fcart"></div>
 <dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script>/* the library's main server is down or blocked: try a second server (same file, same fingerprint) */window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"><\/script>')</script>
 <script>
-{
+(()=>{
+/* without the library nothing can work: say so and offer to try again (also by itself when the internet comes back) */
+if(!window.supabase){const a=document.getElementById('app');if(a)a.innerHTML='<div class="wrap"><div class="notice" style="margin-top:24px">לא הצלחנו לטעון את האתר. בדקו את החיבור לאינטרנט ונסו שוב.</div><p><button class="btn" type="button" id="libretry">לנסות שוב</button></p></div>';const b=document.getElementById('libretry');if(b)b.onclick=()=>location.reload();addEventListener('online',()=>location.reload());return}
 const SB_URL='https://myvkbzurhxpqrmmrijmf.supabase.co',SB_KEY='sb_publishable_XaEK7lClGru7h72ycM8SdA_6TcfaCUD';
 /* In-tab lock instead of the default cross-tab navigator.locks: one stuck tab must never freeze sign-in in every other tab. */
 let lockChain=Promise.resolve();const tabLock=(name,timeout,fn)=>{const run=lockChain.then(()=>fn(),()=>fn());lockChain=run.catch(()=>{});return run};
@@ -263,14 +266,16 @@ const noSub=small=>`<div class="nosub${small?' sm':''}"><div><b>עוד אין ל
 const fday=s=>s?new Date(s).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}):'';
 const fdt=s=>{if(!s)return '';const d=new Date(s);return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)};
-const errMsg=e=>{const m=(e&&(e.message||e.error_description))||String(e);return /Failed to fetch|NetworkError|Load failed|network error|aborted|ERR_/i.test(m)?'בעיית תקשורת. בדקו את האינטרנט ונסו שוב.':/JWT expired|invalid JWT|Refresh Token/i.test(m)?'החיבור פג. התחברו מחדש.':m};
+const errMsg=e=>{const m=(e&&(e.message||e.error_description))||String(e);return /Failed to fetch|NetworkError|Load failed|network error|aborted|ERR_/i.test(m)?'בעיית תקשורת. בדקו את האינטרנט ונסו שוב.':/JWT expired|invalid JWT|Refresh Token|permission denied for function/i.test(m)?'החיבור פג. התחברו מחדש.':/Unexpected token|not valid JSON|JSON\.parse|<!DOCTYPE/i.test(m)?'בעיית תקשורת. בדקו את האינטרנט ונסו שוב.':m};
 const ss={get(k,d){try{return JSON.parse(localStorage.getItem('cheche.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('cheche.'+k,JSON.stringify(v))}catch(e){}}};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
 const rpc=(f,a)=>q(sb.rpc(f,a||{}));
 const W=w=>`<div class="wrap">${w}</div>`;
 
-let USER=null,ADMIN=false,ME=null,PRODUCTS=[],CATS=[],KS=null,ADDONS=[],DLINKS=[],AGROUPS=[],CART=ss.get('cart',{}),FILTER={q:'',cat:'',sort:'default'},recovery=false;
+/* a cart kept on the device is checked before use: only whole quantities from 1 to 99 */
+function cleanCart(c){const o={};if(c&&typeof c==='object'&&!Array.isArray(c))for(const k of Object.keys(c)){const n=Math.floor(+c[k]);if(k&&k.length<400&&n>=1)o[k]=Math.min(n,99)}return o}
+let USER=null,ADMIN=false,ME=null,PRODUCTS=[],CATS=[],KS=null,ADDONS=[],DLINKS=[],AGROUPS=[],CART=cleanCart(ss.get('cart',{})),FILTER={q:'',cat:'',sort:'default'},recovery=false;
 const route=()=>{const h=location.hash.slice(1).split('/');return {v:h[0]||'shop',sub:h[1]||''}};
 
 function dlg(html,ok,label='שמירה'){const f=$('#dlgf');f.innerHTML=html+`<p class="err" id="dlgerr"></p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn sm" value="cancel" formnovalidate>ביטול</button><button class="btn pri sm" value="ok">${label}</button></div>`;
@@ -373,7 +378,7 @@ async function pay(btn){btn.disabled=true;btn.textContent='משלם…';
   const items=cartItems().map(x=>({product_id:x.p.id,qty:x.qt,addons:x.ads.map(a=>a.a.id)})),sched=$('#sched')?.value||null,req=ss.get('req',null)||rid();ss.set('req',req);
   try{const r=await rpc('checkout',{p_items:items,p_scheduled_time:sched,p_request_id:req,p_total:+cartTotal().toFixed(2)});CART={};ss.set('req',null);saveCart();await Promise.all([loadMe(),loadShop()]);
     ss.set('lastOrder',r);if(r.ticket_id){TRK.paid=r;location.hash='shop';trkOpen(r.ticket_id)}else location.hash='done'}catch(e){const m=errMsg(e);if(/לא נשאר מספיק|מוצר לא זמין|אזל|תוספת|צריך לבחור|אפשרות|המחיר השתנה/.test(m)){try{await loadShop();const okKeys=new Set(cartItems().map(x=>x.key));for(const id in CART){const p=PRODUCTS.find(x=>x.id===keyPid(id)),mx=!p||!avail(p)||!okKeys.has(id)?0:p.stock<0?CART[id]:Math.min(CART[id],p.stock);if(mx>0)CART[id]=mx;else delete CART[id]}saveCart();ss.set('req',null);render();toast(/המחיר השתנה/.test(m)?'המחיר השתנה מאז שפתחת את הסל. הסל מעודכן עכשיו, בדקו ונסו שוב.':m+'. הסל עודכן לפי מה שנשאר.');return}catch(_){}}$('#payerr').textContent=m;btn.disabled=false;btn.textContent='לנסות שוב';ss.set('req',null)}}
-function doneView(){const r=ss.get('lastOrder',null);if(!r)return W(`<div class="empty" style="margin:40px 0"><a href="#shop">לחנות</a></div>`);
+function doneView(){const r=ss.get('lastOrder',null);if(!r||typeof r!=='object'||Array.isArray(r))return W(`<div class="empty" style="margin:40px 0"><a href="#shop">לחנות</a></div>`);
   return W(`<section class="sec"><div class="panel sent" style="max-width:520px;margin:20px auto"><div class="ic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#003a32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h2 class="t" style="margin:0">בתיאבון!</h2><p class="muted" style="margin:0">הקנייה שולמה מהיתרה. אפשר לקחת מהמקרר.</p>
    <div style="width:100%"><div class="sum"><span class="muted">שולם</span><b>${ils(r.total)}</b></div>${r.balance!=null?`<div class="sum"><span class="muted">יתרה עכשיו</span><b>${ils(r.balance)}</b></div>`:''}<div class="sum"><span class="muted">מספר הזמנה</span><b>${esc(String(r.order_id).slice(-6))}</b></div>
    </div><div class="ctas"><a class="btn pri" href="#shop">לחנות</a><a class="btn" href="#me">החשבון שלי</a></div></div></section>`)}
@@ -438,13 +443,15 @@ function ovRender(){const ov=$('#trkov'),id=TRK.open;if(!id)return;const t=TRK.d
   if(TRK.keys.ov!==key&&!(document.activeElement&&document.activeElement.tagName==='TEXTAREA'&&ov.contains(document.activeElement))){TRK.keys.ov=key;$('#ovcard').innerHTML=trkCard(t)}
   if(t.status==='new'||t.status==='preparing')gameShow();else gameStop(true)}
 function trkTick(){for(const t of Object.values(TRK.data))if(t.status==='preparing'){const el=document.querySelector(`#trkov [data-ring="${CSS.escape(t.id)}"]`);if(el){const w=document.createElement('div');w.innerHTML=trkRing(t);el.replaceWith(w.firstElementChild)}}miniUpdate()}
-async function trkPoll(){clearTimeout(TRK.poll);if(!USER||!ME){TRK.data={};TRK.live=false;if(TRK.open)trkClose();miniUpdate();return}TRK.live=true;cpushSync();
-  let list;try{list=await rpc('my_tickets')||[]}catch(e){TRK.poll=setTimeout(trkPoll,8000);return}
-  if(TRK.open&&!list.some(t=>t.id===TRK.open)){try{const t=await rpc('ticket_status',{p_id:TRK.open});if(t)list.push(t)}catch(e){}}
-  if(list[0]&&list[0].now)TRK.skew=new Date(list[0].now)-Date.now();
-  TRK.data={};for(const t of list)TRK.data[t.id]=t;
-  if(TRK.open)ovRender();miniUpdate();if(!TRK.tick)TRK.tick=setInterval(trkTick,1000);
-  TRK.poll=setTimeout(trkPoll,list.some(trkActive)||TRK.open?4000:45000)}
+async function trkPoll(){clearTimeout(TRK.poll);if(!USER||!ME){TRK.data={};TRK.live=false;if(TRK.open)trkClose();miniUpdate();return}TRK.live=true;
+  /* the next check is always scheduled, even if something below fails */
+  let next=8000;try{cpushSync();
+  let list=await rpc('my_tickets');list=(Array.isArray(list)?list:[]).filter(t=>t&&t.id);
+  if(TRK.open&&!list.some(t=>t.id===TRK.open)){try{const t=await rpc('ticket_status',{p_id:TRK.open});if(t&&t.id)list.push(t)}catch(e){}}
+  const sk=list[0]&&list[0].now?new Date(list[0].now)-Date.now():NaN;if(isFinite(sk))TRK.skew=sk;
+  TRK.data={};for(const t of list)TRK.data[t.id]=t;next=list.some(trkActive)||TRK.open?4000:45000;
+  if(TRK.open)ovRender();miniUpdate();if(!TRK.tick)TRK.tick=setInterval(trkTick,1000)}
+  catch(e){}finally{clearTimeout(TRK.poll);TRK.poll=setTimeout(trkPoll,next)}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TRK.open)trkClose()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TRK.live)trkPoll()});
 
@@ -458,7 +465,7 @@ function gameShow(){const g=$('#game');if(!g||g.dataset.ready)return;g.dataset.r
    <div class="gtop" id="gtop"></div></div>`;
   const cv=$('#gcv');cv.addEventListener('pointerdown',e=>{e.preventDefault();gameTap()});gameIdle();gameTopLoad()}
 function gameTopTxt(){const t=GM.top;$('#gtop')&&($('#gtop').textContent=t&&t.best?`שיא כל המשתמשים: ${t.best}${t.name?' · '+t.name:''}`:'')}
-async function gameTopLoad(){if(!USER)return;try{GM.top=await rpc('game_top');if(GM.top&&GM.top.mine>GM.best){GM.best=GM.top.mine;localStorage.setItem('cheche.run.best',GM.best);const b=$('#gbest');if(b)b.textContent=GM.best}gameTopTxt()}catch(e){}}
+async function gameTopLoad(){if(!USER)return;try{GM.top=await rpc('game_top');if(GM.top&&GM.top.mine>GM.best){GM.best=GM.top.mine;try{localStorage.setItem('cheche.run.best',GM.best)}catch(e){}const b=$('#gbest');if(b)b.textContent=GM.best}gameTopTxt()}catch(e){}}
 document.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='ArrowUp')&&$('#gcv')&&TRK.open){e.preventDefault();gameTap()}else if(e.code==='Escape'&&$('#gbox.gfull'))gameFull(false)});
 function gameFull(on){const g=$('#gbox');if(!g)return;on=on??!g.classList.contains('gfull');g.classList.toggle('gfull',on);$('#gfullb').textContent=on?'✕ יציאה ממסך מלא':'⛶ מסך מלא';
   try{if(on&&g.requestFullscreen)g.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});
@@ -501,7 +508,7 @@ function gameStart(){const cv=$('#gcv');if(!cv)return;if(USER)rpc('game_start',{
     const sc=$('#gsc');if(sc)sc.textContent='נקודות: '+GM.score;
     const hit=GM.obs.some(o=>px+pw-8>o.x+8&&px+8<o.x+o.w-8&&P.y>GY-o.h+10);
     if(hit){GM.on=false;GM.wait=performance.now()+700;gameSfx(160);const ms=Math.round(now-GM.t0);
-      if(GM.score>GM.best){GM.best=GM.score;localStorage.setItem('cheche.run.best',GM.best);const b=$('#gbest');if(b)b.textContent=GM.best}
+      if(GM.score>GM.best){GM.best=GM.score;try{localStorage.setItem('cheche.run.best',GM.best)}catch(e){}const b=$('#gbest');if(b)b.textContent=GM.best}
       c.fillStyle='#003a32d0';c.fillRect(0,0,GW,GH);c.fillStyle='#d4f36b';c.textAlign='center';c.font='900 64px Rubik';c.fillText(GM.score+' נקודות',GW/2,170);
       c.fillStyle='#fff';c.font='600 28px Heebo';c.fillText(GM.score>=GM.best&&GM.score>0?'שיא חדש שלך! 🎉 נגיעה לסיבוב נוסף':'נגיעה לסיבוב נוסף',GW/2,230);
       if(USER&&GM.score>0)rpc('game_submit',{p_score:GM.score,p_ms:ms}).then(t=>{GM.top=t;gameTopTxt();if(t&&t.best===GM.score&&GM.score>0){c.fillStyle='#ffd34d';c.font='800 30px Rubik';c.fillText('🏆 זה השיא של כל המשתמשים!',GW/2,290)}}).catch(()=>{});
@@ -551,7 +558,7 @@ const ATABS=[['dash','לוח בקרה'],['products','מוצרים'],['cats','ק�
 async function adminView(sub){
   if(!USER)return loginView();
   if(!ADMIN)return W(`<section class="sec"><h2 class="t">אין הרשאה</h2><p>החשבון ${esc(USER.email)} הוא לא אדמין.</p></section>`);
-  sub=sub||'dash';const body=await (AV[sub]||AV.dash)();
+  sub=sub||'dash';const body=await (Object.prototype.hasOwnProperty.call(AV,sub)?AV[sub]:AV.dash)();
   return W(`<section class="sec"><h2 class="t">ניהול</h2><p style="margin:-6px 0 14px"><a class="btn sm pri" href="/admin/">לאפליקציית הניהול (בדיקות, מלאי, כסף) ←</a></p><div class="tabs">${ATABS.map(([k,l])=>`<a href="#admin/${k}" class="${k===sub?'on':''}">${l}</a>`).join('')}</div>${body}</section>`)}
 const LOGF={type:'all',q:'',n:100,last:[]};
 const LOGT={all:{l:'הכול'},money:{l:'כסף',a:['balance_adjusted','balance_synced','kiosk_money','order_edited','order_cancelled']},members:{l:'מנויים',a:['member_deleted','member_created','member_updated','member_synced_new']},kitchen:{l:'מטבח',a:['kitchen_settings_updated','kitchen_login_success','kitchen_password_changed']},security:{l:'אבטחה',a:['kitchen_login_failed','admin_login_failed','kitchen_password_changed']}};
@@ -721,7 +728,7 @@ let lastUid;sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'
   const uid=session?.user?.id||null;if((ev==='SIGNED_OUT'||ev==='SIGNED_IN'||ev==='USER_UPDATED')&&(uid!==lastUid||ev==='USER_UPDATED')){lastUid=uid;setTimeout(async()=>{await loadUser().catch(()=>{});render()},0)}});
 setInterval(async()=>{if(route().v==='shop'&&!document.hidden){try{await loadShop();render()}catch(e){}}},60000);
 (async()=>{try{await Promise.all([loadShop(),loadUser()]);lastUid=USER?.id||null}catch(e){$('#app').innerHTML=W(`<div class="notice" style="margin-top:24px">אין חיבור לשרת: ${esc(errMsg(e))}</div>`);return}render()})();
-}
+})();
 </script>
 </body>
 </html>

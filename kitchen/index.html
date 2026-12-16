@@ -283,9 +283,12 @@ dialog h3{margin:0 0 16px;font-size:22px}
 <div id="fs" class="fs" hidden role="dialog" aria-modal="true"></div>
 <dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script>/* the library's main server is down or blocked: try a second server (same file, same fingerprint) */window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"><\/script>')</script>
 <script>
-{
+(()=>{
+/* without the library nothing can work: say so and offer to try again (also by itself when the internet comes back) */
+if(!window.supabase){const a=document.getElementById('app');if(a)a.innerHTML='<div class="wrap"><div class="notice" style="margin-top:24px">לא הצלחנו לטעון את האתר. בדקו את החיבור לאינטרנט ונסו שוב.</div><p><button class="btn" type="button" id="libretry">לנסות שוב</button></p></div>';const b=document.getElementById('libretry');if(b)b.onclick=()=>location.reload();addEventListener('online',()=>location.reload());return}
 const SB_URL='https://myvkbzurhxpqrmmrijmf.supabase.co',SB_KEY='sb_publishable_XaEK7lClGru7h72ycM8SdA_6TcfaCUD';
 const HERE=location.origin+location.pathname.replace(/index\.html$/,'');
 let lockChain=Promise.resolve();const tabLock=(n,t,fn)=>{const r=lockChain.then(()=>fn(),()=>fn());lockChain=r.catch(()=>{});return r};
@@ -319,7 +322,7 @@ const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שיש
 const dmy=d=>{d=new Date(d);return d.getDate()+'.'+(d.getMonth()+1)};
 const fdt=d=>dmy(d)+' '+hm(d);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3400)};
-const errMsg=e=>{const m=(e&&(e.message||e.error_description))||String(e);return /Failed to fetch|NetworkError|Load failed|network error|aborted|ERR_/i.test(m)?'בעיית תקשורת. בדקו את האינטרנט ונסו שוב.':/JWT expired|invalid JWT|Refresh Token/i.test(m)?'החיבור פג. התחברו מחדש.':m};
+const errMsg=e=>{const m=(e&&(e.message||e.error_description))||String(e);return /Failed to fetch|NetworkError|Load failed|network error|aborted|ERR_/i.test(m)?'בעיית תקשורת. בדקו את האינטרנט ונסו שוב.':/JWT expired|invalid JWT|Refresh Token|permission denied for function/i.test(m)?'החיבור פג. התחברו מחדש.':/Unexpected token|not valid JSON|JSON\.parse|<!DOCTYPE/i.test(m)?'בעיית תקשורת. בדקו את האינטרנט ונסו שוב.':m};
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
 const rpc=(f,a)=>q(sb.rpc(f,a||{}));
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem('kitchen.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('kitchen.'+k,JSON.stringify(v))}catch(e){}}};
@@ -424,7 +427,7 @@ let kTimer=null,tTimer=null;const RECENT={open:false};document.addEventListener(
 const ago=d=>{const s=Math.max(0,(Date.now()-new Date(d))/1000);return s<60?'עכשיו':s<3600?Math.floor(s/60)+' דק׳':Math.floor(s/3600)+' שע׳ '+Math.floor(s%3600/60)+' דק׳'};
 const SKEW={v:0};
 let KBUSY=false,KPEND=false;
-async function refreshKds(){if(KBUSY){KPEND=true;return}KBUSY=true;try{KDS=await rpc('cook_kds');SKEW.v=new Date(KDS.now)-Date.now()}catch(e){if(route().v==='kds')toast(errMsg(e));return}finally{KBUSY=false;if(KPEND){KPEND=false;setTimeout(refreshKds,0)}}
+async function refreshKds(){if(KBUSY){KPEND=true;return}KBUSY=true;try{KDS=await rpc('cook_kds');SKEW.v=new Date(KDS.now)-Date.now()}catch(e){/* the cook was switched off meanwhile: show the "no access" page once, not an error every few seconds */if(/אין לך גישה/.test(errMsg(e))){loadUser().then(render).catch(()=>{});return}if(route().v==='kds')toast(errMsg(e));return}finally{KBUSY=false;if(KPEND){KPEND=false;setTimeout(refreshKds,0)}}
   if(route().v==='kds'&&!$('#dlg').open){const y=scrollY;$('#app').innerHTML=kdsHtml();scrollTo(0,y)}
   ringUpdate();navUpdate();fsAuto();tick()}
 const now=()=>Date.now()+SKEW.v;
@@ -760,7 +763,7 @@ const GROUPS=[['cook','לפי טבח'],['dish','לפי מנה'],['customer','ל�
 const RP={g:'cook',f:'',rows:null};
 async function adminView(sub){if(!isAdmin())return W('<div class="notice">רק למנהל</div>');sub=sub||'report';
   const tabs=`<div class="seg" style="margin-bottom:20px">${ATABS.map(([k,l])=>`<a class="${k===sub?'on':''}" href="#admin/${k}">${l}</a>`).join('')}</div>`;
-  return W(`${PH('ניהול המטבח','דוחות, טבחים והגדרות. רק אתה רואה את זה.','<a class="btn sm" href="#shifts">שעות ומשמרות</a><a class="btn sm" href="#dishes">מנות ומתכונים</a>')}${tabs}${await (ADM[sub]||ADM.report)()}`)}
+  return W(`${PH('ניהול המטבח','דוחות, טבחים והגדרות. רק אתה רואה את זה.','<a class="btn sm" href="#shifts">שעות ומשמרות</a><a class="btn sm" href="#dishes">מנות ומתכונים</a>')}${tabs}${await (Object.prototype.hasOwnProperty.call(ADM,sub)?ADM[sub]:ADM.report)()}`)}
 const ADM={
   async cooks(){COOKS=await q(sb.from('cooks').select('*').order('name'));
     return `<div class="toolbar"><span class="muted">אחרי שמוסיפים טבח, הוא נרשם ב-<b dir="ltr">${esc(HERE)}</b> עם אותו מייל.</span><button class="btn pri sm" data-act="cedit" data-id="">+ טבח חדש</button></div>
@@ -798,7 +801,7 @@ function cookDialog(id){const c=id?COOKS.find(x=>x.id===id):{name:'',email:'',ph
    async v=>{const row={name:v.name.trim(),email:v.email.trim().toLowerCase(),phone:v.phone.trim(),trainee:'trainee' in v,active:'active' in v,notes:v.notes};
      if(id)await q(sb.from('cooks').update(row).eq('id',id));else await q(sb.from('cooks').insert(row));toast(id?'נשמר':'הטבח נוסף. שלח לו את הקישור לאתר.')})}
 function csv(){const rows=RP.rows||[],h=['מספר','מתי','לקוח','מנות','טבח','סטטוס','הבטיח (דק׳)','לקח (דק׳)','איחור (דק׳)','סכום','לטבח','דירוג','הערת לקוח'];
-  const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"',lines=[h.map(c).join(',')].concat(rows.map(r=>[r.n,fdt(r.at),r.customer,r.items.map(i=>i.name+' ×'+i.qty).join(' + '),r.cook_name,r.status,r.eta,r.mins,r.late,r.total,r.pay,r.rating,r.text].map(c).join(',')));
+  const c=v=>{let s=String(v??'');/* text a customer typed must never run as a formula when the file is opened in Excel */if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d+(\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'},lines=[h.map(c).join(',')].concat(rows.map(r=>[r.n,fdt(r.at),r.customer,r.items.map(i=>i.name+' ×'+i.qty).join(' + '),r.cook_name,r.status,r.eta,r.mins,r.late,r.total,r.pay,r.rating,r.text].map(c).join(',')));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));a.download='kitchen-report.csv';a.click()}
 
 /* ---------------- install ---------------- */
@@ -892,7 +895,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 addEventListener('hashchange',()=>{if($('#dlg').open)$('#dlg').close();render()});
 
 (async()=>{await loadUser();swReady();render()})();
-}
+})();
 </script>
 </body>
 </html>

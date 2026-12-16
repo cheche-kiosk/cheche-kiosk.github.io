@@ -183,7 +183,8 @@ tr.cx td{opacity:.55;text-decoration:line-through}.shopbar{display:flex;flex-wra
 <main id="app"><section class="hero band"><div class="wrap"><p class="kick">ניהול הקיוסק</p><h1 id="loadmsg">טוען את הנתונים…</h1></div></section></main>
 <dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
 <div id="toast" role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script>/* the library's main server is down or blocked: try a second server (same file, same fingerprint) */window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"><\/script>')</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -213,9 +214,11 @@ const active=()=>S.products.filter(p=>p.active!==false).sort((a,b)=>a.name.local
 const wOpts=sel=>S.wallets.map(w=>`<option value="${esc(w.id)}"${w.id===sel?' selected':''}>${esc(w.name)}</option>`).join('');
 const strip=o=>{const c={...o};delete c.id;return c};
 /* offline-first: every write goes to a local outbox, is applied to the screen at once, and is sent to the server in order */
-const BASE={};let OUT=ls.get('outbox',[]),syncing=false,netErr='',lsOk=true;
+/* changes waiting on the device are checked before use: a damaged entry is dropped instead of stopping the app */
+function cleanOut(a){return Array.isArray(a)?a.filter(o=>o&&typeof o==='object'&&(o.k==='set'||o.k==='upd')&&COLS.includes(o.c)&&(typeof o.id==='string'||typeof o.id==='number')&&o.d&&typeof o.d==='object'&&!Array.isArray(o.d)):[]}
+const BASE={};let OUT=cleanOut(ls.get('outbox',[])),syncing=false,netErr='',lsOk=true;
 try{localStorage.setItem('mgr.t','1');localStorage.removeItem('mgr.t')}catch(e){lsOk=false}
-for(const c of COLS){const v=ls.get('cache.'+c,null);if(Array.isArray(v)){BASE[c]=v;loaded.add(c)}}
+for(const c of COLS){const v=ls.get('cache.'+c,null);if(Array.isArray(v)){BASE[c]=v.filter(d=>d&&typeof d==='object'&&d.id!=null);loaded.add(c)}}
 async function sbCall(f,a){const {data,error}=await sb.rpc(f,a);if(error)throw Object.assign(new Error(error.message||'שגיאה בשרת'),{code:error.code||'server'});return data}
 /* a write the server confirmed goes into the server copy here too, so nothing flickers back until the next load */
 function baseApply(o){const a=BASE[o.c]=BASE[o.c]||[],i=a.findIndex(d=>d.id===o.id);if(o.k==='set'){const d={id:o.id,...o.d};if(i<0)a.push(d);else a[i]=d}else if(o.k==='upd'){if(i<0)a.push({id:o.id,...o.d});else a[i]={...a[i],...o.d}}ls.set('cache.'+o.c,a)}
@@ -967,11 +970,15 @@ Object.assign(A,{
 addEventListener('hashchange',()=>{if(location.hash!=='#xfer')XF.show=''});
 
 /* ---------- render & events ---------- */
-function view(){const h=location.hash.slice(1);return V[h]?h:'home'}
+function view(){const h=location.hash.slice(1);return Object.prototype.hasOwnProperty.call(V,h)&&typeof V[h]==='function'?h:'home'}
 function render(){const v=view();for(const a of document.querySelectorAll('#nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+v);
   if(!db||COLS.some(c=>!loaded.has(c)))return;
   if(!MIGRATED()){$('#app').innerHTML=`<section class="hero band"><div class="wrap"><p class="kick">ניהול הקיוסק</p><h1>הנתונים עוד לא הועברו לכאן</h1><p>פתחו פעם אחת את אפליקציית הניהול הישנה ב-Claude. היא תעביר את כל הנתונים לכאן לבד, ואז העמוד הזה יתמלא.</p></div></section>`;return}
-  const y=scrollY;$('#app').innerHTML=V[v]();if(v==='check')cfLive();if(v==='xfer')xfLive();scrollTo(0,y)}
+  const y=scrollY;
+  /* a screen that fails to draw (for example because of a damaged saved copy) shows a way out instead of freezing */
+  try{$('#app').innerHTML=V[v]();if(v==='check')cfLive();if(v==='xfer')xfLive()}
+  catch(err){console.error(err);$('#app').innerHTML='<section class="card"><h2>המסך הזה לא נטען</h2><p class="muted">אפשר לנסות שוב, או לטעון מחדש את הנתונים מהשרת. שינויים שעוד לא נשלחו נשמרים.</p><p><button class="btn" type="button" id="rtry">לנסות שוב</button> <button class="btn" type="button" id="rreset">לטעון מחדש מהשרת</button></p></section>';$('#rtry').onclick=()=>location.reload();$('#rreset').onclick=()=>{for(const c of COLS)ls.set('cache.'+c,null);location.reload()}}
+  scrollTo(0,y)}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();const f=A[b.dataset.act];if(f)f(b.dataset.id,b)});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
