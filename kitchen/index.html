@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* Same night-green / lime world as the shop; here it is the back of the shop: the pass, the tickets, the clock. */
 :root{color-scheme:light dark;--night:#003a32;--night2:#00594b;--lime:#d4f36b;--coral:#ff6b4a;--amber:#f5b400;
@@ -354,14 +354,19 @@ const sure=(text,fn,label='כן')=>dlg(`<h3>${text}</h3>`,fn,label);
 /* ---------------- sound: a ring that keeps going while an order waits ---------------- */
 const SND={ctx:null,on:ls.get('sound',true),loop:null};
 function audioUnlock(){try{SND.ctx=SND.ctx||new (window.AudioContext||window.webkitAudioContext)();if(SND.ctx.state==='suspended')SND.ctx.resume()}catch(e){}}
-function beep(){if(!SND.ctx||!SND.on)return;const c=SND.ctx,t=c.currentTime;
+function sndHint(on){let b=document.getElementById('sndhint');if(!on){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='sndhint';b.type='button';b.style.cssText='position:fixed;top:calc(12px + env(safe-area-inset-top));inset-inline:12px;z-index:9999;background:#b3261e;color:#fff;border:0;padding:16px;border-radius:14px;font-weight:800;font-size:18px;font-family:inherit;box-shadow:0 6px 20px #0005';
+    b.textContent='🔔 הזמנה חדשה! הקישו כאן כדי להפעיל את הצליל';b.onclick=()=>{audioUnlock();setTimeout(beep,150)};document.body.appendChild(b)}}
+function beep(){if(!SND.on)return;
+  if(!SND.ctx||SND.ctx.state!=='running'){if(SND.ctx)SND.ctx.resume().catch(()=>{});try{navigator.vibrate&&navigator.vibrate([500,200,500,200,800])}catch(e){}sndHint(true);return}
+  sndHint(false);const c=SND.ctx,t=c.currentTime;
   /* alarm clock: bursts of four fast beeps, back to back, for the whole 2.6s loop */
   for(let k=0;k<3;k++)for(let j=0;j<4;j++){const d=k*.85+j*.13,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=2000;
     g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.22,t+d+.005);g.gain.setValueAtTime(.22,t+d+.075);g.gain.linearRampToValueAtTime(0,t+d+.085);o.connect(g).connect(c.destination);o.start(t+d);o.stop(t+d+.09)}
   try{navigator.vibrate&&navigator.vibrate([500,150,500,150,500,150,500])}catch(e){}}
 function ringUpdate(){const waiting=KDS&&KDS.tickets.some(t=>t.status==='new'&&!t.seen_at&&!SEEN.has(t.id));
   if(waiting&&SND.on&&!SND.loop){beep();SND.loop=setInterval(beep,2600)}
-  if((!waiting||!SND.on)&&SND.loop){clearInterval(SND.loop);SND.loop=null}
+  if((!waiting||!SND.on)&&SND.loop){clearInterval(SND.loop);SND.loop=null}if(!waiting)sndHint(false);
   document.title=waiting?`(${KDS.tickets.filter(t=>t.status==='new'&&!t.seen_at).length}) הזמנה חדשה! · מטבח הקיוסק`:'מטבח הקיוסק'}
 document.addEventListener('pointerdown',audioUnlock,{passive:true});
 
@@ -428,7 +433,14 @@ let kTimer=null,tTimer=null;const RECENT={open:false};document.addEventListener(
 const ago=d=>{const s=Math.max(0,(Date.now()-new Date(d))/1000);return s<60?'עכשיו':s<3600?Math.floor(s/60)+' דק׳':Math.floor(s/3600)+' שע׳ '+Math.floor(s%3600/60)+' דק׳'};
 const SKEW={v:0};
 let KBUSY=false,KPEND=false;
-async function refreshKds(){if(KBUSY){KPEND=true;return}KBUSY=true;try{KDS=await rpc('cook_kds');SKEW.v=new Date(KDS.now)-Date.now()}catch(e){/* the cook was switched off meanwhile: show the "no access" page once, not an error every few seconds */if(/אין לך גישה/.test(errMsg(e))){loadUser().then(render).catch(()=>{});return}if(route().v==='kds')toast(errMsg(e));return}finally{KBUSY=false;if(KPEND){KPEND=false;setTimeout(refreshKds,0)}}
+/* while the server does not answer: one message, a bar that says how old the list is, and a check every 8, 16, then 20 seconds */
+let KOK=Date.now(),KFAIL=0,KTRY=0;
+function kdsTick(){staleBar();if(KFAIL&&Date.now()-KTRY<Math.min(20000,4000*2**(KFAIL-1)))return;refreshKds()}
+function staleBar(){const old=KFAIL&&Date.now()-KOK>12000&&route().v==='kds';let b=document.getElementById('stalebar');
+  if(!old){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='stalebar';b.setAttribute('role','status');b.style.cssText='position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));inset-inline:12px;z-index:9998;background:#7a4d00;color:#fff;padding:10px 14px;border-radius:12px;font-weight:700;text-align:center';document.body.appendChild(b)}
+  b.textContent='⚠️ אין עדכון מהשרת כבר '+Math.round((Date.now()-KOK)/1000)+' שניות. ייתכן שההזמנות על המסך לא מעודכנות. מנסים שוב לבד…'}
+async function refreshKds(){if(KBUSY){KPEND=true;return}KBUSY=true;try{KTRY=Date.now();KDS=await rpc('cook_kds');SKEW.v=new Date(KDS.now)-Date.now();KOK=Date.now();KFAIL=0;staleBar()}catch(e){/* the cook was switched off meanwhile: show the "no access" page once, not an error every few seconds */if(/אין לך גישה/.test(errMsg(e))){loadUser().then(render).catch(()=>{});return}KFAIL++;if(KFAIL===1&&route().v==='kds')toast(errMsg(e));staleBar();return}finally{KBUSY=false;if(KPEND){KPEND=false;setTimeout(refreshKds,0)}}
   if(route().v==='kds'&&!$('#dlg').open){const y=scrollY;$('#app').innerHTML=kdsHtml();scrollTo(0,y)}
   ringUpdate();navUpdate();fsAuto();tick()}
 const now=()=>Date.now()+SKEW.v;
@@ -511,7 +523,7 @@ function kdsHtml(){const ts=KDS?KDS.tickets:[],by=s=>ts.filter(t=>t.status===s),
 async function kdsView(){await refreshKds();notifCard().then(h=>{if(KDS)KDS._notif=h;const n=$('#notif');if(n)n.innerHTML=h});
   if(CM.on_shift)wakeOn();return kdsHtml()}
 /* orders are watched on every tab, so a new order always pops up */
-kTimer=setInterval(()=>{if(USER&&CM&&canKitchen()&&document.visibilityState==='visible'&&!['login','register','forgot','reset'].includes(route().v))refreshKds()},4000);
+kTimer=setInterval(()=>{if(USER&&CM&&canKitchen()&&document.visibilityState==='visible'&&!['login','register','forgot','reset'].includes(route().v))kdsTick()},4000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&USER&&CM&&canKitchen()){refreshKds();if(CM.on_shift)wakeOn()}});
 
 /* ---------------- shifts ---------------- */

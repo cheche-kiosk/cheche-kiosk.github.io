@@ -1,6 +1,6 @@
 /* Kitchen app: shows the order notification (with a long vibration) even when the app is closed,
    brings the app forward on tap, and serves the page from cache when offline. */
-const CACHE='kitchen-v17',LIB='/lib/supabase-js-2.45.4.js';
+const CACHE='kitchen-v18',LIB='/lib/supabase-js-2.45.4.js';
 /* the page is saved for offline use when a new version installs; copies of older versions are removed */
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>Promise.all(['./',LIB].map(u=>c.add(u).catch(()=>{})))).catch(()=>{}).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('kitchen-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
