@@ -229,12 +229,12 @@ function queue(k,c,id,d){OUT.push({k,c,id,d:JSON.parse(JSON.stringify(d)),t:Date
 const put=(c,o)=>queue('set',c,o.id,strip(o));
 const upd=(c,id,f)=>queue('upd',c,id,f);
 const within=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
-async function flush(){if(syncing||!db||!OUT.length||navigator.onLine===false)return;syncing=true;netUI();
+async function flush(){if(syncing||!db||!OUT.length)return;syncing=true;netUI();
   try{while(OUT.length){const batch=OUT.slice(0,40);await within(sbCall('mgr_write',{p_ops:batch.map(o=>({k:o.k,c:o.c,id:o.id,d:o.d}))}),20000);
       for(const o of batch)baseApply(o);OUT.splice(0,batch.length);ls.set('outbox',OUT);ls.set('syncedAt',nowIso())}netErr=''}
   catch(e){netErr=String(e&&e.message||e)}
   syncing=false;netUI()}
-const online=()=>navigator.onLine!==false&&!!db&&!/timeout|network|offline|unavailable|fetch/i.test(netErr);
+const online=()=>!!db&&!/timeout|network|offline|unavailable|fetch/i.test(netErr);
 function netUI(){const el=$('#net');if(!el)return;if(!db){el.hidden=true;document.body.classList.remove('has-net');return}const n=OUT.length,since=ls.get('syncedAt','');let cls='',h='';
   if(!online()){cls='off';h=`<b>המכשיר לא מחובר${db?' לאינטרנט':' לשרת'}.</b> מוצגים הנתונים השמורים במכשיר${since?' (סונכרנו לאחרונה '+fdate(since)+' '+since.slice(11)+')':''}. ${n?`<b>${n} שינויים שמורים רק במכשיר הזה ועוד לא גובו בשרת.</b> הם יישלחו לבד כשהחיבור יחזור. עד אז לא לנקות את נתוני הדפדפן ולא לעדכן ממכשיר אחר.`:'אפשר להמשיך לעבוד, השינויים יישמרו במכשיר עד שיחזור החיבור.'}`}
   else if(n&&netErr){cls='err';h=`<b>${n} שינויים עוד לא נשמרו בשרת.</b> השרת החזיר שגיאה: ${esc(netErr)} <button class="sm" data-act="resync">לנסות שוב</button>`}
@@ -242,7 +242,7 @@ function netUI(){const el=$('#net');if(!el)return;if(!db){el.hidden=true;documen
   if(!lsOk&&cls)h+=' <b>שימו לב: הדפדפן הזה לא מאפשר שמירה במכשיר, אז אם העמוד ייסגר לפני שהחיבור יחזור, השינויים יאבדו.</b>';
   el.className=cls;el.innerHTML=h;el.hidden=!cls;document.body.classList.toggle('has-net',!!cls)}
 addEventListener('online',()=>{netErr='';netUI();flush()});addEventListener('offline',netUI);
-setInterval(()=>{if(OUT.length&&!syncing){if(navigator.onLine!==false)netErr='';flush()}},15000);
+setInterval(()=>{if(OUT.length&&!syncing){netErr='';flush()}},15000);
 async function walletMove(wid,amount,note,extra={}){const w=W(wid);if(!w)return;const bal=r2((w.balance||0)+amount);await upd('wallets',wid,{balance:bal});await put('wtx',{id:uid(),date:nowIso(),walletId:wid,wallet:w.name,amount:r2(amount),balanceAfter:bal,note,by:BY,...extra})}
 
 /* ---------- every dashboard number comes from here ---------- */
@@ -762,7 +762,6 @@ function shopPayload(){const reset=!S.settings.some(x=>x.id==='delta');
   const fix=SHOP.fix.map(kid=>S.subs.find(x=>x.id===kid)).filter(Boolean).map(x=>({kid:x.id,balance:tot(x)}));
   return {reset,members,ledger,fix}}
 async function shopSync(){if(!SHOP.mcp||SHOP.busy||!MIGRATED()||COLS.some(c=>!loaded.has(c)))return;
-  if(navigator.onLine===false){SHOP.state='offline';shopUI();return}
   SHOP.busy=true;shopUI();
   try{if(!S.settings.some(x=>x.id==='link'))await put('settings',{id:'link',since:nowIso()});
     /* the site keeps sending an order until it is listed here, so an answer lost on the way never loses a purchase */
@@ -801,7 +800,6 @@ function shopMsg(){return SHOPMSG[SHOP.state]??('החיבור לאתר נכשל:
 function shopUI(){const el=$('#shopst');if(el)el.textContent=SHOP.busy?'מסנכרן…':shopMsg()||('מחובר · סונכרן '+(SHOP.at?fdate(SHOP.at)+' '+SHOP.at.slice(11):''));
   if(view()==='shop'&&!$('#dlg').open&&!SHOP.busy)render()}
 async function shopEdit(t,items,opt={}){const tot=r2(items.reduce((s,i)=>s+i.qty*i.price,0)),cancel=tot<=0;
-  if(navigator.onLine===false)throw new Error('צריך אינטרנט כדי לשנות קנייה מהאתר');
   try{await within(sbCall('mgr_order_edit',{p_order:String(t.orderId),p_items:items.map(i=>({product_id:i.spid,qty:i.qty})),p_note:cancel?'ביטול מניהול הקיוסק':'תיקון מניהול הקיוסק',p_keep_pay:!!opt.keepPay}),30000)}
   catch(e){if(netFail(e))throw new Error('לא ברור אם השינוי נשמר באתר. לחצו "סנכרון עכשיו" ובדקו את ההזמנה בניהול באתר לפני שמנסים שוב.');throw e}
   if(opt.loss)await stockFix(opt.loss,opt.loc,'loss',t);
@@ -1022,14 +1020,14 @@ let live=null,started=false;
 async function start(){const {data:{session}}=await sb.auth.getSession();USER=session&&session.user;if(!USER){db=null;return loginView()}
   let admin=false;try{admin=!!(await sbCall('is_admin',{}))}catch(e){if(!loaded.size){msg('אין חיבור לשרת. נסו שוב כשיש אינטרנט.');return}admin=true}
   if(!admin){db=null;return noAccess()}
-  db=true;document.body.classList.remove('nologin');$('#outbtn').hidden=false;netUI();flush();
+  db=true;document.body.classList.remove('nologin');$('#outbtn').hidden=false;netUI();
   try{await loadAll();netErr=''}catch(e){netErr=String(e&&e.message||e);if(!loaded.size){msg('שגיאה בטעינת הנתונים: '+netErr);netUI();return}}
-  netUI();render();if(started)return;started=true;
+  netUI();render();flush();if(started)return;started=true;
   live=sb.channel('mgr').on('postgres_changes',{event:'*',schema:'public',table:'mgr_docs'},p=>{const r=p.new&&p.new.col?p.new:p.old;if(!r||!COLS.includes(r.col))return;
     const a=(BASE[r.col]||[]).filter(d=>d.id!==r.id);if(p.eventType!=='DELETE')a.push({id:r.id,...r.data});BASE[r.col]=a;ls.set('cache.'+r.col,a);applyOps(r.col);
     if(!$('#dlg').open&&view()!=='check'&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))render()}).subscribe();
-  setInterval(()=>{if(document.visibilityState==='visible'&&!OUT.length)loadAll().then(()=>{if(!$('#dlg').open&&view()!=='check')render()}).catch(()=>{})},60000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!OUT.length)loadAll().then(()=>{if(!$('#dlg').open&&view()!=='check')render()}).catch(()=>{})});
+  setInterval(()=>{if(document.visibilityState==='visible'&&!OUT.length)loadAll().then(()=>{if(netErr){netErr='';netUI()}if(!$('#dlg').open&&view()!=='check')render()}).catch(()=>{})},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!OUT.length)loadAll().then(()=>{if(netErr){netErr='';netUI()}if(!$('#dlg').open&&view()!=='check')render()}).catch(()=>{})});
   if(MIGRATED())shopStart()}
 A.logout=async()=>{if(OUT.length&&!confirm(OUT.length+' שינויים עוד לא נשמרו בשרת ויימחקו מהמכשיר. לצאת בכל זאת?'))return;
   for(const k of Object.keys(localStorage))if(k.startsWith('mgr.'))localStorage.removeItem(k);await sb.auth.signOut();location.reload()};

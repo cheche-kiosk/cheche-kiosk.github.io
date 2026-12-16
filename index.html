@@ -252,8 +252,9 @@ function netBar(off){let b=document.getElementById('netbar');if(!off){if(b)b.rem
   if(!b){b=document.createElement('div');b.id='netbar';b.setAttribute('role','status');
     b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9999;background:#b3261e;color:#fff;font:700 14px Heebo,system-ui,sans-serif;text-align:center;padding:8px calc(10px + env(safe-area-inset-left)) 8px;padding-top:calc(8px + env(safe-area-inset-top))';
     b.textContent='אין חיבור לאינטרנט. מה שתעשו עכשיו לא יישמר עד שהחיבור יחזור.';document.body.appendChild(b)}}
-addEventListener('offline',()=>netBar(1));addEventListener('online',()=>{netBar(0);try{onNetBack()}catch(_){}});
-if(navigator.onLine===false)addEventListener('DOMContentLoaded',()=>netBar(1));
+function netCheck(){fetch(SB_URL+'/auth/v1/health',{cache:'no-store',headers:{apikey:SB_KEY}}).then(()=>netBar(0),()=>{netBar(1);setTimeout(()=>{if(document.getElementById('netbar'))netCheck()},10000)})}
+addEventListener('offline',netCheck);addEventListener('online',()=>{netBar(0);try{onNetBack()}catch(_){}});
+if(navigator.onLine===false)addEventListener('DOMContentLoaded',netCheck);
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,lock:tabLock},global:{fetch:netFetch}});
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
