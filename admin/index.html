@@ -216,21 +216,29 @@ const wOpts=sel=>S.wallets.map(w=>`<option value="${esc(w.id)}"${w.id===sel?' se
 const strip=o=>{const c={...o};delete c.id;return c};
 /* offline-first: every write goes to a local outbox, is applied to the screen at once, and is sent to the server in order */
 /* changes waiting on the device are checked before use: a damaged entry is dropped instead of stopping the app */
-function cleanOut(a){return Array.isArray(a)?a.filter(o=>o&&typeof o==='object'&&(o.k==='set'||o.k==='upd')&&COLS.includes(o.c)&&(typeof o.id==='string'||typeof o.id==='number')&&o.d&&typeof o.d==='object'&&!Array.isArray(o.d)):[]}
+function cleanOut(a){return Array.isArray(a)?a.filter(o=>o&&typeof o==='object'&&(o.k==='set'||o.k==='upd')&&COLS.includes(o.c)&&(typeof o.id==='string'||typeof o.id==='number')&&o.d&&typeof o.d==='object'&&!Array.isArray(o.d)&&(o.a==null||(typeof o.a==='object'&&!Array.isArray(o.a)))):[]}
 const BASE={};let OUT=cleanOut(ls.get('outbox',[])),syncing=false,netErr='',lsOk=true;
 try{localStorage.setItem('mgr.t','1');localStorage.removeItem('mgr.t')}catch(e){lsOk=false}
 for(const c of COLS){const v=ls.get('cache.'+c,null);if(Array.isArray(v)){BASE[c]=v.filter(d=>d&&typeof d==='object'&&d.id!=null);loaded.add(c)}}
+/* stock, cash and balances are counters: a change says by how much, so two devices never wipe out each other's changes */
+function addD(doc,a){for(const k in a){const v=a[k];if(v&&typeof v==='object'){const o={...(doc[k]&&typeof doc[k]==='object'?doc[k]:{})};for(const p in v)o[p]=r2((+o[p]||0)+(+v[p]||0));doc[k]=o}else doc[k]=r2((+doc[k]||0)+(+v||0))}return doc}
+function mergeOp(doc,o){if(!o.a)return {...doc,...o.d};const d={...o.d};for(const k in o.a)delete d[k];return addD({...doc,...d},o.a)}
 async function sbCall(f,a){const {data,error}=await sb.rpc(f,a);if(error)throw Object.assign(new Error(error.message||'שגיאה בשרת'),{code:error.code||'server'});return data}
 /* a write the server confirmed goes into the server copy here too, so nothing flickers back until the next load */
-function baseApply(o){const a=BASE[o.c]=BASE[o.c]||[],i=a.findIndex(d=>d.id===o.id);if(o.k==='set'){const d={id:o.id,...o.d};if(i<0)a.push(d);else a[i]=d}else if(o.k==='upd'){if(i<0)a.push({id:o.id,...o.d});else a[i]={...a[i],...o.d}}ls.set('cache.'+o.c,a)}
-function applyOps(c){const m=new Map((BASE[c]||[]).map(d=>[d.id,{...d}]));for(const o of OUT){if(o.c!==c)continue;if(o.k==='set')m.set(o.id,{id:o.id,...o.d});else if(m.has(o.id))m.set(o.id,{...m.get(o.id),...o.d})}S[c]=[...m.values()]}
+function baseApply(o){const a=BASE[o.c]=BASE[o.c]||[],i=a.findIndex(d=>d.id===o.id);if(o.k==='set'){const d={id:o.id,...o.d};if(i<0)a.push(d);else a[i]=d}else if(o.k==='upd'){if(i<0)a.push({id:o.id,...o.d});else a[i]=mergeOp(a[i],o)}ls.set('cache.'+o.c,a)}
+function applyOps(c){const m=new Map((BASE[c]||[]).map(d=>[d.id,{...d}]));for(const o of OUT){if(o.c!==c)continue;if(o.k==='set')m.set(o.id,{id:o.id,...o.d});else if(m.has(o.id))m.set(o.id,mergeOp(m.get(o.id),o))}S[c]=[...m.values()]}
 COLS.forEach(applyOps);
-function queue(k,c,id,d){OUT.push({k,c,id,d:JSON.parse(JSON.stringify(d)),t:Date.now()});ls.set('outbox',OUT);applyOps(c);netUI();setTimeout(flush,0);if((c==='products'||c==='fridges')&&typeof shopSoon==='function'&&SHOP.started)shopSoon();return Promise.resolve()}
+function queue(k,c,id,d,a){const o={k,c,id,d:JSON.parse(JSON.stringify(d)),u:uid()+uid(),t:Date.now()};if(a)o.a=a;OUT.push(o);ls.set('outbox',OUT);applyOps(c);netUI();setTimeout(flush,0);if((c==='products'||c==='fridges')&&typeof shopSoon==='function'&&SHOP.started)shopSoon();return Promise.resolve()}
 const put=(c,o)=>queue('set',c,o.id,strip(o));
-const upd=(c,id,f)=>queue('upd',c,id,f);
+const CNT={products:['wh'],fridges:['cash','stock'],wallets:['balance']};
+const upd=(c,id,f)=>{const ks=CNT[c],cur=ks&&(S[c]||[]).find(d=>d.id===id);let a=null;
+  if(cur)for(const k of ks){if(!(k in f))continue;const nv=f[k],ov=cur[k];
+    if(k==='stock'){if(nv&&typeof nv==='object'){const ovv=ov&&typeof ov==='object'?ov:{},o={};for(const p of Object.keys(nv)){const x=r2((+nv[p]||0)-(+ovv[p]||0));if(x)o[p]=x}(a=a||{}).stock=o}}
+    else if(typeof nv==='number'&&isFinite(nv))(a=a||{})[k]=r2(nv-(+ov||0))}
+  return queue('upd',c,id,f,a)};
 const within=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 async function flush(){if(syncing||!db||!OUT.length)return;syncing=true;netUI();
-  try{while(OUT.length){const batch=OUT.slice(0,40);await within(sbCall('mgr_write',{p_ops:batch.map(o=>({k:o.k,c:o.c,id:o.id,d:o.d}))}),20000);
+  try{while(OUT.length){const batch=OUT.slice(0,40);await within(sbCall('mgr_write',{p_ops:batch.map(o=>({k:o.k,c:o.c,id:o.id,d:o.d,a:o.a,u:o.u}))}),20000);
       for(const o of batch)baseApply(o);OUT.splice(0,batch.length);ls.set('outbox',OUT);ls.set('syncedAt',nowIso())}netErr=''}
   catch(e){netErr=String(e&&e.message||e)}
   syncing=false;netUI()}
@@ -618,7 +626,7 @@ const A={
       const latest=byDate(S.checks.filter(x=>x.fridgeId===c.fridgeId))[0];if(latest&&latest.id===id)await upd('fridges',c.fridgeId,{cash:left});toast('הבדיקה עודכנה')})},
   editprod(id){const p=id?P(id):{name:'',cost:'',price:'',min:0,wh:0,cat:'שתייה',active:true};const isNew=!id;
     dlg(isNew?'מוצר חדש':'עריכת מוצר',fld('name','שם',p.name,'text','required')+`<div class="form">${fld('cost','עלות ליח׳',p.cost,'number','required')}${fld('price','מחיר מכירה',p.price,'number','required')}${fld('min','מינימום במלאי',p.min||0,'number')}${fld('wh','כמות במחסן',p.wh||0,'number')}</div>`+`<div class="form">${S.fridges.map(f=>fld('f_'+f.id,'כמות ב'+f.name,(f.stock||{})[id]||0,'number')).join('')}</div>`+`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" style="width:auto;min-height:0" ${p.active!==false?'checked':''}> פעיל</label>`,
-    async v=>{const nid=id||uid();await put('products',{...p,id:nid,name:v.name.trim(),cost:num(v.cost),price:num(v.price),min:num(v.min),wh:num(v.wh),active:!!v.active});
+    async v=>{const nid=id||uid(),pd={...p,id:nid,name:v.name.trim(),cost:num(v.cost),price:num(v.price),min:num(v.min),wh:num(v.wh),active:!!v.active};if(id&&P(id))await upd('products',id,strip(pd));else await put('products',pd);
       for(const f of S.fridges){const q=num(v['f_'+f.id]);const cur=(f.stock||{})[nid];if(q!==(cur||0)||(cur==null&&q>0)){const st={...(f.stock||{})};st[nid]=q;await upd('fridges',f.id,{stock:st})}}toast('נשמר')})},
   move(){dlg('העברה מהמחסן למקרר',sel('pid','מוצר',active().filter(p=>(p.wh||0)>0).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (במחסן ${p.wh})</option>`).join(''))+sel('fid','למקרר',S.fridges.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join(''))+fld('qty','כמות','','number','required min="1"'),
     async v=>{const p=P(v.pid),f=F(v.fid),q=num(v.qty);if(!p||!f||q<=0)return;if(q>(p.wh||0))throw new Error('אין מספיק במחסן');await upd('products',p.id,{wh:r2(p.wh-q)});const st={...(f.stock||{})};st[p.id]=(st[p.id]||0)+q;await upd('fridges',f.id,{stock:st});toast('הועבר')},'העברה')},
