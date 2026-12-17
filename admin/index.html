@@ -891,7 +891,8 @@ async function shopLink(col,id,val){const x=S[col].find(o=>o.id===id);if(!x)retu
 
 /* ---------- printable members sheet (same layout as the old site's "דף מנויים": A4 portrait, 16 members a page, 14 cells) ---------- */
 const PG={W:794,H:1123,ROWS:16,CELLS:14};
-const printSubs=()=>[...S.subs].filter(s=>s.active!==false).sort((a,b)=>a.name.localeCompare(b.name,'he'));
+/* a member with nothing left (balance 0) is left off the sheet; a member in debt still shows */
+const printSubs=()=>[...S.subs].filter(s=>s.active!==false&&Math.abs(avail(s))>=0.01).sort((a,b)=>a.name.localeCompare(b.name,'he'));
 const lastCheckN=()=>Math.max(0,...S.checks.map(c=>+c.n||0));
 const dmy=()=>{const d=new Date();return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()};
 function drawSheet(cv,rows,pi,pages,sc){const {W,H,CELLS}=PG,g=cv.getContext('2d');cv.width=W*sc;cv.height=H*sc;g.setTransform(sc,0,0,sc,0,0);
