@@ -230,7 +230,7 @@ function applyOps(c){const m=new Map((BASE[c]||[]).map(d=>[d.id,{...d}]));for(co
 COLS.forEach(applyOps);
 function queue(k,c,id,d,a){const o={k,c,id,d:JSON.parse(JSON.stringify(d)),u:uid()+uid(),t:Date.now()};if(a)o.a=a;OUT.push(o);ls.set('outbox',OUT);applyOps(c);netUI();setTimeout(flush,0);if((c==='products'||c==='fridges')&&typeof shopSoon==='function'&&SHOP.started)shopSoon();return Promise.resolve()}
 const put=(c,o)=>queue('set',c,o.id,strip(o));
-const CNT={products:['wh'],fridges:['cash','stock'],wallets:['balance']};
+const CNT={products:['wh'],fridges:['cash','stock'],wallets:['balance'],subs:['balance','bonus','paid','spent']};
 const upd=(c,id,f)=>{const ks=CNT[c],cur=ks&&(S[c]||[]).find(d=>d.id===id);let a=null;
   if(cur)for(const k of ks){if(!(k in f))continue;const nv=f[k],ov=cur[k];
     if(k==='stock'){if(nv&&typeof nv==='object'){const ovv=ov&&typeof ov==='object'?ov:{},o={};for(const p of Object.keys(nv)){const x=r2((+nv[p]||0)-(+ovv[p]||0));if(x)o[p]=x}(a=a||{}).stock=o}}
@@ -419,8 +419,30 @@ function cfLive(){const k=cfCalc();if(!k)return;saveDraft();const key=(stepsOn()
   const e=$('#cf-err');if(e)e.textContent=''}
 function cfGo(i){CF.step=i;saveDraft();render();scrollTo(0,0)}
 function bump(obj,id,d,start){const cur=obj[id];const base=cur===''||cur==null?start:num(cur);obj[id]=String(Math.max(0,base+d));return obj[id]}
+/* counted more than the fridge should hold: a counting mistake, or drinks added before the check that were never recorded.
+   Asked before anything is written, so sales, cash, gap, subscribers and stock are all worked out from the corrected numbers. */
+function cfMore(k,more){
+  const srcs=pid=>[['wh','מחסן'],...S.fridges.filter(f=>f.id!==k.f.id).map(f=>[f.id,f.name])].map(([id,nm])=>`<option value="${esc(id)}">${esc(nm)} (יש ${locQty(id,pid)})</option>`).join('');
+  dlg('נספר יותר ממה שאמור להיות',`<p class="muted">במוצרים האלה נספר יותר ממה שהיה במקרר. לפני שהבדיקה נשמרת, מה קרה?</p>`+more.map(r=>{const id=esc(r.p.id),d=r.counted-r.prev;return `<div class="card"><div class="cardh"><b>${esc(r.p.name)}</b><span class="muted">היה ${r.prev} · נספרו ${r.counted} · יותר ב־${d}</span></div>
+   <label class="check" style="margin:6px 0"><input type="radio" name="m_${id}" value="err" required> טעות בספירה</label>
+   <label style="margin:0 28px 10px">כמה יש באמת במקרר<input name="r_${id}" type="number" min="0" step="1" inputmode="numeric" value="${r.prev}"></label>
+   <label class="check" style="margin:6px 0"><input type="radio" name="m_${id}" value="add"> הוספתי למקרר לפני הבדיקה ולא רשמתי</label>
+   <div class="form" style="margin:0 28px 6px"><label>כמה הוספתי<input name="a_${id}" type="number" min="1" step="1" inputmode="numeric" value="${d}"></label><label>מאיפה<select name="s_${id}">${srcs(r.p.id)}</select></label></div></div>`}).join(''),
+  async v=>{const fixes=[],adds=[];
+    for(const r of more){const id=r.p.id,m=v['m_'+id];
+      if(m==='err'){const q=num(v['r_'+id]);if(!(q>=0)||q!==Math.round(q))throw new Error('כמות לא תקינה ב'+r.p.name);fixes.push([id,q])}
+      else if(m==='add'){const q=num(v['a_'+id]),src=v['s_'+id]||'wh';if(!(q>0)||q!==Math.round(q))throw new Error('כתבו כמה '+r.p.name+' הוספתם');
+        const have=locQty(src,id);if(q>have)throw new Error(`אין מספיק ${r.p.name} ב${xfName(src)} (יש ${have}). אם זו טעות בספירה, בחרו "טעות בספירה".`);adds.push({src,p:r.p,q})}
+      else throw new Error('בחרו מה קרה ב'+r.p.name)}
+    for(const [id,q] of fixes)CF.counts[id]=String(q);
+    for(const src of new Set(adds.map(a=>a.src))){const mine=adds.filter(a=>a.src===src);
+      await put('moves',{id:uid(),date:nowIso(),from:src,to:k.f.id,fromName:xfName(src),toName:k.f.name,items:mine.map(a=>({pid:a.p.id,name:a.p.name,qty:a.q})),units:mine.reduce((s,a)=>s+a.q,0),by:BY||'',note:'נרשם בבדיקה: הוסף למקרר לפני הספירה'});
+      for(const a of mine){await locAdd(src,a.p.id,-a.q);await locAdd(k.f.id,a.p.id,a.q)}}
+    saveDraft();if(fixes.length||adds.length)toast('עודכן, ממשיכים לשמירת הבדיקה');setTimeout(cfSave,0)},'המשך לשמירה')}
 async function cfSave(){
-  const k=cfCalc();if(!k)return;for(const [key] of stepsOn()){const e=cfErr(key,k);if(e){$('#cf-err').textContent=e;return}}
+  const k=cfCalc();if(!k)return;
+  const more=CF.cashOnly?[]:k.rows.filter(r=>r.more);if(more.length){const e=cfErr('count',k);if(e){$('#cf-err').textContent=e;return}return cfMore(k,more)}
+  for(const [key] of stepsOn()){const e=cfErr(key,k);if(e){$('#cf-err').textContent=e;return}}
   const btn=$('[data-act="cfsave"]');if(btn){btn.disabled=true;btn.textContent='שומר…'}
   const n=Math.max(0,...S.checks.map(c=>c.n||0))+1,id=uid(),by=BY,run=subRun();
   const items=k.rows.filter(r=>r.counted!=null).map(r=>({pid:r.p.id,name:r.p.name,prev:r.prev,counted:r.counted,sold:r.sold,price:r.p.price,cost:r.p.cost}));
