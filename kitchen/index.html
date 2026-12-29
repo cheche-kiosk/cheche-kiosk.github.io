@@ -115,6 +115,17 @@ dialog h3{margin:0 0 16px;font-size:22px}
 .join{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin-top:8px;padding:16px 18px;border-radius:16px;background:light-dark(#effaf3,#10241a);border:1px solid light-dark(#c9ecd6,#1f4a32)}
 .join b{display:block;font-size:16px}.join span{color:var(--mute);font-size:14px}
 .wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;background:#1fa855;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}.wa:hover{background:#178a45}
+/* how the work goes: shown under the sign-in screen to anyone not signed in */
+.howlink{background:none;border:0;padding:0;color:var(--lime);font:700 16px Heebo,sans-serif;cursor:pointer;justify-self:start;text-decoration:underline;text-underline-offset:4px}
+.how{padding:clamp(36px,6vw,72px) max(4vw,16px);border-top:1px solid var(--line);background:var(--paper)}
+.how>div{max-width:880px;margin:0 auto;display:grid;gap:18px}
+.how h2{font:800 clamp(26px,3.4vw,36px)/1.15 Rubik;margin:0}.how .lead{color:var(--mute);margin:-6px 0 4px;font-size:17px}
+.hsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:0;padding:0;list-style:none;counter-reset:h}
+.hsteps li{counter-increment:h;background:var(--soft);border-radius:18px;padding:18px 18px 16px;display:grid;gap:4px;align-content:start}
+.hsteps li:before{content:counter(h);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--night);color:var(--lime);font:800 17px Rubik;margin-bottom:6px}
+.hsteps b{font-size:17px}.hsteps span{color:var(--mute)}
+.hstart{display:grid;gap:12px;justify-items:start;margin-top:8px;padding:22px;border-radius:20px;background:light-dark(#effaf3,#10241a);border:1px solid light-dark(#c9ecd6,#1f4a32)}
+.hstart h3{font:800 24px Rubik;margin:0}.hstart p{margin:0}.hstart .wa{min-height:52px;font-size:17px;padding:0 26px}.hstart small{color:var(--mute)}
 .spam{background:light-dark(#fff6e0,#2b2208);border:2px solid var(--amber);border-radius:16px;padding:14px 16px}.spam b{color:light-dark(#8a5a00,#ffd166);font:800 19px Rubik}
 .appbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;background:transparent;border:1.5px dashed var(--line);color:var(--night2);border-radius:999px;padding:0 16px;font:700 15px Heebo,sans-serif;cursor:pointer}.appbtn:hover{border-color:var(--night2)}
 .isteps{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}.isteps li{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px}
@@ -403,13 +414,23 @@ async function loadUser(){const {data}=await sb.auth.getSession();USER=data.sess
 sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='reset';render()}});
 
 const PERKS=[['הזמנה נכנסת? הטלפון מצלצל','גם כשהאפליקציה סגורה.'],['אתם קובעים את הזמן','והלקוח רואה טיימר עד שמוכן.'],['משמרות לפי הנוחות שלכם','בשעות שהמטבח פתוח.'],['מתכון שלב אחרי שלב','לכל מנה, מסך אחרי מסך.']];
-const poster=()=>`<aside class="poster"><h1>המטבח של<br><em>הקיוסק.</em></h1><p>האפליקציה לטבחים: בוחרים משמרות, מקבלים הזמנות לטלפון ומכינים לפי המתכון.</p>
+const poster=how=>`<aside class="poster"><h1>המטבח של<br><em>הקיוסק.</em></h1><p>האפליקציה לטבחים: בוחרים משמרות, מקבלים הזמנות לטלפון ומכינים לפי המתכון.</p>${how?'<button type="button" class="howlink" data-act="howto">איך העבודה עובדת? ↓</button>':''}
  <ul class="perks">${PERKS.map(([a,b])=>`<li>${CHECK}<span><b>${a}</b><br>${b}</span></li>`).join('')}</ul>
  <div class="pmock" aria-hidden="true"><div class="pt"><b>#12</b><span>איתמר</span><small>לפני 2 דק׳</small></div><div class="pd"><i>2×</i>שקשוקה</div><div class="pc"><b>3:54</b><span><i></i></span></div></div></aside>`;
-const authShell=inner=>`<div class="auth">${poster()}<div class="formside"><div class="fcard">${inner}</div></div></div>`;
+const authShell=(inner,how)=>`<div class="auth">${poster(how)}<div class="formside"><div class="fcard">${inner}</div></div></div>`;
+const HOW=[
+ ['יוסי מצרף אתכם','שולחים ליוסי הודעה בווטסאפ. הוא מוסיף את המייל שלכם, ואז נרשמים כאן באתר עם אותו מייל ובוחרים סיסמה.'],
+ ['בוחרים משמרות','בעמוד המשמרות רואים את המשמרות הפתוחות, בשעות שהמטבח פתוח, ולוקחים את מה שנוח לכם. אפשר גם לבטל, עד כמה שעות לפני המשמרת.'],
+ ['מקבלים הזמנות לטלפון','בזמן המשמרת, כשמישהו מזמין מנה באתר של הקיוסק, הטלפון מצלצל, גם כשהאפליקציה סגורה. מחוץ למשמרת לא מגיעות הזמנות.'],
+ ['מכינים לפי המתכון','לכל מנה יש מתכון שלב אחרי שלב. הלקוח רואה טיימר עד שהמנה מוכנה.'],
+ ['מוסרים ללקוח','כשהמנה מוכנה לוחצים "מוכן לאיסוף", וכשהלקוח לקח אותה לוחצים "נאסף".'],
+ ['מקבלים תשלום על כל מנה','לכל מנה יש סכום קבוע שהטבח מקבל עליה. ב"הרווחים שלי" רואים כל מנה שהכנתם וכמה מגיע לכם. מנה נספרת ברגע שסימנתם "נאסף".']];
+const howHtml=()=>`<section class="how" id="how"><div><h2>איך עובדים במטבח של הקיוסק</h2><p class="lead">עבודה גמישה: אתם בוחרים מתי לעבוד, והטלפון אומר לכם מה להכין.</p>
+ <ol class="hsteps">${HOW.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>
+ <div class="hstart"><h3>איך מתחילים לעבוד?</h3><p>שלחו הודעה ליוסי בווטסאפ, והוא יסביר הכול ויוסיף אתכם.</p><a class="wa" href="${WA_JOB}" target="_blank" rel="noopener">${WA_SVG}ווטסאפ ליוסי</a><small>או בטלפון: <a href="tel:+972507006840" dir="ltr">050-700-6840</a></small></div></div></section>`;
 function loginView(){return authShell(`<h2>כניסה לטבחים</h2><p class="sub">עם המייל והסיסמה שנרשמתם איתם.</p><form id="lf" class="form"><label>מייל<input name="email" type="email" required autocomplete="email" dir="ltr" placeholder="name@example.com"></label><label>סיסמה<input name="password" type="password" required autocomplete="current-password"></label><p class="err" id="ferr"></p><button class="btn pri big">כניסה</button></form>
   <p class="alt"><a href="#forgot">שכחתי סיסמה</a> · <a href="#register">פעם ראשונה? הרשמה</a></p>
-  <div class="join"><div><b>רוצים לעבוד אצלנו כטבחים?</b><span>שלחו הודעה ליוסי, והוא יוסיף אתכם.</span></div><a class="wa" href="${WA_JOB}" target="_blank" rel="noopener">${WA_SVG}ווטסאפ ליוסי</a></div>${standalone?'':`<button type="button" class="appbtn" data-act="install">${IC.dl}להתקנת אפליקציית המטבח בטלפון</button>`}`)}
+  <div class="join"><div><b>רוצים לעבוד אצלנו כטבחים?</b><span>שלחו הודעה ליוסי, והוא יוסיף אתכם.</span></div><a class="wa" href="${WA_JOB}" target="_blank" rel="noopener">${WA_SVG}ווטסאפ ליוסי</a></div>${standalone?'':`<button type="button" class="appbtn" data-act="install">${IC.dl}להתקנת אפליקציית המטבח בטלפון</button>`}`,true)+howHtml()}
 function registerView(){return authShell(`<h2>הרשמה</h2><p class="sub">נרשמים עם המייל שנתתם ליוסי. אחרי האישור במייל תוכלו להיכנס.</p><form id="rf" class="form"><label>מייל<input name="email" type="email" required autocomplete="email" dir="ltr" placeholder="name@example.com"></label><label>סיסמה (8 תווים לפחות)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><p class="err" id="ferr"></p><button class="btn pri big">הרשמה</button></form><p class="alt">כבר רשומים? <a href="#login">כניסה</a></p>`)}
 function forgotView(){return authShell(`<h2>שכחתי סיסמה</h2><p class="sub">נשלח למייל קישור לבחירת סיסמה חדשה.</p><form id="ff" class="form"><label>מייל<input name="email" type="email" required dir="ltr" placeholder="name@example.com"></label><p class="err" id="ferr"></p><button class="btn pri big">שלחו לי קישור</button></form><p class="alt"><a href="#login">חזרה לכניסה</a></p>`)}
 function resetView(){return authShell(`<h2>סיסמה חדשה</h2><p class="sub">בחרו סיסמה של 8 תווים לפחות.</p><form id="pf" class="form"><label>סיסמה חדשה<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><p class="err" id="ferr"></p><button class="btn pri big">שמירה</button></form>`)}
@@ -847,6 +868,7 @@ async function render(){const gen=++RGEN;const r=route();let v=r.v,html='';
   const rf=$('#rpf');if(rf)rf.oninput=()=>{clearTimeout(rf.h);rf.h=setTimeout(async()=>{RP.f=rf.value;const p=rf.selectionStart;await render();const n=$('#rpf');if(n){n.focus();n.setSelectionRange(p,p)}},350)}}
 
 const A={
+  howto(){const h=document.getElementById('how');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})},
   async logout(){fsClose();await sb.auth.signOut();USER=null;CM=null;KDS=null;ringUpdate();location.hash='login';render()},
   async reload(){await loadUser();render()},
   async push(b){b.disabled=true;try{await pushEnable();toast('מעולה! מעכשיו הטלפון יצלצל על כל הזמנה');if(KDS)KDS._notif='';render()}catch(e){toast(errMsg(e));b.disabled=false}},
