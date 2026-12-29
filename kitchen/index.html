@@ -355,7 +355,9 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 
 let USER=null,CM=null,KDS=null,recovery=false;
-const isCook=()=>!!(CM&&CM.cook),isAdmin=()=>!!(CM&&CM.admin),canKitchen=()=>isCook()||isAdmin();
+/* before the kitchen opens: cooks see only a 'coming soon' screen (admins still see everything). Set to false to open. */
+const COOK_WAIT=true;
+const isCook=()=>!!(CM&&CM.cook),isAdmin=()=>!!(CM&&CM.admin),cookWaiting=()=>COOK_WAIT&&isCook()&&!isAdmin(),canKitchen=()=>(isCook()&&!cookWaiting())||isAdmin();
 
 function dlg(html,ok,label='שמירה',opts={}){const f=$('#dlgf');
   f.innerHTML=html+`<p class="err" id="dlgerr"></p><div class="dacts">${(opts.extra||'').replace('class="btn','class="x1 btn')}<button class="btn" value="cancel" formnovalidate>${opts.cancel||'ביטול'}</button>${ok?`<button class="btn pri" value="ok">${label}</button>`:''}</div>`;
@@ -442,6 +444,7 @@ function bindAuth(){
   on('#ff',async v=>{await q(sb.auth.resetPasswordForEmail(v.email.trim(),{redirectTo:HERE+'#reset'}));$('.fcard').innerHTML=`<h2>נשלח!</h2><p>אם המייל רשום, יגיע אליו קישור לבחירת סיסמה חדשה.</p>${SPAM}<a class="btn big" href="#login">חזרה לכניסה</a>`});
   on('#pf',async v=>{await q(sb.auth.updateUser({password:v.password}));recovery=false;toast('הסיסמה עודכנה');await loadUser();location.hash='kds';render()});
 }
+function waitView(){return W(`<div class="gate"><div class="gi">⏳</div><h2>בקרוב תתחיל הספירה לאחור ותוכל להתחיל לעבוד</h2><div class="row"><button class="btn sm ghost" data-act="logout">יציאה</button></div></div>`)}
 function noAccessView(){const inactive=CM&&CM.inactive;
   return W(`<div class="gate">
    <div class="gi">👨‍🍳</div><h2>${inactive?'החשבון שלך הושבת':'עוד אין לך גישה למטבח'}</h2>
@@ -857,7 +860,7 @@ async function render(){const gen=++RGEN;const r=route();let v=r.v,html='';
   if(!USER&&!['login','register','forgot','reset','how'].includes(v)){location.hash=v='login'}
   if(USER&&['login','register','forgot'].includes(v)){location.hash=v='kds'}
   try{if(v==='reset')html=resetView();else if(v==='how'&&USER)html=howHtml();else if(!USER)html=v==='register'?registerView():v==='forgot'?forgotView():loginView();
-    else if(!canKitchen())html=noAccessView();
+    else if(!canKitchen())html=cookWaiting()?waitView():noAccessView();
     else{if(!v){location.hash=v='kds'}
       html=v==='shifts'?await shiftsView():v==='dishes'?await (r.sub==='extras'?extrasView():dishesView()):v==='earn'&&isCook()?await earnView():v==='admin'?await adminView(r.sub):await kdsView()}}
   catch(e){if(gen!==RGEN)return;html=W(`<div class="notice">שגיאה: ${esc(errMsg(e))}</div><button class="btn" data-act="reload">לנסות שוב</button>`)}
