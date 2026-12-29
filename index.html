@@ -255,6 +255,8 @@ function netBar(off){let b=document.getElementById('netbar');if(!off){if(b)b.rem
 function netCheck(){fetch(SB_URL+'/auth/v1/health',{cache:'no-store',headers:{apikey:SB_KEY}}).then(()=>netBar(0),()=>{netBar(1);setTimeout(()=>{if(document.getElementById('netbar'))netCheck()},10000)})}
 addEventListener('offline',netCheck);addEventListener('online',()=>{netBar(0);try{onNetBack()}catch(_){}});
 if(navigator.onLine===false)addEventListener('DOMContentLoaded',netCheck);
+/* what an email link brought with it, read before the auth client clears it: a password-reset link, or a link that no longer works */
+const LINK_RECOVERY=/type=recovery/.test(location.hash),LINK_ERR=/error_code=|error=access_denied/.test(location.hash);let linkErrShown=false;
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,lock:tabLock},global:{fetch:netFetch}});
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -277,7 +279,7 @@ const W=w=>`<div class="wrap">${w}</div>`;
 
 /* a cart kept on the device is checked before use: only whole quantities from 1 to 99 */
 function cleanCart(c){const o={};if(c&&typeof c==='object'&&!Array.isArray(c))for(const k of Object.keys(c)){const n=Math.floor(+c[k]);if(k&&k.length<400&&n>=1)o[k]=Math.min(n,99)}return o}
-let USER=null,ADMIN=false,ME=null,PRODUCTS=[],CATS=[],KS=null,ADDONS=[],DLINKS=[],AGROUPS=[],CART=cleanCart(ss.get('cart',{})),FILTER={q:'',cat:'',sort:'default'},recovery=false;
+let USER=null,ADMIN=false,ME=null,PRODUCTS=[],CATS=[],KS=null,ADDONS=[],DLINKS=[],AGROUPS=[],CART=cleanCart(ss.get('cart',{})),FILTER={q:'',cat:'',sort:'default'},recovery=LINK_RECOVERY;
 const route=()=>{const h=location.hash.slice(1).split('/');return {v:h[0]||'shop',sub:h[1]||''}};
 
 function dlg(html,ok,label='שמירה'){const f=$('#dlgf');f.innerHTML=html+`<p class="err" id="dlgerr"></p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn sm" value="cancel" formnovalidate>ביטול</button><button class="btn pri sm" value="ok">${label}</button></div>`;
@@ -541,6 +543,7 @@ const SPAM=`<div class="spam" role="note"><div class="sph"><span class="spi">!</
   <ol><li>פותחים את תיקיית <b>הספאם</b> (בג׳ימייל: בתפריט ☰ ← "ספאם"). כדאי לבדוק גם ב"קידומי מכירות".</li><li>פותחים את המייל מ<b>קיוסק הישיבה</b> ולוחצים <b>"דווח שאין זה ספאם"</b>. כך המיילים הבאים יגיעו לתיבה הרגילה.</li><li>לוחצים על הכפתור שבמייל.</li></ol>
   <p class="spf">המייל יכול להגיע תוך כמה דקות. לא הגיע אחרי 10 דקות? נסו שוב.</p></div>`;
 const SPAM_SM=`<p class="spamsm"><b>שימו לב:</b> המייל מאיתנו מגיע בדרך כלל ל<b>ספאם</b>. אחרי השליחה חפשו שם.</p>`;
+const linkErrView=()=>W(`<section class="sec"><div class="panel sent" style="max-width:520px;margin:30px auto"><div class="ic">${ICON.mail}</div><h2 class="t" style="margin:0">הקישור כבר לא בתוקף</h2><p class="muted" style="margin:0">הקישור מהמייל כבר שומש או שפג תוקפו. כל קישור עובד פעם אחת ולזמן מוגבל, ואם ביקשת כמה מיילים, רק הקישור במייל האחרון עובד.</p><a class="btn pri" href="#forgot">לשלוח קישור חדש</a><a class="btn" href="#login">להתחברות</a></div></section>`);
 const sentView=(title,body)=>W(`<section class="sec"><div class="panel sent" style="max-width:520px;margin:30px auto"><div class="ic">${ICON.mail}</div><h2 class="t" style="margin:0">${title}</h2><p class="muted" style="margin:0">${body}</p>${SPAM}<a class="btn" href="#login">להתחברות</a></div></section>`);
 const siteUrl=()=>location.origin+'/';
 const strength=v=>{let s=0;if(v.length>=8)s++;if(v.length>=12)s++;if(/[a-zA-Zא-ת]/.test(v)&&/\d/.test(v))s++;if(/[^a-zA-Zא-ת0-9]/.test(v))s++;return s};
@@ -551,7 +554,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!['loginf','reg
   const lbl=b.textContent;b.disabled=true;b.textContent='רגע…';
   try{if(f.id==='loginf'){await q(sb.auth.signInWithPassword({email:v.email.trim(),password:v.password}));await loadUser();toast('התחברת. שמח לראות אותך!');location.hash=cartItems().length?'cart':'shop'}
     if(f.id==='regf'){const d=await q(sb.auth.signUp({email:v.email.trim(),password:v.password,options:{emailRedirectTo:siteUrl()}}));if(d.session){await loadUser();location.hash='shop'}else $('#app').innerHTML=sentView('בדוק את המייל',`שלחנו קישור אישור ל-<b dir="ltr">${esc(v.email.trim())}</b>. לוחצים עליו, ואפשר להתחבר.`)}
-    if(f.id==='forgotf'){await q(sb.auth.resetPasswordForEmail(v.email.trim(),{redirectTo:siteUrl()+'#reset'}));$('#app').innerHTML=sentView('הקישור בדרך','אם המייל רשום אצלנו, יגיע אליו קישור לאיפוס הסיסמה בדקות הקרובות.')}
+    if(f.id==='forgotf'){await q(sb.auth.resetPasswordForEmail(v.email.trim(),{redirectTo:siteUrl()}));$('#app').innerHTML=sentView('הקישור בדרך','אם המייל רשום אצלנו, יגיע אליו קישור לאיפוס הסיסמה בדקות הקרובות.<br><b>לחץ רק על הקישור במייל האחרון</b>: כל בקשה חדשה מבטלת את הקישורים הקודמים.')}
     if(f.id==='resetf'){await q(sb.auth.updateUser({password:v.password}));recovery=false;toast('הסיסמה עודכנה');location.hash='shop'}
   }catch(err){const m=errMsg(err);er.textContent=/Invalid login/i.test(m)?'המייל או הסיסמה לא נכונים':/not confirmed/i.test(m)?'צריך קודם לאשר את המייל. חפש את מייל האישור בתיקיית הספאם, סמן "דווח שאין זה ספאם" ולחץ על הכפתור שבו.':/already registered/i.test(m)?'המייל הזה כבר רשום. אפשר להתחבר או לאפס סיסמה.':/rate limit|too many/i.test(m)?'נשלחו יותר מדי בקשות. נסה שוב בעוד כמה דקות.':/weak|password/i.test(m)?'הסיסמה חלשה מדי. נסה סיסמה ארוכה יותר.':m;b.disabled=false;b.textContent=lbl}});
 
@@ -702,13 +705,14 @@ const A={
 /* ---------- render ---------- */
 let rendering=0;
 async function render(){const my=++rendering,{v,sub}=route();
+  if(LINK_ERR&&!linkErrShown&&!recovery){linkErrShown=true;if(v!=='linkerr'){location.hash='linkerr';return}}
   if(recovery&&v!=='reset'){location.hash='reset';return}
   const n=cartCount();
   $('#nav').innerHTML=`<a href="#shop" class="${v==='shop'?'on':''}">חנות</a>${ADMIN?`<a href="#admin" class="${v==='admin'?'on':''}">ניהול</a>`:''}${USER?`<a href="#me" class="${v==='me'?'on':''} pill">${ME?`<i data-bal>${ils(ME.balance)}</i>`:'החשבון שלי'}</a>`:`<a href="#login" class="${v==='login'?'on':''}">התחברות</a><a href="#register" class="pill">הרשמה</a>`}<a href="#cart" class="cartbtn" aria-label="הסל">${ICON.cart}<i id="navcount"${n?'':' hidden'}>${n}</i></a>`;
-  let html;try{html=v==='cart'?cartView():v==='done'?doneView():v==='login'?(USER?(location.hash='me',''):loginView()):v==='register'?(USER?(location.hash='me',''):registerView()):v==='forgot'?forgotView():v==='reset'?resetView()
+  let html;try{html=v==='cart'?cartView():v==='done'?doneView():v==='login'?(USER?(location.hash='me',''):loginView()):v==='register'?(USER?(location.hash='me',''):registerView()):v==='forgot'?forgotView():v==='reset'?resetView():v==='linkerr'?linkErrView()
     :v==='me'?await meView():v==='kitchen'?(location.replace('kitchen/'),''):v==='admin'?await adminView(sub):shopView()}catch(e){html=W(`<div class="notice" style="margin-top:24px">שגיאה: ${esc(errMsg(e))}</div>`)}
   if(my!==rendering)return;const y=scrollY;$('#app').innerHTML=html;scrollTo(0,y);fcart();
-  document.querySelector('footer').hidden=['login','register','forgot','reset'].includes(v);
+  document.querySelector('footer').hidden=['login','register','forgot','reset','linkerr'].includes(v);
   if(USER&&ME){if(!TRK.live)trkPoll()}else if(TRK.live||TRK.open)trkPoll();
   if(!USER)balFor=null;else if(ME&&balFor!==USER.id){balFor=USER.id;countUp(+ME.balance||0)}}
 /* balance counts up from 0 once per visit / sign-in */
