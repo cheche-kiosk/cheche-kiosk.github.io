@@ -304,6 +304,8 @@ dialog h3{margin:0 0 16px;font-size:22px}
 if(!window.supabase){const a=document.getElementById('app');if(a)a.innerHTML='<div class="wrap"><div class="notice" style="margin-top:24px">לא הצלחנו לטעון את האתר. בדקו את החיבור לאינטרנט ונסו שוב.</div><p><button class="btn" type="button" id="libretry">לנסות שוב</button></p></div>';const b=document.getElementById('libretry');if(b)b.onclick=()=>location.reload();addEventListener('online',()=>location.reload());return}
 const SB_URL='https://myvkbzurhxpqrmmrijmf.supabase.co',SB_KEY='sb_publishable_XaEK7lClGru7h72ycM8SdA_6TcfaCUD';
 const HERE=location.origin+location.pathname.replace(/index\.html$/,'');
+/* what an email link brought with it, read before the auth client clears it: a password-reset link, or a link that no longer works */
+const LINK_RECOVERY=/type=recovery/.test(location.hash),LINK_ERR=/error_code=|error=access_denied/.test(location.hash);let linkErrShown=false;
 let lockChain=Promise.resolve();const tabLock=(n,t,fn)=>{const r=lockChain.then(()=>fn(),()=>fn());lockChain=r.catch(()=>{});return r};
 /* own session key: signing in or out here does not touch the shop */
 function onNetBack(){if(USER&&CM&&canKitchen())refreshKds()}
@@ -355,7 +357,7 @@ const stars=n=>n?`<span class="stars" aria-label="${n} מתוך 5">${'★'.repea
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 
-let USER=null,CM=null,KDS=null,recovery=false;
+let USER=null,CM=null,KDS=null,recovery=LINK_RECOVERY;
 /* before the kitchen opens: cooks see only a 'coming soon' screen (admins still see everything). Set to false to open. */
 const COOK_WAIT=true;
 const isCook=()=>!!(CM&&CM.cook),isAdmin=()=>!!(CM&&CM.admin),cookWaiting=()=>COOK_WAIT&&isCook()&&!isAdmin(),canKitchen=()=>(isCook()&&!cookWaiting())||isAdmin();
@@ -436,6 +438,7 @@ function loginView(){return authShell(`<h2>כניסה לטבחים</h2><p class=
   <div class="join"><div><b>רוצים לעבוד אצלנו כטבחים?</b><span>שלחו הודעה ליוסי, והוא יוסיף אתכם.</span></div><a class="wa" href="${WA_JOB}" target="_blank" rel="noopener">${WA_SVG}ווטסאפ ליוסי</a></div>${standalone?'':`<button type="button" class="appbtn" data-act="install">${IC.dl}להתקנת אפליקציית המטבח בטלפון</button>`}`,true)+howHtml()}
 function registerView(){return authShell(`<h2>הרשמה</h2><p class="sub">נרשמים עם המייל שנתתם ליוסי. אחרי האישור במייל תוכלו להיכנס.</p><div class="known"><b>⚠️ כבר נרשמתם פעם לאתר של הקיוסק?</b><span>אז יש לכם כבר חשבון, ואין צורך להירשם שוב: <a href="#login">היכנסו</a> עם אותו מייל ואותה סיסמה. לא זוכרים את הסיסמה? <a href="#forgot">שכחתי סיסמה</a>.</span></div><form id="rf" class="form"><label>מייל<input name="email" type="email" required autocomplete="email" dir="ltr" placeholder="name@example.com"></label><label>סיסמה (8 תווים לפחות)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><p class="err" id="ferr"></p><button class="btn pri big">הרשמה</button></form><p class="alt">כבר רשומים? <a href="#login">כניסה</a></p>`)}
 function forgotView(){return authShell(`<h2>שכחתי סיסמה</h2><p class="sub">נשלח למייל קישור לבחירת סיסמה חדשה.</p><form id="ff" class="form"><label>מייל<input name="email" type="email" required dir="ltr" placeholder="name@example.com"></label><p class="err" id="ferr"></p><button class="btn pri big">שלחו לי קישור</button></form><p class="alt"><a href="#login">חזרה לכניסה</a></p>`)}
+function linkErrView(){return authShell(`<h2>הקישור כבר לא בתוקף</h2><p class="sub">הקישור מהמייל כבר שומש או שפג תוקפו, ולכן לא נפתח דף בחירת הסיסמה.</p><div class="known"><b>למה זה קורה?</b><span>כל קישור עובד פעם אחת ולזמן מוגבל. אם ביקשתם כמה מיילים, רק הקישור במייל האחרון עובד.</span></div><a class="btn pri big" href="#forgot">לשלוח קישור חדש</a><p class="alt"><a href="#login">לכניסה</a></p>`)}
 function resetView(){return authShell(`<h2>סיסמה חדשה</h2><p class="sub">בחרו סיסמה של 8 תווים לפחות.</p><form id="pf" class="form"><label>סיסמה חדשה<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><p class="err" id="ferr"></p><button class="btn pri big">שמירה</button></form>`)}
 const SPAM=`<div class="spam"><b>📬 בדקו גם בתיקיית הספאם!</b><p style="margin:6px 0 0">המייל מגיע הרבה פעמים לספאם. אם הוא שם, סמנו "דווח שאין זה ספאם" ולחצו על הקישור.</p></div>`;
 function bindAuth(){
@@ -444,7 +447,7 @@ function bindAuth(){
   on('#rf',async v=>{const r=await q(sb.auth.signUp({email:v.email.trim(),password:v.password,options:{emailRedirectTo:HERE}}));
     if(r&&r.user&&Array.isArray(r.user.identities)&&r.user.identities.length===0){$('.fcard').innerHTML=`<h2>כבר יש לך חשבון</h2><div class="known"><b>המייל <span dir="ltr">${esc(v.email.trim())}</span> כבר רשום אצלנו.</b><span>כנראה נרשמת בעבר <b>לאתר של הקיוסק</b>: זה אותו חשבון, ולכן לא נשלח מייל אישור חדש.</span></div><p>היכנס עם המייל והסיסמה שבחרת אז. לא זוכר את הסיסמה? לחץ "שכחתי סיסמה" ונשלח לך מייל לבחירת סיסמה חדשה.</p><a class="btn pri big" href="#login">לכניסה</a><a class="btn big" href="#forgot">שכחתי סיסמה</a>`;return}
     $('.fcard').innerHTML=`<h2>כמעט שם!</h2><p>שלחנו מייל אישור ל-<b dir="ltr">${esc(v.email)}</b>. לחצו על הקישור שבו ואז היכנסו.</p>${SPAM}<a class="btn pri big" href="#login">לכניסה</a>`});
-  on('#ff',async v=>{await q(sb.auth.resetPasswordForEmail(v.email.trim(),{redirectTo:HERE+'#reset'}));$('.fcard').innerHTML=`<h2>נשלח!</h2><p>אם המייל רשום, יגיע אליו קישור לבחירת סיסמה חדשה.</p>${SPAM}<a class="btn big" href="#login">חזרה לכניסה</a>`});
+  on('#ff',async v=>{await q(sb.auth.resetPasswordForEmail(v.email.trim(),{redirectTo:HERE}));$('.fcard').innerHTML=`<h2>נשלח!</h2><p>אם המייל רשום, יגיע אליו קישור לבחירת סיסמה חדשה.</p><p><b>לחצו רק על הקישור במייל האחרון</b>: כל בקשה חדשה מבטלת את הקישורים הקודמים.</p>${SPAM}<a class="btn big" href="#login">חזרה לכניסה</a>`});
   on('#pf',async v=>{await q(sb.auth.updateUser({password:v.password}));recovery=false;toast('הסיסמה עודכנה');await loadUser();location.hash='kds';render()});
 }
 function waitView(){return W(`<div class="gate"><div class="gi">⏳</div><h2>בקרוב תתחיל הספירה לאחור ותוכל להתחיל לעבוד</h2><div class="row"><button class="btn sm ghost" data-act="logout">יציאה</button></div></div>`)}
@@ -551,7 +554,7 @@ function kdsHtml(){const ts=KDS?KDS.tickets:[],by=s=>ts.filter(t=>t.status===s),
 async function kdsView(){await refreshKds();notifCard().then(h=>{if(KDS)KDS._notif=h;const n=$('#notif');if(n)n.innerHTML=h});
   if(CM.on_shift)wakeOn();return kdsHtml()}
 /* orders are watched on every tab, so a new order always pops up */
-kTimer=setInterval(()=>{if(USER&&CM&&canKitchen()&&document.visibilityState==='visible'&&!['login','register','forgot','reset'].includes(route().v))kdsTick()},4000);
+kTimer=setInterval(()=>{if(USER&&CM&&canKitchen()&&document.visibilityState==='visible'&&!['login','register','forgot','reset','linkerr'].includes(route().v))kdsTick()},4000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&USER&&CM&&canKitchen()){refreshKds();if(CM.on_shift)wakeOn()}});
 
 /* ---------------- shifts ---------------- */
@@ -859,10 +862,11 @@ function navUpdate(){const v=route().v,nw=KDS?KDS.tickets.filter(t=>t.status==='
   const st=CM.status||{};$('#shiftpill').innerHTML=`<span class="shiftpill" title="${CM.on_shift?'במשמרת':st.open?'המטבח פתוח':'לא במשמרת'}"><i class="dot${CM.on_shift?'':' off'}"></i><span>${CM.on_shift?'במשמרת':st.open?'המטבח פתוח':'לא במשמרת'}</span></span>`}
 let RGEN=0;
 async function render(){const gen=++RGEN;const r=route();let v=r.v,html='';
+  if(LINK_ERR&&!linkErrShown&&!recovery){linkErrShown=true;location.hash=v='linkerr'}
   if(recovery&&v!=='reset')location.hash=v='reset';
-  if(!USER&&!['login','register','forgot','reset','how'].includes(v)){location.hash=v='login'}
+  if(!USER&&!['login','register','forgot','reset','how','linkerr'].includes(v)){location.hash=v='login'}
   if(USER&&['login','register','forgot'].includes(v)){location.hash=v='kds'}
-  try{if(v==='reset')html=resetView();else if(v==='how'&&USER)html=howHtml();else if(!USER)html=v==='register'?registerView():v==='forgot'?forgotView():loginView();
+  try{if(v==='linkerr')html=linkErrView();else if(v==='reset')html=resetView();else if(v==='how'&&USER)html=howHtml();else if(!USER)html=v==='register'?registerView():v==='forgot'?forgotView():loginView();
     else if(!canKitchen())html=cookWaiting()?waitView():noAccessView();
     else{if(!v){location.hash=v='kds'}
       html=v==='shifts'?await shiftsView():v==='dishes'?await (r.sub==='extras'?extrasView():dishesView()):v==='earn'&&isCook()?await earnView():v==='admin'?await adminView(r.sub):await kdsView()}}
