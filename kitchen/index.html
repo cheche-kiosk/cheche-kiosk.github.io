@@ -456,12 +456,15 @@ const PUSHGOT=new Set(),T0=Date.now(),nap=ms=>new Promise(r=>setTimeout(r,ms));
 Object.assign(PUSH,{verified:false,vAt:0,checking:null,fail:null});
 const needGate=()=>!!(USER&&isCook()&&!isAdmin());
 async function gateStep(){if(!standalone)return 'install';const st=await pushState();if(st!=='on')return st==='denied'?'denied':st==='off'?'push':'unsupported';return PUSH.verified?null:'check'}
+async function pushRenew(){const reg=PUSH.sw||await swReady();const old=reg&&await reg.pushManager.getSubscription();
+  if(old){await rpc('push_unsub',{p_endpoint:old.endpoint}).catch(()=>{});await old.unsubscribe().catch(()=>{})}PUSH.synced=false;await pushEnable()}
 function pushCheck(){if(PUSH.checking)return PUSH.checking;
-  PUSH.checking=(async()=>{try{const reg=PUSH.sw||await swReady();const sub=reg&&await reg.pushManager.getSubscription();if(!sub)return false;
+  const once=async()=>{try{const reg=PUSH.sw||await swReady();const sub=reg&&await reg.pushManager.getSubscription();if(!sub)return false;
       const ep=sub.endpoint;let got=false;const h=e=>{if(e.data&&e.data.type==='check')got=true};navigator.serviceWorker.addEventListener('message',h);
       try{const r=await rpc('push_check',{p_endpoint:ep});if(!r||!r.ok){PUSH.synced=false;return false}
         for(let i=0;i<24&&!got;i++){await nap(1000);if(i%3===2){const x=await rpc('push_check_status',{p_endpoint:ep}).catch(()=>null);if(x&&x.ok)got=true}}
-        return got}finally{navigator.serviceWorker.removeEventListener('message',h)}}catch(e){return false}})()
+        return got}finally{navigator.serviceWorker.removeEventListener('message',h)}}catch(e){return false}};
+  PUSH.checking=(async()=>{if(await once())return true;try{await pushRenew()}catch(e){return false}return once()})()
     .then(ok=>{PUSH.checking=null;PUSH.verified=ok;PUSH.vAt=ok?Date.now():0;PUSH.fail=ok?null:'check';return ok});
   return PUSH.checking}
 let GSTEP=null;
@@ -472,6 +475,7 @@ function gateView(step){const s1=standalone,s2=s1&&PUSH.state==='on',s3=s2&&PUSH
     :step==='unsupported'?`<span>הטלפון או הדפדפן הזה לא יכולים לקבל התראות. ${isIOS?'צריך אייפון עם iOS 16.4 ומעלה, והאפליקציה מותקנת מספארי.':'פתחו את האתר בכרום והתקינו משם.'}</span>`
     :`<span>לוחצים על הכפתור ומאשרים כשהטלפון שואל.</span><button class="btn lime" data-act="push">הפעלת התראות</button>`;
   const chk=PUSH.checking?'<span>⏳ שולחים התראת בדיקה לטלפון… זה לוקח כמה שניות.</span>'
+    :PUSH.fail==='missed'?`<span>התראה שנשלחה לטלפון כשהאפליקציה הייתה סגורה <b>לא הגיעה</b>. כנראה הטלפון עוצר את האפליקציה ברקע.</span><span>${isIOS?'ודאו שהאפליקציה פתוחה מהמסך הראשי ושמצב "ריכוז" או "נא לא להפריע" כבוי.':'<b>הגדרות</b> ← <b>אפליקציות</b> ← <b>Chrome</b> ← <b>סוללה</b> ← לבחור <b>"ללא הגבלה"</b>. וגם בכרום: לבטל את <b>"אתר למחשב"</b> אם הוא מסומן.'}</span><button class="btn lime" data-act="gcheck">סידרתי, לבדוק שוב</button>`
     :PUSH.fail?`<span>${PUSH.fail==='order'?'נכנסה הזמנה, אבל ההתראה עליה לא הגיעה לטלפון.':'התראת הבדיקה לא הגיעה לטלפון.'} ודאו שההתראות של האפליקציה מופעלות בהגדרות הטלפון ושהטלפון לא במצב "נא לא להפריע" או חיסכון בסוללה.</span><button class="btn lime" data-act="gcheck">לבדוק שוב</button>`
     :'<button class="btn lime" data-act="gcheck">שליחת התראת בדיקה</button>';
   return W(`<div class="gate gsetup"><div class="gi">📲</div><h2>${PUSH.fail==='order'?'צריך לבדוק את ההתראות':'לפני שמתחילים: מכינים את הטלפון'}</h2>
@@ -483,14 +487,22 @@ let HIDDEN_AT=0;
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'){HIDDEN_AT=Date.now();return}
   if(!needGate()||Date.now()-HIDDEN_AT<20000)return;
   const before=PUSH.state;await pushState();if(PUSH.state!=='on'){PUSH.verified=false;return render()}
-  if(Date.now()-PUSH.vAt>10*6e4&&!PUSH.checking){const ok=await pushCheck();if(!ok||GSTEP)render()}else if(before!=='on')render()});
+  if(Date.now()-PUSH.vAt>10*6e4&&!PUSH.checking){await missedCheck();if(PUSH.fail)return;const ok=await pushCheck();if(!ok||GSTEP)render()}else{missedCheck();if(before!=='on')render()}});
 setInterval(()=>{if(needGate()&&!GSTEP&&'Notification' in window&&Notification.permission!=='granted'){PUSH.verified=false;render()}},30000);
+/* did a notification sent while the app was closed reach the phone? */
+async function missedCheck(){if(!needGate()||!PUSH.verified)return;try{const reg=PUSH.sw||await swReady();const sub=reg&&await reg.pushManager.getSubscription();if(!sub)return;
+  const x=await rpc('push_check_status',{p_endpoint:sub.endpoint});if(x&&x.missed){PUSH.verified=false;PUSH.fail='missed';render()}}catch(e){}}
 function orderCheck(){if(!needGate()||!CM.on_shift||!KDS||!PUSH.verified)return;
   const late=KDS.tickets.find(t=>t.status==='new'&&new Date(t.created_at)>T0&&now()-new Date(t.created_at)>90e3&&!PUSHGOT.has(String(t.id)));
   if(late){PUSH.verified=false;PUSH.fail='order';render()}}
 
 /* ---------------- auth ---------------- */
-async function loadUser(){const {data}=await sb.auth.getSession();USER=data.session?.user||null;CM=USER?await rpc('cook_me').catch(()=>null):null}
+async function loadUser(){const {data}=await sb.auth.getSession();USER=data.session?.user||null;CM=USER?await rpc('cook_me').catch(()=>null):null;
+  /* notifications belong to cooks: a phone signed in as someone who is not a cook (the admin) must not keep a cook's registration */
+  if(USER&&CM&&!isCook())pushDrop()}
+async function pushDrop(){try{const reg=PUSH.sw||await swReady();const sub=reg&&await reg.pushManager.getSubscription();
+    if(sub){const ep=sub.endpoint;await rpc('push_unsub',{p_endpoint:ep}).catch(()=>{});await sub.unsubscribe().catch(()=>{})}}catch(e){}
+  Object.assign(PUSH,{state:'off',synced:false,verified:false,vAt:0,fail:null})}
 sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='reset';render()}});
 
 const PERKS=[['הזמנה נכנסת? הטלפון מצלצל','גם כשהאפליקציה סגורה.'],['אתם קובעים את הזמן','והלקוח רואה טיימר עד שמוכן.'],['משמרות לפי הנוחות שלכם','בשעות שהמטבח פתוח.'],['מתכון שלב אחרי שלב','לכל מנה, מסך אחרי מסך.']];
@@ -610,7 +622,7 @@ function fsRender(){const el=$('#fs'),t=fsT();if(!t)return fsClose();
   el.setAttribute('aria-label',FS.stage==='alert'?'נכנסה הזמנה':'הזמנה '+t.number);
   el.innerHTML=`${head?`<div class="fsh">${head}</div>`:''}<div class="fsb">${body}</div><div class="fsf"><div>${foot}</div></div>`}
 const fsStep=i=>{FS.i=i;STEP[FS.id]=i;ls.set('step',STEP);FS.all=false;fsRender();$('#fs .fsb').scrollTop=0};
-async function notifCard(){const st=await pushState();
+async function notifCard(){if(!isCook())return '';const st=await pushState();
   if(st==='on')return '';
   if(st==='ios-install')return `<div class="notice info">📲 <b>כדי שהטלפון יצלצל גם כשהאפליקציה סגורה</b>, צריך להתקין אותה: לחצו על <b>שיתוף</b> ⬆️ ואז <b>"הוספה למסך הבית"</b>. אחרי זה פתחו אותה מהמסך הראשי ואשרו התראות.</div>`;
   if(st==='denied')return `<div class="notice">🔕 ההתראות חסומות. פתחו את הגדרות האתר בדפדפן ואפשרו התראות, ואז רעננו.</div>`;
@@ -713,7 +725,7 @@ function recHtml(){const R=RANK||[],n=R.length;if(!n)return '';
    ${best.length?`<span class="muted">הכי נוח לטבחים: ${best.join(' · ')}</span>`:'<span class="muted">עוד אף טבח לא סימן שעות נוחות, אז קשה לדעת מתי. בינתיים עדיף להתחיל ממשמרת אחת או שתיים.</span>'}
    ${opened>recS?`<span class="neg" style="font-weight:700">בשבוע הזה פתוחות ${opened} משמרות, יותר ממה שכנראה יתמלא. כדאי לפתוח פחות, או לתת בונוס למשמרות הקשות (🔥).</span>`:''}
    ${CM.settings.cooks_open?'':'<span class="tag c" style="justify-self:start">🔒 האפליקציה עוד סגורה לטבחים: הצעות והתראות על משמרות נשלחות עכשיו רק אליך</span>'}
-   <details><summary class="muted" style="cursor:pointer">סדר העדיפות בחלוקה (לפי ההרשמה)</summary><ol>${R.map(c=>`<li><b>${name(c.id)}</b> · ${c.push?'🔔 התראות פעילות':'🔕 בלי התראות (לא יקבל הצעות)'} · ${c.prefs.length?c.prefs.length+' שעות נוחות':'לא סימן שעות'}${c.wishes.length?' · ❤ '+c.wishes.length+' ימים':''} · לקח ${c.taken28} בחודש${c.declined28?', ויתר על '+c.declined28:''}</li>`).join('')}</ol></details></div>`}
+   <details><summary class="muted" style="cursor:pointer">סדר העדיפות בחלוקה (לפי ההרשמה)</summary><ol>${R.map(c=>`<li><b>${name(c.id)}</b> · ${!c.subs?'🔕 בלי התראות':c.sent&&(!c.ack||new Date(c.ack)<new Date(c.sent)-5000)&&Date.now()-new Date(c.sent)>12e4?`⚠️ ההתראה האחרונה (${fdt(c.sent)}) לא הגיעה לטלפון`:`🔔 התראות פעילות${c.ack?' · התקבלה לאחרונה '+fdt(c.ack):''}`}${c.subs&&!c.push?' (מחכה לפתיחה)':''} · ${c.prefs.length?c.prefs.length+' שעות נוחות':'לא סימן שעות'}${c.wishes.length?' · ❤ '+c.wishes.length+' ימים':''} · לקח ${c.taken28} בחודש${c.declined28?', ויתר על '+c.declined28:''}</li>`).join('')}</ol></details></div>`}
 async function adminShifts(){const s=weekStart(SH.week),e=new Date(s);e.setDate(e.getDate()+7);
   const [b,rank,dr]=await Promise.all([rpc('cook_board',{p_from:s.toISOString(),p_to:e.toISOString()}),rpc('admin_cooks_rank'),
     sb.from('kitchen_windows').select('id',{count:'exact',head:true}).is('published_at',null).gt('ends_at',new Date().toISOString())]);
@@ -1015,6 +1027,7 @@ async function render(){const gen=++RGEN;const r=route();let v=r.v,html='';
   if(gen!==RGEN)return;$('#app').innerHTML=html;$('#app').classList.toggle('flush',!!$('#app .auth')||v==='how');navUpdate();bindAuth();
   if(v==='how')requestAnimationFrame(()=>{const h=document.getElementById('how');if(h)h.scrollIntoView({block:'start'})});
   if(GSTEP==='check'&&!PUSH.checking&&!PUSH.fail)A.gcheck();
+  if(!GSTEP&&needGate()&&!PUSH.mChecked){PUSH.mChecked=true;missedCheck()}
   const sf=$('#setf');if(sf)sf.onsubmit=async e=>{e.preventDefault();const f=new FormData(sf),n=k=>parseInt(f.get(k));
     try{const row={shift_min:n('shift_min'),shift_max:n('shift_max'),shift_step:n('shift_step'),max_cooks:n('max_cooks'),cancel_hours:n('cancel_hours'),manual_closed:f.has('manual_closed'),cooks_open:f.has('cooks_open')};
       if(!(row.shift_min>0&&row.shift_max>=row.shift_min&&row.shift_step>0))throw new Error('בדקו את אורכי המשמרת');await q(sb.from('kitchen_settings').update(row).eq('id',1));CM=await rpc('cook_me');toast('נשמר')}catch(err){toast(errMsg(err))}};
@@ -1022,7 +1035,7 @@ async function render(){const gen=++RGEN;const r=route();let v=r.v,html='';
 
 const A={
   howto(){const h=document.getElementById('how');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})},
-  async logout(){fsClose();await sb.auth.signOut();USER=null;CM=null;KDS=null;ringUpdate();location.hash='login';render()},
+  async logout(){fsClose();await pushDrop();await sb.auth.signOut();USER=null;CM=null;KDS=null;ringUpdate();location.hash='login';render()},
   async reload(){await loadUser();render()},
   async push(b){b.disabled=true;try{await pushEnable();toast('מעולה! מעכשיו הטלפון יצלצל על כל הזמנה');if(KDS)KDS._notif='';render()}catch(e){toast(errMsg(e));b.disabled=false}},
   async ptest(b){b.disabled=true;const t=b.textContent;b.textContent='⏳ בודקים…';await pushState();
