@@ -167,6 +167,36 @@ dialog h3{margin:0 0 16px;font-size:22px}
 .week{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:7px;margin:0 0 14px}
 .week div{text-align:center;line-height:1.25}.week b{display:block;font:800 18px Rubik}.week small{color:var(--mute);font-size:13px}
 .days{display:grid;gap:10px}
+.cal{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.calh,.calw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.calw+.calw{margin-top:6px}
+.calh span{text-align:center;font:700 12px Heebo;color:var(--mute);padding-bottom:2px}
+.cd{min-height:52px;border:1.5px solid var(--line);background:var(--soft);border-radius:12px;display:grid;grid-template-rows:auto 1fr;justify-items:center;padding:5px 2px 3px;cursor:pointer;font:inherit;color:var(--ink);position:relative}
+.cd .n{font:800 16px Rubik;line-height:1.1}.cd .n small{font:600 10px Heebo;display:block;color:var(--mute)}.cd .ic{font-size:11px;line-height:1.2;display:flex;gap:1px;flex-wrap:wrap;justify-content:center;align-content:center}
+.cd.past{opacity:.38;cursor:default}.cd.today{box-shadow:0 0 0 2.5px var(--night2)}
+.cd.op{background:light-dark(#e6f0ff,#132233);border-color:light-dark(#b6d0f3,#2a4a6e)}
+.cd.of{background:var(--lime);border-color:#b8d94f;color:var(--night)}.cd.of .n small{color:var(--night)}
+.cd.mn{background:var(--night);border-color:var(--night);color:var(--lime)}.cd.mn .n small{color:#cfe3dc}
+.cd.wish::after{content:'❤';position:absolute;bottom:2px;inset-inline-start:4px;font-size:10px;color:var(--coral)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:0 0 22px}.legend i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-inline-end:5px;border:1.5px solid var(--line)}
+.legend .l-of{background:var(--lime)}.legend .l-op{background:light-dark(#e6f0ff,#132233)}.legend .l-mn{background:var(--night)}
+.dsr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:10px 12px;margin:8px 0}.dsr>div:first-child{flex:1 1 190px}.dsr b{font:800 17px Rubik}.dsr small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.dsr.offer{background:#d4f36b66}.dsr.mine{background:var(--night);color:#fff}.dsr.mine small{color:var(--lime)}.dsr .row{gap:6px}
+.tag.bonus{background:#f5b40033;color:light-dark(#7a5a00,#ffd666)}
+.ms.offer{border-inline-start-color:var(--amber);grid-template-columns:auto minmax(0,1fr)}.ms .oacts{grid-column:1/-1;display:flex;gap:8px}.ms .oacts .btn{flex:1}.ms .exp{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.ms.lock{grid-template-columns:auto minmax(0,1fr) auto}.ms .lk{font-size:12px;color:var(--mute);text-align:center;line-height:1.3}
+.pgrid{display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr));gap:3px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.pgrid .ph{font:800 14px Rubik;text-align:center;border:0;background:none;color:var(--night2);cursor:pointer;padding:6px 0;min-height:34px}
+.pgrid .hl{font:600 11px Heebo;color:var(--mute);display:grid;place-items:center}
+.pgrid .pc{height:27px;border:1px solid var(--line);background:var(--soft);border-radius:6px;cursor:pointer;padding:0}.pgrid .pc.on{background:var(--lime);border-color:#b8d94f}
+.pres{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.pres .chip{min-height:34px;padding:0 12px;font-size:13px}
+.prefcard{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:12px 16px;margin:0 0 18px}.prefcard>span{flex:1 1 240px}.prefcard.need{border-color:var(--amber);background:light-dark(#fff8e1,#2a2410)}
+.gsteps{list-style:none;margin:6px 0;padding:0;display:grid;gap:10px;width:100%;text-align:start}
+.gsteps li{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--soft)}
+.gsteps li>div{flex:1}.gsteps li b{font-size:16px}.gsteps li.cur{border-color:var(--night2);background:var(--paper);box-shadow:0 0 0 3px #00594b1a}.gsteps li.ok{opacity:.75}
+.gsteps .gbody{margin-top:8px;display:grid;gap:8px;color:var(--mute);font-size:15px}.gsteps .gbody .btn{justify-self:start}.gsteps .gok{flex:none;width:30px;height:30px;border-radius:50%;background:var(--lime);color:var(--night);display:grid;place-items:center;font-weight:900}
+.gate.gsetup .small{font-size:14px}
+.recp{display:grid;gap:6px;margin:0 0 16px}.recp .bigt{font:800 19px Rubik}.recp .muted{font-size:14px}.recp ol{margin:4px 0 0;padding-inline-start:20px;font-size:14px;color:var(--mute)}
+.offl{font-size:13px;color:var(--mute)}.offl b{color:var(--ink)}
 .day{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .day.today{border-color:var(--night2);box-shadow:0 0 0 3px #00594b1a}.day.past{opacity:.55;padding-block:10px}
 .dayh{display:flex;align-items:center;gap:10px;min-height:40px;flex-wrap:wrap}
@@ -358,9 +388,9 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 
 let USER=null,CM=null,KDS=null,recovery=LINK_RECOVERY;
-/* before the kitchen opens: cooks see only a 'coming soon' screen (admins still see everything). Set to false to open. */
-const COOK_WAIT=true;
-const isCook=()=>!!(CM&&CM.cook),isAdmin=()=>!!(CM&&CM.admin),cookWaiting=()=>COOK_WAIT&&isCook()&&!isAdmin(),canKitchen=()=>(isCook()&&!cookWaiting())||isAdmin();
+/* before the kitchen opens: cooks see only a 'coming soon' screen (admins still see everything).
+   It opens when the admin ticks "open the app to cooks" in the settings (kitchen_settings.cooks_open). */
+const isCook=()=>!!(CM&&CM.cook),isAdmin=()=>!!(CM&&CM.admin),cookWaiting=()=>isCook()&&!isAdmin()&&!(CM.settings&&CM.settings.cooks_open),canKitchen=()=>(isCook()&&!cookWaiting())||isAdmin();
 
 function dlg(html,ok,label='שמירה',opts={}){const f=$('#dlgf');
   f.innerHTML=html+`<p class="err" id="dlgerr"></p><div class="dacts">${(opts.extra||'').replace('class="btn','class="x1 btn')}<button class="btn" value="cancel" formnovalidate>${opts.cancel||'ביטול'}</button>${ok?`<button class="btn pri" value="ok">${label}</button>`:''}</div>`;
@@ -369,20 +399,24 @@ function dlg(html,ok,label='שמירה',opts={}){const f=$('#dlgf');
 const sure=(text,fn,label='כן')=>dlg(`<h3>${text}</h3>`,fn,label);
 
 /* ---------------- sound: a ring that keeps going while an order waits ---------------- */
-const SND={ctx:null,on:ls.get('sound',true),loop:null};
+const SND={ctx:null,on:true,loop:null};
 function audioUnlock(){try{SND.ctx=SND.ctx||new (window.AudioContext||window.webkitAudioContext)();if(SND.ctx.state==='suspended')SND.ctx.resume()}catch(e){}}
 function sndHint(on){let b=document.getElementById('sndhint');if(!on){if(b)b.remove();return}
   if(!b){b=document.createElement('button');b.id='sndhint';b.type='button';b.style.cssText='position:fixed;top:calc(12px + env(safe-area-inset-top));inset-inline:12px;z-index:9999;background:#b3261e;color:#fff;border:0;padding:16px;border-radius:14px;font-weight:800;font-size:18px;font-family:inherit;box-shadow:0 6px 20px #0005';
     b.textContent='🔔 הזמנה חדשה! הקישו כאן כדי להפעיל את הצליל';b.onclick=()=>{audioUnlock();setTimeout(beep,150)};document.body.appendChild(b)}}
-function beep(){if(!SND.on)return;
-  if(!SND.ctx||SND.ctx.state!=='running'){if(SND.ctx)SND.ctx.resume().catch(()=>{});try{navigator.vibrate&&navigator.vibrate([500,200,500,200,800])}catch(e){}sndHint(true);return}
+function beep(){
+  if(!SND.ctx||SND.ctx.state!=='running'){if(SND.ctx)SND.ctx.resume().catch(()=>{});try{navigator.vibrate&&navigator.vibrate([800,200,800,200,800,200,1500])}catch(e){}sndHint(true);return}
   sndHint(false);const c=SND.ctx,t=c.currentTime;
-  /* alarm clock: bursts of four fast beeps, back to back, for the whole 2.6s loop */
-  for(let k=0;k<3;k++)for(let j=0;j<4;j++){const d=k*.85+j*.13,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=2000;
-    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.22,t+d+.005);g.gain.setValueAtTime(.22,t+d+.075);g.gain.linearRampToValueAtTime(0,t+d+.085);o.connect(g).connect(c.destination);o.start(t+d);o.stop(t+d+.09)}
-  try{navigator.vibrate&&navigator.vibrate([500,150,500,150,500,150,500])}catch(e){}}
+  const tone=(f,a,d,type='square',v=.2)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(v,t+a+.008);g.gain.setValueAtTime(v,t+a+d-.02);g.gain.linearRampToValueAtTime(0,t+a+d);o.connect(g).connect(c.destination);o.start(t+a);o.stop(t+a+d+.01)};
+  /* one ring is about 6 seconds (and repeats until a cook looks at the order):
+     two long phone trills, a rising melody, then three strong beeps */
+  for(const st of [0,1.15])for(let i=0;i<20;i++)tone(i%2?1650:1320,st+i*.045,.045,'square',.17);
+  [1568,1976,2349,2794,2349,1976,2349,2794].forEach((f,i)=>tone(f,2.45+i*.2,.17,'triangle',.3));
+  for(let k=0;k<3;k++)tone(2000,4.2+k*.42,.28,'square',.22);
+  try{navigator.vibrate&&navigator.vibrate([900,200,900,200,900,300,1500])}catch(e){}}
 function ringUpdate(){const waiting=KDS&&KDS.tickets.some(t=>t.status==='new'&&!t.seen_at&&!SEEN.has(t.id));
-  if(waiting&&SND.on&&!SND.loop){beep();SND.loop=setInterval(beep,2600)}
+  if(waiting&&SND.on&&!SND.loop){beep();SND.loop=setInterval(beep,6000)}
   if((!waiting||!SND.on)&&SND.loop){clearInterval(SND.loop);SND.loop=null}if(!waiting)sndHint(false);
   document.title=waiting?`(${KDS.tickets.filter(t=>t.status==='new'&&!t.seen_at).length}) הזמנה חדשה! · מטבח הקיוסק`:'מטבח הקיוסק'}
 document.addEventListener('pointerdown',audioUnlock,{passive:true});
@@ -412,7 +446,46 @@ async function pushEnable(){audioUnlock();const reg=PUSH.sw||await swReady();if(
   if(sub&&sub.options&&sub.options.applicationServerKey){const cur=btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');if(cur!==key){await sub.unsubscribe();sub=null}}
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(key)});
   const j=sub.toJSON();await rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});PUSH.synced=true;PUSH.state='on'}
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='order'&&route().v==='kds')refreshKds()});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.ticket)PUSHGOT.add(String(d.ticket));if(d.type==='order'&&route().v==='kds')refreshKds();if(d.type==='note'&&route().v==='shifts'&&!$('#dlg').open)render()});
+/* cooks cannot work without notifications: the app must be installed, notifications allowed,
+   and a real notification must reach the phone. Checked at every opening, on every return to the app,
+   and on every order during a shift. */
+const PUSHGOT=new Set(),T0=Date.now(),nap=ms=>new Promise(r=>setTimeout(r,ms));
+Object.assign(PUSH,{verified:false,vAt:0,checking:null,fail:null});
+const needGate=()=>!!(USER&&isCook()&&!isAdmin());
+async function gateStep(){if(!standalone)return 'install';const st=await pushState();if(st!=='on')return st==='denied'?'denied':st==='off'?'push':'unsupported';return PUSH.verified?null:'check'}
+function pushCheck(){if(PUSH.checking)return PUSH.checking;
+  PUSH.checking=(async()=>{try{const reg=PUSH.sw||await swReady();const sub=reg&&await reg.pushManager.getSubscription();if(!sub)return false;
+      const ep=sub.endpoint;let got=false;const h=e=>{if(e.data&&e.data.type==='check')got=true};navigator.serviceWorker.addEventListener('message',h);
+      try{const r=await rpc('push_check',{p_endpoint:ep});if(!r||!r.ok){PUSH.synced=false;return false}
+        for(let i=0;i<24&&!got;i++){await nap(1000);if(i%3===2){const x=await rpc('push_check_status',{p_endpoint:ep}).catch(()=>null);if(x&&x.ok)got=true}}
+        return got}finally{navigator.serviceWorker.removeEventListener('message',h)}}catch(e){return false}})()
+    .then(ok=>{PUSH.checking=null;PUSH.verified=ok;PUSH.vAt=ok?Date.now():0;PUSH.fail=ok?null:'check';return ok});
+  return PUSH.checking}
+let GSTEP=null;
+function gateView(step){const s1=standalone,s2=s1&&PUSH.state==='on',s3=s2&&PUSH.verified;
+  const item=(ok,cur,title,body)=>`<li class="${ok?'ok':cur?'cur':''}"><div><b>${title}</b>${cur?`<div class="gbody">${body}</div>`:''}</div>${ok?'<span class="gok">✓</span>':''}</li>`;
+  const inst=`<span>${isIOS?'בספארי: לוחצים על <b>שיתוף</b> ⬆️ ואז <b>"הוספה למסך הבית"</b>.':'מתקינים את האפליקציה, ואז פותחים אותה מהאייקון <b>"מטבח"</b> במסך הבית.'}</span><button class="btn lime" data-act="install">להתקנת האפליקציה</button><span>כבר התקנתם? פתחו את האפליקציה מהאייקון במסך הבית (לא מהדפדפן).</span>`;
+  const push=step==='denied'?`<span>ההתראות חסומות בטלפון. כדי לפתוח:</span><span>${isIOS?'<b>הגדרות</b> ← <b>התראות</b> ← <b>מטבח</b> ← לאפשר התראות.':'<b>הגדרות</b> ← <b>אפליקציות</b> ← <b>מטבח</b> ← <b>התראות</b> ← לאפשר. (אם אין "מטבח", חפשו את <b>Chrome</b> ושם את האתר.)'}</span><button class="btn" data-act="reload">הפעלתי, לבדוק שוב</button>`
+    :step==='unsupported'?`<span>הטלפון או הדפדפן הזה לא יכולים לקבל התראות. ${isIOS?'צריך אייפון עם iOS 16.4 ומעלה, והאפליקציה מותקנת מספארי.':'פתחו את האתר בכרום והתקינו משם.'}</span>`
+    :`<span>לוחצים על הכפתור ומאשרים כשהטלפון שואל.</span><button class="btn lime" data-act="push">הפעלת התראות</button>`;
+  const chk=PUSH.checking?'<span>⏳ שולחים התראת בדיקה לטלפון… זה לוקח כמה שניות.</span>'
+    :PUSH.fail?`<span>${PUSH.fail==='order'?'נכנסה הזמנה, אבל ההתראה עליה לא הגיעה לטלפון.':'התראת הבדיקה לא הגיעה לטלפון.'} ודאו שההתראות של האפליקציה מופעלות בהגדרות הטלפון ושהטלפון לא במצב "נא לא להפריע" או חיסכון בסוללה.</span><button class="btn lime" data-act="gcheck">לבדוק שוב</button>`
+    :'<button class="btn lime" data-act="gcheck">שליחת התראת בדיקה</button>';
+  return W(`<div class="gate gsetup"><div class="gi">📲</div><h2>${PUSH.fail==='order'?'צריך לבדוק את ההתראות':'לפני שמתחילים: מכינים את הטלפון'}</h2>
+   <p>ההזמנות וההצעות למשמרות מגיעות בהתראות, גם כשהאפליקציה סגורה. לכן אי אפשר לעבוד בלי שלושת השלבים האלה.</p>
+   <ol class="gsteps">${item(s1,!s1,'1. התקנת האפליקציה',inst)}${item(s2,s1&&!s2,'2. אישור התראות',push)}${item(s3,s2&&!s3,'3. בדיקה שההתראות באמת מגיעות',chk)}</ol>
+   <p class="small">אין כפתור לכבות את ההתראות. מי שמכבה אותן בהגדרות הטלפון, האפליקציה נעצרת כאן עד שמפעילים שוב.</p>
+   <div class="row"><button class="btn sm ghost" data-act="logout">יציאה</button></div></div>`)}
+let HIDDEN_AT=0;
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'){HIDDEN_AT=Date.now();return}
+  if(!needGate()||Date.now()-HIDDEN_AT<20000)return;
+  const before=PUSH.state;await pushState();if(PUSH.state!=='on'){PUSH.verified=false;return render()}
+  if(Date.now()-PUSH.vAt>10*6e4&&!PUSH.checking){const ok=await pushCheck();if(!ok||GSTEP)render()}else if(before!=='on')render()});
+setInterval(()=>{if(needGate()&&!GSTEP&&'Notification' in window&&Notification.permission!=='granted'){PUSH.verified=false;render()}},30000);
+function orderCheck(){if(!needGate()||!CM.on_shift||!KDS||!PUSH.verified)return;
+  const late=KDS.tickets.find(t=>t.status==='new'&&new Date(t.created_at)>T0&&now()-new Date(t.created_at)>90e3&&!PUSHGOT.has(String(t.id)));
+  if(late){PUSH.verified=false;PUSH.fail='order';render()}}
 
 /* ---------------- auth ---------------- */
 async function loadUser(){const {data}=await sb.auth.getSession();USER=data.session?.user||null;CM=USER?await rpc('cook_me').catch(()=>null):null}
@@ -473,7 +546,7 @@ function staleBar(){const old=KFAIL&&Date.now()-KOK>12000&&route().v==='kds';let
   b.textContent='⚠️ אין עדכון מהשרת כבר '+Math.round((Date.now()-KOK)/1000)+' שניות. ייתכן שההזמנות על המסך לא מעודכנות. מנסים שוב לבד…'}
 async function refreshKds(){if(KBUSY){KPEND=true;return}KBUSY=true;try{KTRY=Date.now();KDS=await rpc('cook_kds');SKEW.v=new Date(KDS.now)-Date.now();KOK=Date.now();KFAIL=0;staleBar()}catch(e){/* the cook was switched off meanwhile: show the "no access" page once, not an error every few seconds */if(/אין לך גישה/.test(errMsg(e))){loadUser().then(render).catch(()=>{});return}KFAIL++;if(KFAIL===1&&route().v==='kds')toast(errMsg(e));staleBar();return}finally{KBUSY=false;if(KPEND){KPEND=false;setTimeout(refreshKds,0)}}
   if(route().v==='kds'&&!$('#dlg').open){const y=scrollY;$('#app').innerHTML=kdsHtml();scrollTo(0,y)}
-  ringUpdate();navUpdate();fsAuto();tick()}
+  ringUpdate();navUpdate();fsAuto();tick();orderCheck()}
 const now=()=>Date.now()+SKEW.v;
 function clockHtml(t,small){const tot=(new Date(t.due_at)-new Date(t.accepted_at))||1,left=new Date(t.due_at)-now(),p=Math.min(1,Math.max(0,1-left/tot)),late=left<0,s=Math.abs(Math.round(left/1000));
   const col=late?'var(--coral)':p<.6?'var(--ok)':p<.85?'var(--amber)':'var(--coral)';
@@ -545,7 +618,7 @@ function kdsHtml(){const ts=KDS?KDS.tickets:[],by=s=>ts.filter(t=>t.status===s),
   const cnt=k=>{const n=by(k).length;return `<span class="cnt${k==='new'&&n?' hot':''}">${n}</span>`};
   const col=([k,title,ic,e1,e2,ei])=>{const list=by(k);return `<section class="col${k===cur?' cur':''}" aria-label="${title}"><div class="colh"><span>${ic}</span><span>${title}</span>${cnt(k)}</div>${list.length?list.map(ticketHtml).join(''):`<div class="cempty"><span class="ei">${ei}</span><b>${e1}</b><span>${e2}</span></div>`}</section>`};
   const state=`<span class="state"><i class="dot${st.open?'':' off'}"></i>${st.open?`המטבח פתוח ללקוחות${st.until?' עד '+esc(st.until):''}`:st.manual_closed?'המטבח סגור (יוסי סגר אותו)':`המטבח סגור ללקוחות${st.next?' · נפתח ב-'+esc(st.next):''}`}</span>`;
-  return W(`${PH('הזמנות',state,`<button class="btn sm" data-act="sound">${SND.on?'🔊 צליל פועל':'🔇 צליל כבוי'}</button>${isCook()&&PUSH.state==='on'?'<button class="btn sm" data-act="ptest">בדיקת התראה</button>':''}`)}
+  return W(`${PH('הזמנות',state,isCook()?'<button class="btn sm" data-act="ptest">🔔 בדיקת התראות</button>':'')}
    <div id="notif">${KDS&&KDS._notif||''}</div>
    ${CM.on_shift?'':isCook()?`<div class="notice info">אתה לא במשמרת עכשיו. הזמנות מגיעות לטלפון רק בזמן המשמרת שלך. <a href="#shifts">למשמרות ←</a></div>`:''}
    <div class="seg kseg" role="tablist">${LANES.map(([k,t])=>`<button class="${k===cur?'on':''}" role="tab" aria-selected="${k===cur}" data-act="kseg" data-id="${k}">${t}${cnt(k)}</button>`).join('')}</div>
@@ -558,54 +631,111 @@ kTimer=setInterval(()=>{if(USER&&CM&&canKitchen()&&document.visibilityState==='v
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&USER&&CM&&canKitchen()){refreshKds();if(CM.on_shift)wakeOn()}});
 
 /* ---------------- shifts ---------------- */
-const SH={week:0};
+const SH={week:0,asCook:false};
 const weekStart=o=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay()+7*o);return d};
 const at=(day,t)=>{const [h,m]=t.split(':').map(Number);const d=new Date(day);d.setHours(h,m,0,0);return d};
 const mins=(a,b)=>Math.round((new Date(b)-new Date(a))/60000);
 const durTxt=m=>m%60?(m>=60?Math.floor(m/60)+' שע׳ ו-':'')+m%60+' דק׳':(m/60===1?'שעה':m/60===2?'שעתיים':m/60+' שעות');
-let BOARD=null,COOKS=null;
-async function shiftsView(){const s=weekStart(SH.week),e=new Date(s);e.setDate(e.getDate()+7);
-  const mine=isCook()?rpc('cook_board',{p_from:new Date().toISOString(),p_to:new Date(Date.now()+60*864e5).toISOString()}):null;
-  [BOARD]=await Promise.all([rpc('cook_board',{p_from:s.toISOString(),p_to:e.toISOString()})]);
-  if(isAdmin()&&!COOKS)COOKS=await q(sb.from('cooks').select('*').order('name'));
-  const up=mine?(await mine).shifts.filter(x=>x.mine):[];
-  const set=CM.settings,today=new Date().toDateString();
+const DL=['א','ב','ג','ד','ה','ו','ש'],PHOURS=[...Array(16)].map((_,i)=>i+8),CALW=5;
+const dkey=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const bonusTag=w=>+w.bonus>0?`<span class="tag bonus">💰 בונוס ${ils(w.bonus)}</span>`:'';
+const dayWins=d=>{const de=new Date(d);de.setDate(de.getDate()+1);return BOARD.windows.filter(w=>new Date(w.s)<de&&new Date(w.e)>d)};
+let BOARD=null,COOKS=null,RANK=null,PREFS=null;const PG={s:new Set()};
+async function shiftsView(){return isAdmin()&&!SH.asCook?adminShifts():cookShifts()}
+
+/* ---------- the cook: offers, my shifts, a calendar of weeks, and the hours that suit me ---------- */
+/* what a shift is for me: mine / offered to me / open to all / still being offered by preference / full / clashes with mine / over */
+function wState(w){const ws=new Date(w.s),we=new Date(w.e);
+  if(BOARD.shifts.some(x=>x.mine&&(x.win===w.id||(!x.win&&new Date(x.s)<we&&new Date(x.e)>ws))))return 'mine';
+  if(we<=new Date(Date.now()+5*6e4))return 'past';
+  if(w.offer&&w.offer.st==='pending'&&new Date(w.offer.exp)>new Date())return 'offer';
+  if(BOARD.shifts.some(x=>x.mine&&new Date(x.s)<we&&new Date(x.e)>ws))return 'clash';
+  if(!w.rel)return 'alloc';return w.free>0?'open':'full'}
+async function cookShifts(){const s=weekStart(0),e=new Date(s);e.setDate(e.getDate()+7*CALW);
+  BOARD=await rpc('cook_board',{p_from:s.toISOString(),p_to:e.toISOString()});
+  const offers=BOARD.myoffers,up=BOARD.shifts.filter(x=>x.mine&&new Date(x.e)>new Date());
+  const offersH=offers.length?`<div class="sech" style="margin-top:0"><h3>🎯 הצעות בשבילך (${offers.length})</h3></div><div class="mylist" style="margin-bottom:24px">${offers.map(o=>`<div class="ms offer"><div class="md"><b>${'יום '+DAYS[new Date(o.s).getDay()]}</b><span>${dmy(o.s)}</span></div>
+     <div class="mt"><b>${hm(o.s)}–${hm(o.e)}</b><span>${durTxt(mins(o.s,o.e))}${o.note?' · '+esc(o.note):''}</span> ${bonusTag(o)}<span class="exp">אפשר לענות עד ${fdt(o.exp)}. אחר כך ההצעה עוברת לטבח הבא.</span></div>
+     <div class="oacts"><button class="btn lime" data-act="ofyes" data-id="${esc(o.id)}">✓ אני לוקח</button><button class="btn ghost" data-act="ofno" data-id="${esc(o.id)}">לא מתאים לי</button></div></div>`).join('')}</div>`:'';
+  const upH=up.length?`<div class="sech" style="margin-top:0"><h3>המשמרות שלי</h3></div><div class="mylist" style="margin-bottom:24px">${up.map(x=>`<div class="ms lock"><div class="md"><b>${'יום '+DAYS[new Date(x.s).getDay()]}</b><span>${dmy(x.s)}</span></div><div class="mt"><b>${hm(x.s)}–${hm(x.e)}</b><span>${durTxt(mins(x.s,x.e))}</span></div><div class="lk">🔒 נעולה<br><a href="${WA_JOB}" target="_blank" rel="noopener">לביטול: יוסי</a></div></div>`).join('')}</div>`:'';
+  const prefH=BOARD.hasprefs?`<div class="prefcard"><span>🕒 <b>השעות שנוחות לך</b> קובעות אילו הצעות יגיעו אליך. ככל שתסמן יותר שעות, יהיו יותר הצעות, והצעות טובות יותר.</span><button class="btn sm" data-act="prefs">עריכת השעות</button></div>`
+    :`<div class="prefcard need"><span>🕒 <b>סמן מתי נוח לך לעבוד בדרך כלל.</b> לפי זה המערכת שולחת לך הצעות למשמרות. ככל שתסמן יותר שעות, יהיו יותר הצעות, והצעות טובות יותר.</span><button class="btn lime" data-act="prefs">לסמן שעות נוחות</button></div>`;
+  const today=dkey(new Date()),nowD=new Date();
+  const weeks=[...Array(CALW)].map((_,wi)=>`<div class="calw">${[...Array(7)].map((_,i)=>{const d=new Date(s);d.setDate(d.getDate()+wi*7+i);const de=new Date(d);de.setDate(de.getDate()+1);
+      const k=dkey(d),past=de<=nowD,st=dayWins(d).map(wState),wish=BOARD.wishes.includes(k),bonus=dayWins(d).some(w=>+w.bonus>0&&['offer','open','alloc'].includes(wState(w)));
+      const cls=past?'past':st.includes('mine')?'mn':st.includes('offer')?'of':st.includes('open')?'op':'';
+      const ic=(st.includes('mine')?'✓':'')+(st.includes('offer')?'★':'')+(st.includes('open')?'●':'')+(bonus?'💰':'');
+      return `<button type="button" class="cd ${cls}${k===today?' today':''}${wish?' wish':''}" ${past?'disabled':`data-act="calday" data-id="${d.toISOString()}"`} aria-label="${'יום '+DAYS[i]} ${dmy(d)}"><span class="n">${d.getDate()}${d.getDate()===1||(wi===0&&i===0)?`<small>${MONTHS[d.getMonth()]}</small>`:''}</span><span class="ic">${ic}</span></button>`}).join('')}</div>`).join('');
+  return W(`${PH('משמרות','הצעות למשמרות מגיעות בהתראה, לפי השעות שסימנת שנוחות לך. אפשר גם לקחת משמרות שפתוחות לכולם.',isAdmin()?'<button class="btn sm" data-act="ascook">חזרה לתצוגת מנהל</button>':'')}
+   ${offersH}${prefH}${upH}
+   <div class="sech" style="margin-top:0"><h3>לוח המשמרות</h3></div>
+   <div class="cal"><div class="calh">${DL.map(x=>`<span>${x}׳</span>`).join('')}</div>${weeks}</div>
+   <div class="legend"><span><i class="l-of"></i>★ הוצע לך</span><span><i class="l-op"></i>● פתוח לכולם</span><span><i class="l-mn"></i>✓ שלך</span><span>💰 עם בונוס</span><span>❤ יום שמאוד מתאים לך</span></div>
+   <p class="muted" style="margin-top:-8px">לוחצים על יום כדי לראות את המשמרות בו, או לסמן שהוא מאוד מתאים לך.</p>`)}
+const MONTHS=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
+function daySheet(iso){const d=new Date(iso),k=dkey(d),wish=BOARD.wishes.includes(k);
+  const L={mine:'🔒 המשמרת שלך',offer:'★ הוצעה לך',open:'פתוחה לכולם · מי שלוקח ראשון',alloc:'מוצעת עכשיו לטבחים לפי השעות שנוחות להם',full:'מלאה',clash:'יש לך משמרת אחרת בזמן הזה',past:'עברה'};
+  const rows=dayWins(d).map(w=>{const st=wState(w);
+    const act=st==='offer'?`<button class="btn lime sm" data-act="ofyes" data-id="${esc(w.offer.id)}">✓ אני לוקח</button><button class="btn sm ghost" data-act="ofno" data-id="${esc(w.offer.id)}">לא מתאים</button>`:st==='open'?`<button class="btn lime sm" data-act="take" data-id="${esc(w.id)}">אני לוקח</button>`:'';
+    return `<div class="dsr ${st}"><div><b>${hm(w.s)}–${hm(w.e)}</b> ${bonusTag(w)}<small>${durTxt(mins(w.s,w.e))}${w.note?' · '+esc(w.note):''} · ${L[st]}</small></div>${act?`<div class="row">${act}</div>`:''}</div>`}).join('');
+  dlg(`<h3>${'יום '+DAYS[d.getDay()]} ${dmy(d)}</h3>${rows||'<p class="muted">עוד אין משמרות ביום הזה.</p>'}
+   <label class="chk" style="margin-top:14px"><input type="checkbox" id="wishcb" ${wish?'checked':''}> ❤ היום הזה מאוד מתאים לי</label>
+   <p class="muted" style="margin:4px 0 0;font-size:14px">ימים שמסמנים ככה מקבלים עדיפות כשמחלקים משמרות.</p>`,null,'',{cancel:'סגירה'});
+  $('#wishcb').onchange=async e=>{const on=e.target.checked;try{await rpc('cook_wish',{p_day:k,p_on:on});on?BOARD.wishes.push(k):BOARD.wishes=BOARD.wishes.filter(x=>x!==k);toast(on?'סומן ❤':'הסימון הוסר');const cd=document.querySelector(`.cd[data-id="${iso}"]`);if(cd)cd.classList.toggle('wish',on)}catch(err){e.target.checked=!on;toast(errMsg(err))}}}
+function prefsDialog(){PG.s=new Set((PREFS&&PREFS.cells)||[]);
+  dlg(`<h3>מתי נוח לך לעבוד בדרך כלל?</h3><p class="muted" style="margin:0 0 6px">מסמנים את השעות שבדרך כלל נוח לך. אין צורך לסמן מתי אי אפשר. <b>ככל שתסמן יותר שעות, יהיו לך יותר הצעות למשמרות, והצעות טובות יותר.</b></p>
+   <div class="pres"><button type="button" class="chip" data-act="ppre" data-id="noon">צהריים 11–15</button><button type="button" class="chip" data-act="ppre" data-id="eve">ערבים 17–22</button><button type="button" class="chip" data-act="ppre" data-id="wkd">שישי–שבת</button><button type="button" class="chip" data-act="ppre" data-id="all">הכל</button><button type="button" class="chip" data-act="ppre" data-id="clr">ניקוי</button></div>
+   <div class="pgrid"><span></span>${DL.map((x,i)=>`<button type="button" class="ph" data-act="pday" data-id="${i}" title="כל היום">${x}׳</button>`).join('')}
+   ${PHOURS.map(h=>`<span class="hl">${pad(h)}</span>${DL.map((_,dd)=>`<button type="button" class="pc" data-act="pcell" data-id="${dd*24+h}" aria-label="${'יום '+DAYS[dd]} ${pad(h)}:00"></button>`).join('')}`).join('')}</div>
+   <p class="muted" id="pcount" style="margin:8px 0 0"></p>`,async()=>{await rpc('cook_prefs_set',{p_cells:[...PG.s]});toast('נשמר. ההצעות יתאימו לשעות האלה')},'שמירה');pSync()}
+function pSync(){$$('#dlgf .pc').forEach(b=>{const on=PG.s.has(+b.dataset.id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const n=PG.s.size,c=$('#pcount');if(c)c.textContent=n?`מסומנות ${n} שעות בשבוע${n<6?'. כדאי לסמן עוד כדי לקבל הצעות.':''}`:'עוד לא סומנו שעות.'}
+
+/* ---------- the admin: drafts, publishing, the recommendation, bonuses ---------- */
+function recHtml(){const R=RANK||[],n=R.length;if(!n)return '';
+  const name=id=>{const c=(COOKS||[]).find(x=>x.id===id);return c?esc(c.name):'—'};
+  /* how many shifts the cooks will probably take this week: what each took in the last 4 weeks (1 for a new cook), less for one who often turns offers down */
+  const exp=R.reduce((a,c)=>{let e=c.taken28?c.taken28/4:1;if(c.declined28>c.taken28)e*=.6;return a+e},0);
+  const recS=Math.max(1,Math.round(exp)),recD=Math.max(1,Math.ceil(recS/2));
+  const dayCnt=[0,1,2,3,4,5,6].map(d=>R.filter(c=>c.prefs.some(x=>Math.floor(x/24)===d)).length);
+  const best=[0,1,2,3,4,5,6].filter(d=>dayCnt[d]).sort((a,b)=>dayCnt[b]-dayCnt[a]).slice(0,3).map(d=>{
+    const hc=[...Array(24)].map((_,h)=>R.filter(c=>c.prefs.includes(d*24+h)).length),m=Math.max(...hc);let h1=hc.indexOf(m),h2=h1;while(h2<23&&hc[h2+1]===m)h2++;
+    return `יום ${DAYS[d]} (${dayCnt[d]} ${dayCnt[d]===1?'טבח':'טבחים'}, בעיקר ${pad(h1)}:00–${pad(h2+1)}:00)`});
+  const opened=BOARD.windows.filter(w=>new Date(w.e)>new Date()).length,full=n>1?`${n} טבחים`:'טבח אחד';
+  return `<div class="panel recp"><span class="bigt">💡 מומלץ לשבוע: ${recD===1?'יום אחד':recD+' ימים'}, ${recS===1?'משמרת אחת':'בערך '+recS+' משמרות'}</span>
+   <span class="muted">לפי ${full} פעילים וכמה משמרות כל אחד לקח בחודש האחרון (טבח חדש נחשב כמשמרת אחת בשבוע)${R.some(c=>c.declined28>c.taken28)?', ופחות למי שמוותר הרבה על הצעות':''}.</span>
+   ${best.length?`<span class="muted">הכי נוח לטבחים: ${best.join(' · ')}</span>`:'<span class="muted">עוד אף טבח לא סימן שעות נוחות, אז קשה לדעת מתי. בינתיים עדיף להתחיל ממשמרת אחת או שתיים.</span>'}
+   ${opened>recS?`<span class="neg" style="font-weight:700">בשבוע הזה פתוחות ${opened} משמרות, יותר ממה שכנראה יתמלא. כדאי לפתוח פחות, או לתת בונוס למשמרות הקשות (🔥).</span>`:''}
+   ${CM.settings.cooks_open?'':'<span class="tag c" style="justify-self:start">🔒 האפליקציה עוד סגורה לטבחים: הצעות והתראות על משמרות נשלחות עכשיו רק אליך</span>'}
+   <details><summary class="muted" style="cursor:pointer">סדר העדיפות בחלוקה (לפי ההרשמה)</summary><ol>${R.map(c=>`<li><b>${name(c.id)}</b> · ${c.push?'🔔 התראות פעילות':'🔕 בלי התראות (לא יקבל הצעות)'} · ${c.prefs.length?c.prefs.length+' שעות נוחות':'לא סימן שעות'}${c.wishes.length?' · ❤ '+c.wishes.length+' ימים':''} · לקח ${c.taken28} בחודש${c.declined28?', ויתר על '+c.declined28:''}</li>`).join('')}</ol></details></div>`}
+async function adminShifts(){const s=weekStart(SH.week),e=new Date(s);e.setDate(e.getDate()+7);
+  const [b,rank,dr]=await Promise.all([rpc('cook_board',{p_from:s.toISOString(),p_to:e.toISOString()}),rpc('admin_cooks_rank'),
+    sb.from('kitchen_windows').select('id',{count:'exact',head:true}).is('published_at',null).gt('ends_at',new Date().toISOString())]);
+  BOARD=b;RANK=rank;const drafts=dr.count||0;
+  if(!COOKS)COOKS=await q(sb.from('cooks').select('*').order('name'));
+  const today=new Date().toDateString(),ST={pending:'⏳',accepted:'✓',declined:'✗',expired:'⌛',withdrawn:'↩'},STT={pending:'מחכה לתשובה',accepted:'לקח',declined:'ויתר',expired:'לא ענה',withdrawn:'לקח משמרת אחרת'};
   const days=[...Array(7)].map((_,i)=>{const d=new Date(s);d.setDate(d.getDate()+i);const de=new Date(d);de.setDate(de.getDate()+1);
-    const wins=BOARD.windows.filter(w=>new Date(w.s)<de&&new Date(w.e)>d),past=de<new Date();
-    return `<section class="day${d.toDateString()===today?' today':''}${past&&!wins.length?' past':''}"><div class="dayh"><h3>${'יום '+DAYS[i]}</h3><span class="dt">${d.toDateString()===today?'היום · ':''}${dmy(d)}</span>${wins.length?'':`<span class="dn">${past?'עבר':'אין משמרות'}</span>`}${isAdmin()&&!past?`<button class="btn sm" data-act="winadd" data-id="${d.toISOString()}">+ משמרת</button>`:''}</div>
-     ${wins.map(w=>{const ws=new Date(w.s),we=new Date(w.e),len=mins(ws,we),sh=BOARD.shifts.filter(x=>new Date(x.s)<we&&new Date(x.e)>ws);
-       const hours=Math.max(1,len/60);
-       const slots=+w.slots||1,inw=BOARD.shifts.filter(x=>x.win===w.id||(!x.win&&new Date(x.s)<we&&new Date(x.e)>ws)),mineX=inw.find(x=>x.mine),full=inw.filter(x=>new Date(x.e)>new Date()).length>=slots,future=we>new Date(Date.now()+5*6e4);
-       const clash=!mineX&&BOARD.shifts.some(x=>x.mine&&new Date(x.s)<we&&new Date(x.e)>ws);
-       const acts=`${isCook()&&future?(mineX?`<span class="tag mine">המשמרת שלך</span><button class="btn sm" data-act="cancelshift" data-id="${esc(mineX.id)}">ביטול</button>`:full?'<span class="tag">מלאה</span>':clash?'<span class="tag">יש לך משמרת אחרת בזמן הזה</span>':`<button class="btn lime sm" data-act="take" data-id="${esc(w.id)}">אני לוקח את המשמרת</button>`):''}${isAdmin()?`<span class="tag">${inw.length}/${slots} טבחים</span>${full?'':`<button class="btn sm" data-act="ashift" data-id="${esc(w.id)}">+ טבח</button>`}<button class="btn sm" data-act="winedit" data-id="${esc(w.id)}">עריכה</button>`:''}`;
-       return `<div class="win"><div class="wh"><div class="wt"><b>${hm(ws)}–${hm(we)}</b><span>${durTxt(len)}${slots>1?' · עד '+slots+' טבחים':''}${w.note?' · '+esc(w.note):''}</span></div>${acts?`<div class="wacts">${acts}</div>`:''}</div>
-        <div class="tl" style="--hour:${100/hours}%">${sh.map(x=>{const a=Math.max(0,mins(ws,x.s)),b=Math.min(len,mins(ws,x.e));return `<i class="${x.mine?'mine':''}" style="inset-inline-start:${a/len*100}%;width:${(b-a)/len*100}%" ${isAdmin()||x.mine?`data-act="shiftmenu" data-id="${esc(x.id)}" role="button" tabindex="0"`:''} title="${esc(x.name)} ${hm(x.s)}–${hm(x.e)}">${esc(x.name)} · ${hm(x.s)}–${hm(x.e)}</i>`}).join('')}</div>
+    const wins=dayWins(d),past=de<new Date();
+    return `<section class="day${d.toDateString()===today?' today':''}${past&&!wins.length?' past':''}"><div class="dayh"><h3>${'יום '+DAYS[i]}</h3><span class="dt">${d.toDateString()===today?'היום · ':''}${dmy(d)}</span>${wins.length?'':`<span class="dn">${past?'עבר':'אין משמרות'}</span>`}${!past?`<button class="btn sm" data-act="winadd" data-id="${d.toISOString()}">+ משמרת</button>`:''}</div>
+     ${wins.map(w=>{const ws=new Date(w.s),we=new Date(w.e),len=mins(ws,we),sh=BOARD.shifts.filter(x=>new Date(x.s)<we&&new Date(x.e)>ws),hours=Math.max(1,len/60);
+       const slots=+w.slots||1,inw=BOARD.shifts.filter(x=>x.win===w.id||(!x.win&&new Date(x.s)<we&&new Date(x.e)>ws)),full=inw.filter(x=>new Date(x.e)>new Date()).length>=slots,future=we>new Date();
+       const offs=w.offers||[],hard=future&&!full&&(w.fit===0||offs.some(o=>o.st==='declined'||o.st==='expired'));
+       const stTag=!w.pub?'<span class="tag g">📝 טיוטה</span>':!w.rel?'<span class="tag">⏳ בחלוקה</span>':full?'':'<span class="tag g">פתוחה לכולם</span>';
+       const acts=`${stTag}${hard?`<span class="tag c" title="${w.fit===0?'אף טבח לא סימן שעות כאלה':'טבחים ויתרו או לא ענו'}">🔥 קשה למלא</span>`:''}<span class="tag">${inw.length}/${slots} טבחים</span>${future?`<button class="btn sm" data-act="bonus" data-id="${esc(w.id)}">💰 ${+w.bonus?ils(w.bonus):'בונוס'}</button>`:''}${full?'':`<button class="btn sm" data-act="ashift" data-id="${esc(w.id)}">+ טבח</button>`}<button class="btn sm" data-act="winedit" data-id="${esc(w.id)}">עריכה</button>`;
+       return `<div class="win"><div class="wh"><div class="wt"><b>${hm(ws)}–${hm(we)}</b><span>${durTxt(len)}${slots>1?' · עד '+slots+' טבחים':''}${w.note?' · '+esc(w.note):''} · ${w.fit>1?w.fit+' טבחים סימנו שזה נוח':w.fit?'טבח אחד סימן שזה נוח':'אף טבח לא סימן שזה נוח'}</span></div><div class="wacts">${acts}</div></div>
+        ${offs.length?`<div class="offl">הצעות: ${offs.map(o=>`<span title="${STT[o.st]||''}">${ST[o.st]||''} <b>${esc(o.name)}</b> ${STT[o.st]||''}</span>`).join(' · ')}</div>`:''}
+        <div class="tl" style="--hour:${100/hours}%">${sh.map(x=>{const a=Math.max(0,mins(ws,x.s)),b2=Math.min(len,mins(ws,x.e));return `<i class="${x.mine?'mine':''}" style="inset-inline-start:${a/len*100}%;width:${(b2-a)/len*100}%" data-act="shiftmenu" data-id="${esc(x.id)}" role="button" tabindex="0" title="${esc(x.name)} ${hm(x.s)}–${hm(x.e)}${x.noack?' · ⚠️ ההתראה לפני המשמרת לא אושרה בטלפון':''}">${x.noack?'⚠️ ':''}${esc(x.name)} · ${hm(x.s)}–${hm(x.e)}</i>`}).join('')}</div>
         <div class="ticks"><span>${hm(ws)}</span><span>${hm(we)}</span></div></div>`}).join('')}</section>`}).join('');
-  return W(`${PH('משמרות',isAdmin()?'יוצרים משמרות בכל יום (שעה, אורך, כמה טבחים), וכל טבח בוחר לעצמו איזה משמרות פתוחות הוא לוקח.':'אלה המשמרות הפתוחות. בוחרים משמרת ולוחצים "אני לוקח את המשמרת". אפשר לבטל עד '+set.cancel_hours+' שעות לפני.',isAdmin()?'<button class="btn sm" data-act="copyweek">העתקה מהשבוע הקודם</button>':'')}
-   ${up.length?`<div class="sech" style="margin-top:0"><h3>המשמרות הבאות שלי</h3></div><div class="mylist" style="margin-bottom:26px">${up.map(x=>`<div class="ms"><div class="md"><b>${'יום '+DAYS[new Date(x.s).getDay()]}</b><span>${dmy(x.s)}</span></div><div class="mt"><b>${hm(x.s)}–${hm(x.e)}</b><span>${durTxt(mins(x.s,x.e))}</span></div><button class="btn sm" data-act="cancelshift" data-id="${esc(x.id)}">ביטול</button></div>`).join('')}</div>`:''}
+  return W(`${PH('משמרות','יוצרים משמרות (הן נשמרות כטיוטה) ולוחצים "פרסום ושליחת הצעות". המערכת מציעה כל משמרת לטבחים שהכי נוח להם, לפי סדר ההרשמה, ומחלקת כך שכמה שיותר טבחים יקבלו. מי שמוותר או לא עונה, ההצעה עוברת לבא בתור. מה שנשאר נפתח לכולם.',`<button class="btn sm" data-act="copyweek">העתקה מהשבוע הקודם</button>${isCook()?'<button class="btn sm" data-act="ascook">תצוגת טבח</button>':''}`)}
+   ${drafts?`<div class="notice info fx"><span>📝 יש <b>${drafts}</b> ${drafts===1?'משמרת בטיוטה':'משמרות בטיוטה'} שהטבחים עוד לא רואים.</span><button class="btn lime sm" data-act="publish">📣 פרסום ושליחת הצעות</button></div>`:''}
+   ${recHtml()}
    <div class="week"><button class="ibtn" data-act="wk" data-id="-1" aria-label="שבוע קודם" title="שבוע קודם">→</button><div><b>${dmy(s)} – ${dmy(new Date(e-864e5))}</b><small>${SH.week===0?'השבוע':SH.week===1?'שבוע הבא':SH.week===-1?'שבוע שעבר':''}${SH.week?' · <a href="#" data-act="wk" data-id="0" style="color:var(--night2);font-weight:700">חזרה להשבוע</a>':''}</small></div><button class="ibtn" data-act="wk" data-id="1" aria-label="שבוע הבא" title="שבוע הבא">←</button></div>
    <div class="days">${days}</div>`)}
-function timeOpts(from,to,step,sel){const o=[];for(let t=new Date(from);t<=to;t=new Date(t.getTime()+step*6e4))o.push(`<option value="${t.toISOString()}"${sel&&+t===+new Date(sel)?' selected':''}>${hm(t)}</option>`);return o.join('')}
-function bookDialog(w){const set=CM.settings,ws=new Date(w.s),we=new Date(w.e),stepMs=set.shift_step*6e4;
-  let first=new Date(Math.max(+ws,Math.ceil((Date.now()+6e4)/stepMs)*stepMs));if(first<ws)first=ws;
-  const starts=[];for(let t=new Date(first);t.getTime()+set.shift_min*6e4<=+we;t=new Date(t.getTime()+stepMs))starts.push(t);
-  const taken=BOARD.shifts.filter(x=>new Date(x.s)<we&&new Date(x.e)>ws);
-  const busy=(a,b)=>taken.filter(x=>+new Date(x.s)<b&&+new Date(x.e)>a).length>=set.max_cooks||taken.some(x=>x.mine&&+new Date(x.s)<b&&+new Date(x.e)>a);
-  starts.splice(0,starts.length,...starts.filter(t=>!busy(+t,+t+set.shift_min*6e4)));
-  if(!starts.length)return toast('אין מקום פנוי למשמרת בשעות האלה');
-  const lens=[];for(let m=set.shift_min;m<=set.shift_max;m+=set.shift_step)lens.push(m);
-  dlg(`<h3>שריון משמרת · ${'יום '+DAYS[ws.getDay()]} ${dmy(ws)}</h3><div class="form"><p class="muted" style="margin:0">שעות פתוחות: ${hm(ws)}–${hm(we)}${taken.length?' · תפוס: '+taken.map(x=>esc(x.name)+' '+hm(x.s)+'–'+hm(x.e)).join(', '):''}</p>
-   <label>מתחילים ב-<select name="start">${starts.map(t=>`<option value="${t.toISOString()}">${hm(t)}</option>`).join('')}</select></label>
-   <label>כמה זמן<select name="len">${lens.map(m=>`<option value="${m}"${m===Math.min(set.shift_max,Math.max(set.shift_min,90))?' selected':''}>${durTxt(m)}</option>`).join('')}</select></label>
-   <p class="muted" id="bkend" style="margin:0"></p></div>`,async v=>{const s=new Date(v.start),m=+v.len;if(+s+m*6e4>+we)throw new Error('המשמרת יוצאת מהשעות הפתוחות ('+hm(we)+')');if(busy(+s,+s+m*6e4))throw new Error('בזמן הזה כבר יש טבח. קצרו את המשמרת או בחרו שעה אחרת');
-     await rpc('cook_book',{p_start:s.toISOString(),p_minutes:m});toast('המשמרת שוריינה 👍')},'לשריין');
-  const upd=()=>{const f=$('#dlgf'),s=new Date(f.start.value),e=new Date(+s+f.len.value*6e4);$('#bkend').textContent='עד '+hm(e)+(e>we?' · יוצא מהשעות הפתוחות':'')};
-  $('#dlgf').addEventListener('change',upd);upd()}
 function winDialog(w,dayIso){const d=w?new Date(w.s):new Date(dayIso),toT=x=>hm(x);
   dlg(`<h3>${w?'עריכת משמרת':'משמרת חדשה'} · ${'יום '+DAYS[d.getDay()]} ${dmy(d)}</h3><div class="form"><div class="two"><label>מ-<input type="time" name="s" step="900" value="${w?toT(w.s):'12:00'}" required></label><label>עד<input type="time" name="e" step="900" value="${w?toT(w.e):'14:00'}" required></label></div>
    <label>כמה טבחים במשמרת<select name="slots">${[1,2,3,4,5].map(n=>`<option value="${n}"${(w?+w.slots||1:1)===n?' selected':''}>${n}</option>`).join('')}</select></label>
    <label>הערה לטבחים (לא חובה)<input name="note" value="${esc(w?w.note:'')}" placeholder="למשל: ארוחת צהריים"></label>
-   ${w?'<p class="muted" style="margin:0">טבחים שכבר לקחו את המשמרת עוברים איתה לשעות החדשות. מחיקה מבטלת להם את המשמרת.</p>':'<label class="chk"><input type="checkbox" name="rep"> לחזור על זה כל יום עד סוף השבוע</label>'}</div>`,
+   ${w?'<p class="muted" style="margin:0">טבחים שכבר לקחו את המשמרת עוברים איתה לשעות החדשות. מחיקה מבטלת להם את המשמרת.</p>':'<label class="chk"><input type="checkbox" name="rep"> לחזור על זה כל יום עד סוף השבוע</label><p class="muted" style="margin:0">המשמרת נשמרת כטיוטה. הטבחים יראו אותה אחרי "פרסום ושליחת הצעות".</p>'}</div>`,
    async v=>{let s=at(d,v.s),e=at(d,v.e);if(e<=s)e.setDate(e.getDate()+1);
      if(w)await q(sb.from('kitchen_windows').update({starts_at:s.toISOString(),ends_at:e.toISOString(),note:v.note.trim(),slots:+v.slots||1}).eq('id',w.id));
      else{const rows=[];for(let i=0;i<(v.rep?7-d.getDay():1);i++){const a=new Date(s),b=new Date(e);a.setDate(a.getDate()+i);b.setDate(b.getDate()+i);rows.push({starts_at:a.toISOString(),ends_at:b.toISOString(),note:v.note.trim(),slots:+v.slots||1})}await q(sb.from('kitchen_windows').insert(rows))}
@@ -798,7 +928,7 @@ const PERS=[['week','השבוע'],['lastweek','שבוע שעבר'],['month','ה�
 const perChips=()=>`<div class="chips">${PERS.map(([k,l])=>`<button class="chip${PER.k===k?' on':''}" data-act="per" data-id="${k}">${l}</button>`).join('')}</div>`;
 async function earnView(){const [s,e]=period(PER.k),r=await rpc('cook_earnings',{p_from:s.toISOString(),p_to:e.toISOString()});
   return W(`${PH('הרווחים שלי','כל מנה שהכנת והתשלום עליה. התשלום נכנס כשהמנה נמסרה ללקוח ("נאסף").')}<div class="toolbar">${perChips()}</div>
-   <div class="kpis"><div class="kpi"><span>הרווחת</span><b class="pos">${ils(r.total)}</b>${+r.pending?`<small class="muted">ועוד ${ils(r.pending)} ממתין למסירה</small>`:''}</div><div class="kpi"><span>הזמנות</span><b>${r.count}</b></div><div class="kpi"><span>דירוג ממוצע</span><b>${r.rating?r.rating+' ★':'—'}</b></div><div class="kpi"><span>בזמן שהבטחת</span><b>${r.ontime!=null?r.ontime+'%':'—'}</b></div></div>
+   <div class="kpis"><div class="kpi"><span>הרווחת</span><b class="pos">${ils(r.total)}</b>${+r.pending?`<small class="muted">ועוד ${ils(r.pending)} ממתין למסירה</small>`:''}</div>${+r.bonus?`<div class="kpi"><span>בונוסים על משמרות</span><b class="pos">${ils(r.bonus)}</b></div>`:''}<div class="kpi"><span>הזמנות</span><b>${r.count}</b></div><div class="kpi"><span>דירוג ממוצע</span><b>${r.rating?r.rating+' ★':'—'}</b></div><div class="kpi"><span>בזמן שהבטחת</span><b>${r.ontime!=null?r.ontime+'%':'—'}</b></div></div>
    ${r.rows.length?`<div class="sech"><h3>פירוט</h3></div><div class="panel tbl scroll"><table><thead><tr><th>מתי</th><th>מה</th><th class="n">זמן / הבטחת</th><th class="hm">דירוג</th><th class="n">קיבלת</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td>${fdt(x.at)}<span class="sub">#${x.n}</span></td><td>${x.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}${x.text?`<span class="sub">"${esc(x.text)}"</span>`:''}${x.cancelled?'<span class="sub">ההזמנה בוטלה, התשלום נשאר לך</span>':''}</td><td class="n">${x.mins!=null?x.mins+' / '+x.eta+' דק׳':'—'}</td><td class="hm">${stars(x.rating)||'<span class="muted">—</span>'}</td><td class="n">${x.pending?`<span class="muted">${ils(x.pay)}</span><span class="sub">ממתין למסירה</span>`:`<b>${ils(x.pay)}</b>`}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty"><span class="ei">🧾</span><b>עוד אין מנות בתקופה הזו</b></div>'}`)}
 
 /* ---------------- admin ---------------- */
@@ -819,7 +949,9 @@ const ADM={
      <div class="two"><label>קפיצות של (דק׳)<input name="shift_step" type="number" min="5" step="5" value="${s.shift_step}"></label><label>כמה טבחים יחד לכל היותר<input name="max_cooks" type="number" min="1" value="${s.max_cooks}"></label></div>
      <label>אפשר לבטל משמרת עד כמה שעות לפני<input name="cancel_hours" type="number" min="0" value="${s.cancel_hours}"></label></div>
      <div class="panel form"><h3 style="margin:0">המטבח</h3><label class="chk"><input type="checkbox" name="manual_closed" ${s.manual_closed?'checked':''}> לסגור את המטבח ללקוחות גם כשיש טבח במשמרת</label>
-     <p class="muted" style="margin:0;font-size:14px">בלי הסימון הזה המטבח פתוח ללקוחות בדיוק כשיש טבח במשמרת.</p></div></div>
+     <p class="muted" style="margin:0;font-size:14px">בלי הסימון הזה המטבח פתוח ללקוחות בדיוק כשיש טבח במשמרת.</p>
+     <label class="chk"><input type="checkbox" name="cooks_open" ${s.cooks_open?'checked':''}> לפתוח את אפליקציית המטבח לטבחים</label>
+     <p class="muted" style="margin:0;font-size:14px">בלי הסימון הטבחים רואים רק "בקרוב", ולא מקבלים הצעות או התראות על משמרות. אתה רואה הכל.</p></div></div>
      <div class="dacts"><button class="btn pri">שמירת ההגדרות</button></div></form>`},
   async report(){const [s,e]=period(PER.k);RP.rows=await rpc('admin_kitchen_report',{p_from:s.toISOString(),p_to:e.toISOString()});
     const rows=RP.rows.filter(r=>r.status!=='cancelled'||+r.pay>0),f=RP.f.trim(),fl=f?rows.filter(r=>[r.cook_name,r.customer,...r.items.map(i=>i.name)].some(x=>(x||'').includes(f))):rows;
@@ -866,15 +998,17 @@ async function render(){const gen=++RGEN;const r=route();let v=r.v,html='';
   if(recovery&&v!=='reset')location.hash=v='reset';
   if(!USER&&!['login','register','forgot','reset','how','linkerr'].includes(v)){location.hash=v='login'}
   if(USER&&['login','register','forgot'].includes(v)){location.hash=v='kds'}
-  try{if(v==='linkerr')html=linkErrView();else if(v==='reset')html=resetView();else if(v==='how'&&USER)html=howHtml();else if(!USER)html=v==='register'?registerView():v==='forgot'?forgotView():loginView();
+  GSTEP=null;try{if(v==='linkerr')html=linkErrView();else if(v==='reset')html=resetView();else if(v==='how'&&USER)html=howHtml();else if(!USER)html=v==='register'?registerView():v==='forgot'?forgotView():loginView();
+    else if(needGate()&&(GSTEP=await gateStep()))html=gateView(GSTEP);
     else if(!canKitchen())html=cookWaiting()?waitView():noAccessView();
     else{if(!v){location.hash=v='kds'}
       html=v==='shifts'?await shiftsView():v==='dishes'?await (r.sub==='extras'?extrasView():dishesView()):v==='earn'&&isCook()?await earnView():v==='admin'?await adminView(r.sub):await kdsView()}}
   catch(e){if(gen!==RGEN)return;html=W(`<div class="notice">שגיאה: ${esc(errMsg(e))}</div><button class="btn" data-act="reload">לנסות שוב</button>`)}
   if(gen!==RGEN)return;$('#app').innerHTML=html;$('#app').classList.toggle('flush',!!$('#app .auth')||v==='how');navUpdate();bindAuth();
   if(v==='how')requestAnimationFrame(()=>{const h=document.getElementById('how');if(h)h.scrollIntoView({block:'start'})});
+  if(GSTEP==='check'&&!PUSH.checking&&!PUSH.fail)A.gcheck();
   const sf=$('#setf');if(sf)sf.onsubmit=async e=>{e.preventDefault();const f=new FormData(sf),n=k=>parseInt(f.get(k));
-    try{const row={shift_min:n('shift_min'),shift_max:n('shift_max'),shift_step:n('shift_step'),max_cooks:n('max_cooks'),cancel_hours:n('cancel_hours'),manual_closed:f.has('manual_closed')};
+    try{const row={shift_min:n('shift_min'),shift_max:n('shift_max'),shift_step:n('shift_step'),max_cooks:n('max_cooks'),cancel_hours:n('cancel_hours'),manual_closed:f.has('manual_closed'),cooks_open:f.has('cooks_open')};
       if(!(row.shift_min>0&&row.shift_max>=row.shift_min&&row.shift_step>0))throw new Error('בדקו את אורכי המשמרת');await q(sb.from('kitchen_settings').update(row).eq('id',1));CM=await rpc('cook_me');toast('נשמר')}catch(err){toast(errMsg(err))}};
   const rf=$('#rpf');if(rf)rf.oninput=()=>{clearTimeout(rf.h);rf.h=setTimeout(async()=>{RP.f=rf.value;const p=rf.selectionStart;await render();const n=$('#rpf');if(n){n.focus();n.setSelectionRange(p,p)}},350)}}
 
@@ -883,9 +1017,11 @@ const A={
   async logout(){fsClose();await sb.auth.signOut();USER=null;CM=null;KDS=null;ringUpdate();location.hash='login';render()},
   async reload(){await loadUser();render()},
   async push(b){b.disabled=true;try{await pushEnable();toast('מעולה! מעכשיו הטלפון יצלצל על כל הזמנה');if(KDS)KDS._notif='';render()}catch(e){toast(errMsg(e));b.disabled=false}},
-  async ptest(b){b.disabled=true;try{const n=await rpc('push_test');if(!n){PUSH.synced=false;await pushState();if(PUSH.state==='on')n=await rpc('push_test')}toast(n?'שלחנו התראת בדיקה. היא אמורה להגיע תוך כמה שניות.':'הטלפון הזה עוד לא רשום להתראות. לחצו על "הפעלת התראות".');if(!n){KDS&&(KDS._notif='');render()}}catch(e){toast(errMsg(e))}b.disabled=false},
+  async ptest(b){b.disabled=true;const t=b.textContent;b.textContent='⏳ בודקים…';await pushState();
+    if(PUSH.state!=='on'){b.disabled=false;b.textContent=t;PUSH.verified=false;toast('ההתראות לא מופעלות בטלפון הזה');return render()}
+    const ok=await pushCheck();b.disabled=false;b.textContent=t;toast(ok?'✓ ההתראות עובדות: התראת הבדיקה הגיעה לטלפון':'✗ התראת הבדיקה לא הגיעה לטלפון');if(!ok&&needGate())render()},
+  async gcheck(){PUSH.fail=null;const p=pushCheck();render();const ok=await p;if(ok)toast('✓ ההתראות עובדות');render()},
   kseg(b){KSEG.v=b.dataset.id;render()},
-  sound(){audioUnlock();SND.on=!SND.on;ls.set('sound',SND.on);if(SND.on)beep();ringUpdate();render()},
   fsview(b){const id=b.dataset.id||FS.id;audioUnlock();SEEN.add(id);const t=KDS.tickets.find(x=>x.id===id);if(t&&!t.seen_at){t.seen_at=new Date().toISOString();rpc('cook_ticket',{p_id:id,p_action:'seen'}).catch(()=>{})}ringUpdate();fsOpen(id,'order')},
   fssnooze(){FS.snooze[FS.id]=Date.now()+60000;fsClose()},
   fsmin(){fsClose()},
@@ -904,16 +1040,31 @@ const A={
   async tdone(b){b.disabled=true;try{await rpc('cook_ticket',{p_id:b.dataset.id,p_action:'done'});await refreshKds()}catch(e){toast(errMsg(e));b.disabled=false}},
   async tback(b){try{await rpc('cook_ticket',{p_id:b.dataset.id,p_action:'back'});await refreshKds()}catch(e){toast(errMsg(e))}},
   wk(b){SH.week=b.dataset.id==='0'?0:SH.week+(+b.dataset.id);render()},
-  take(b){const w=BOARD.windows.find(x=>x.id===b.dataset.id);if(!w)return;sure(new Date(w.s)<new Date()?`המשמרת כבר התחילה. לקחת אותה מעכשיו ועד ${hm(w.e)}?`:`לקחת את המשמרת ${'ביום '+DAYS[new Date(w.s).getDay()]} ${dmy(w.s)}, ${hm(w.s)}–${hm(w.e)}?`,async()=>{await rpc('cook_take',{p_window:w.id});toast('המשמרת שלך 👍')},'כן, אני לוקח')},
-  cancelshift(b){sure('לבטל את המשמרת?',async()=>{await rpc('cook_cancel_shift',{p_id:b.dataset.id});toast('המשמרת בוטלה')},'כן, לבטל')},
+  take(b){const w=BOARD.windows.find(x=>x.id===b.dataset.id);if(!w)return;sure(`${new Date(w.s)<new Date()?`המשמרת כבר התחילה. לקחת אותה מעכשיו ועד ${hm(w.e)}?`:`לקחת את המשמרת ${'ביום '+DAYS[new Date(w.s).getDay()]} ${dmy(w.s)}, ${hm(w.s)}–${hm(w.e)}?`}<small class="muted" style="display:block;font:500 15px Heebo;margin-top:8px">אחרי שלוקחים, המשמרת נעולה. ביטול רק דרך יוסי.</small>`,async()=>{await rpc('cook_take',{p_window:w.id});toast('המשמרת שלך 👍')},'כן, אני לוקח')},
+  ofyes(b){const o=BOARD.myoffers.find(x=>x.id===b.dataset.id);if(!o)return;sure(`לקחת את המשמרת ${'ביום '+DAYS[new Date(o.s).getDay()]} ${dmy(o.s)}, ${hm(o.s)}–${hm(o.e)}?<small class="muted" style="display:block;font:500 15px Heebo;margin-top:8px">אחרי שמאשרים, המשמרת נעולה. ביטול רק דרך יוסי.</small>`,async()=>{await rpc('cook_offer',{p_id:o.id,p_accept:true});toast('המשמרת שלך 👍')},'כן, אני לוקח')},
+  ofno(b){sure('לוותר על ההצעה? היא תעבור לטבח הבא.',async()=>{await rpc('cook_offer',{p_id:b.dataset.id,p_accept:false});toast('ההצעה עברה הלאה')},'כן, לוותר')},
+  cancelshift(b){if(!isAdmin())return toast('המשמרת נעולה. כדי לבטל, דברו עם יוסי.');sure('לבטל את המשמרת?',async()=>{await rpc('cook_cancel_shift',{p_id:b.dataset.id});toast('המשמרת בוטלה')},'כן, לבטל')},
   shiftmenu(b){const x=BOARD.shifts.find(s=>s.id===b.dataset.id);if(!x)return;
-    if(isAdmin())return adminShiftDialog(x);sure(`המשמרת שלך ${hm(x.s)}–${hm(x.e)}. לבטל אותה?`,async()=>{await rpc('cook_cancel_shift',{p_id:x.id});toast('המשמרת בוטלה')},'לבטל')},
+    if(isAdmin()&&!SH.asCook)return adminShiftDialog(x);toast('המשמרת נעולה. כדי לבטל, דברו עם יוסי.')},
+  calday(b){daySheet(b.dataset.id)},
+  async prefs(){PREFS=await rpc('cook_prefs_get');prefsDialog()},
+  pcell(b){const c=+b.dataset.id;PG.s.has(c)?PG.s.delete(c):PG.s.add(c);pSync()},
+  pday(b){const d=+b.dataset.id,cells=PHOURS.map(h=>d*24+h),all=cells.every(c=>PG.s.has(c));cells.forEach(c=>all?PG.s.delete(c):PG.s.add(c));pSync()},
+  ppre(b){const k=b.dataset.id,add=(ds,h1,h2)=>ds.forEach(d=>{for(let h=h1;h<h2;h++)PG.s.add(d*24+h)});
+    if(k==='clr')PG.s.clear();else if(k==='eve')add([0,1,2,3,4,5,6],17,22);else if(k==='noon')add([0,1,2,3,4,5,6],11,15);else if(k==='wkd')add([5,6],9,23);else if(k==='all')add([0,1,2,3,4,5,6],8,23);pSync()},
+  ascook(){SH.asCook=!SH.asCook;render()},
+  async publish(b){sure('לפרסם את כל המשמרות שבטיוטה ולשלוח הצעות לטבחים?',async()=>{const r=await rpc('admin_publish');
+    toast(`פורסמו ${r.published} משמרות${r.offers?` · הצעות נשלחו ל-${r.offers} טבחים`:''}${r.opened?` · ${r.opened} נפתחו לכולם`:''}`)},'לפרסם ולשלוח')},
+  bonus(b){const w=BOARD.windows.find(x=>x.id===b.dataset.id);if(!w)return;
+    dlg(`<h3>בונוס למשמרת · ${'יום '+DAYS[new Date(w.s).getDay()]} ${dmy(w.s)}, ${hm(w.s)}–${hm(w.e)}</h3><div class="form"><label>כמה ₪ בונוס<input name="v" type="number" min="0" max="1000" step="1" inputmode="numeric" value="${+w.bonus||''}" placeholder="למשל 20"></label>
+     <p class="muted" style="margin:0">כל הטבחים רואים את הבונוס ליד המשמרת${w.pub?', ומי שפנוי בזמן הזה מקבל התראה':''}. הבונוס נכנס לרווחים של מי שעבד במשמרת. 0 מבטל.</p></div>`,
+     async v=>{const n=Math.max(0,+v.v||0);await rpc('admin_bonus',{p_window:w.id,p_bonus:n});toast(n?'הבונוס נשמר':'הבונוס בוטל')},'שמירה')},
   winadd(b){winDialog(null,b.dataset.id)},winedit(b){winDialog(BOARD.windows.find(w=>w.id===b.dataset.id))},
   ashift(b){adminShiftDialog(null,BOARD.windows.find(w=>w.id===b.dataset.id))},
   async copyweek(){const s=weekStart(SH.week),ps=new Date(s);ps.setDate(ps.getDate()-7);
     const prev=await rpc('cook_board',{p_from:ps.toISOString(),p_to:s.toISOString()});if(!prev.windows.length)return toast('בשבוע הקודם אין משמרות');
-    sure(`להעתיק ${prev.windows.length} משמרות מהשבוע הקודם לשבוע הזה? (בלי הטבחים, כל אחד יבחר מחדש)`,async()=>{const add=d=>{d=new Date(d);d.setDate(d.getDate()+7);return d.toISOString()};
-      const exist=BOARD.windows.map(w=>w.s);await q(sb.from('kitchen_windows').insert(prev.windows.filter(w=>!exist.includes(add(w.s))).map(w=>({starts_at:add(w.s),ends_at:add(w.e),note:w.note,slots:+w.slots||1}))));toast('הועתק')},'להעתיק')},
+    sure(`להעתיק ${prev.windows.length} משמרות מהשבוע הקודם לשבוע הזה? (כטיוטה, בלי הטבחים)`,async()=>{const add=d=>{d=new Date(d);d.setDate(d.getDate()+7);return d.toISOString()};
+      const exist=BOARD.windows.map(w=>w.s);await q(sb.from('kitchen_windows').insert(prev.windows.filter(w=>!exist.includes(add(w.s))).map(w=>({starts_at:add(w.s),ends_at:add(w.e),note:w.note,slots:+w.slots||1,bonus:+w.bonus||0}))));toast('הועתק כטיוטה')},'להעתיק')},
   dedit(b){dishDialog(b.dataset.id)},
   gedit(b){groupDialog(b.dataset.id)},
   iedit(b){itemDialog(b.dataset.id)},
