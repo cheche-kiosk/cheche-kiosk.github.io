@@ -1,6 +1,6 @@
 /* Kitchen app: shows the order notification (with a long vibration) even when the app is closed,
    brings the app forward on tap, and serves the page from cache when offline. */
-const CACHE='kitchen-v29',LIB='/lib/supabase-js-2.45.4.js';
+const CACHE='kitchen-v30',LIB='/lib/supabase-js-2.45.4.js';
 /* the page is saved for offline use when a new version installs; copies of older versions are removed */
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>Promise.all(['./',LIB].map(u=>c.add(u).catch(()=>{})))).catch(()=>{}).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('kitchen-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
@@ -24,6 +24,10 @@ self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_)
       vibrate:order?[800,200,800,200,800,200,800,200,800,200,800,200,1500]:[500,150,500,150,900],icon:'icon-192.png',badge:'icon-192.png',lang:'he',dir:'rtl',data:{url:d.url||'./#kds',ticket:d.ticket}});
     await Promise.all([ack(),tell({type:order?'order':'note',ticket:order?d.ticket:null,kind})]);
   })())});
+/* the browser may replace the registration by itself: register the new one in place of the old */
+self.addEventListener('pushsubscriptionchange',e=>{e.waitUntil((async()=>{const old=e.oldSubscription;let ns=e.newSubscription;
+  try{if(!ns){const key=old&&old.options&&old.options.applicationServerKey;if(!key)return;ns=await self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}
+    const j=ns.toJSON();await fetch(SB+'/rest/v1/rpc/push_resub',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_old:old?old.endpoint:'',p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})})}catch(_){}})())});
 self.addEventListener('notificationclick',e=>{e.notification.close();const url=new URL((e.notification.data&&e.notification.data.url)||'./#kds',self.registration.scope).href;
   e.waitUntil((async()=>{const all=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     for(const c of all)if(c.url.startsWith(self.registration.scope)){await c.focus();try{await c.navigate(url)}catch(_){}return}

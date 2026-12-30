@@ -428,16 +428,18 @@ let wake=null;async function wakeOn(){try{if('wakeLock' in navigator&&!wake&&doc
 
 /* ---------------- push ---------------- */
 const PUSH={sw:null,state:'unknown'};
+const plog=(ev,ep,d)=>{if(USER)rpc('push_log',{p_event:ev,p_endpoint:ep||null,p_detail:Object.assign({std:standalone,ua:navigator.userAgent.slice(0,160),perm:'Notification' in window?Notification.permission:'none',acct:CM?(isAdmin()?'admin':isCook()?(CM.cook.tester?'tester':'cook'):'none'):'?'},d||{})}).catch(()=>{})};
 const b64uToBytes=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 async function swReady(){if(!('serviceWorker' in navigator))return null;try{PUSH.sw=await navigator.serviceWorker.register('sw.js',{scope:'./'});return PUSH.sw}catch(e){return null}}
 async function pushState(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return PUSH.state=isIOS&&!standalone?'ios-install':'unsupported';
   if(Notification.permission==='denied')return PUSH.state='denied';
   const reg=PUSH.sw||await swReady();if(!reg)return PUSH.state='unsupported';
-  const sub=await reg.pushManager.getSubscription();if(!(sub&&Notification.permission==='granted'))return PUSH.state='off';
+  const sub=await reg.pushManager.getSubscription();if(!(sub&&Notification.permission==='granted')){if(!PUSH.logged){PUSH.logged=true;plog('open_off',sub&&sub.endpoint,{hasSub:!!sub})}return PUSH.state='off'}
   /* the phone may think it is registered while the server lost it: register again (once per opening) */
+  if(!PUSH.logged){PUSH.logged=true;plog('open',sub.endpoint)}
   if(isCook()&&!PUSH.synced){try{const k=await rpc('push_key');const o=sub.options&&sub.options.applicationServerKey;
       const cur=o?btoa(String.fromCharCode(...new Uint8Array(o))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';
-      if(k&&cur&&cur!==k){await sub.unsubscribe();return PUSH.state='off'}
+      if(k&&cur&&cur!==k){plog('unsub_key',sub.endpoint);await sub.unsubscribe();return PUSH.state='off'}
       const j=sub.toJSON();await rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});PUSH.synced=true}
     catch(e){return PUSH.state='off'}}
   return PUSH.state='on'}
@@ -446,7 +448,7 @@ async function pushEnable(){audioUnlock();const reg=PUSH.sw||await swReady();if(
   let key=await rpc('push_key');if(!key){const r=await fetch(SB_URL+'/functions/v1/kitchen-push?init=1').then(r=>r.json());key=r.public}
   let sub=await reg.pushManager.getSubscription();
   if(sub&&sub.options&&sub.options.applicationServerKey){const cur=btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');if(cur!==key){await sub.unsubscribe();sub=null}}
-  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(key)});
+  const had=!!sub;if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(key)});plog('subscribe',sub.endpoint,{reused:had});
   const j=sub.toJSON();await rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});PUSH.synced=true;PUSH.state='on'}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.ticket)PUSHGOT.add(String(d.ticket));if(d.type==='order'&&route().v==='kds')refreshKds();if(d.type==='note'&&route().v==='shifts'&&!$('#dlg').open)render()});
 /* cooks cannot work without notifications: the app must be installed, notifications allowed,
@@ -457,13 +459,13 @@ Object.assign(PUSH,{verified:false,vAt:0,checking:null,fail:null});
 const needGate=()=>!!(USER&&isCook()&&!isAdmin());
 async function gateStep(){if(!standalone)return 'install';const st=await pushState();if(st!=='on')return st==='denied'?'denied':st==='off'?'push':'unsupported';return PUSH.verified?null:'check'}
 async function pushRenew(){const reg=PUSH.sw||await swReady();const old=reg&&await reg.pushManager.getSubscription();
-  if(old){await rpc('push_unsub',{p_endpoint:old.endpoint}).catch(()=>{});await old.unsubscribe().catch(()=>{})}PUSH.synced=false;await pushEnable()}
+  if(old){plog('renew',old.endpoint);await rpc('push_unsub',{p_endpoint:old.endpoint}).catch(()=>{});await old.unsubscribe().catch(()=>{})}PUSH.synced=false;await pushEnable()}
 function pushCheck(){if(PUSH.checking)return PUSH.checking;
   const once=async()=>{try{const reg=PUSH.sw||await swReady();const sub=reg&&await reg.pushManager.getSubscription();if(!sub)return false;
       const ep=sub.endpoint;let got=false;const h=e=>{if(e.data&&e.data.type==='check')got=true};navigator.serviceWorker.addEventListener('message',h);
-      try{const r=await rpc('push_check',{p_endpoint:ep});if(!r||!r.ok){PUSH.synced=false;return false}
+      try{const r=await rpc('push_check',{p_endpoint:ep});if(!r||!r.ok){plog('check',ep,{ok:false,why:r&&r.reason});PUSH.synced=false;return false}
         for(let i=0;i<24&&!got;i++){await nap(1000);if(i%3===2){const x=await rpc('push_check_status',{p_endpoint:ep}).catch(()=>null);if(x&&x.ok)got=true}}
-        return got}finally{navigator.serviceWorker.removeEventListener('message',h)}}catch(e){return false}};
+        plog('check',ep,{ok:got});return got}finally{navigator.serviceWorker.removeEventListener('message',h)}}catch(e){plog('check',null,{ok:false,err:String(e&&e.message||e).slice(0,120)});return false}};
   PUSH.checking=(async()=>{if(await once())return true;try{await pushRenew()}catch(e){return false}return once()})()
     .then(ok=>{PUSH.checking=null;PUSH.verified=ok;PUSH.vAt=ok?Date.now():0;PUSH.fail=ok?null:'check';return ok});
   return PUSH.checking}
@@ -491,7 +493,7 @@ document.addEventListener('visibilitychange',async()=>{if(document.visibilitySta
 setInterval(()=>{if(needGate()&&!GSTEP&&'Notification' in window&&Notification.permission!=='granted'){PUSH.verified=false;render()}},30000);
 /* did a notification sent while the app was closed reach the phone? */
 async function missedCheck(){if(!needGate()||!PUSH.verified)return;try{const reg=PUSH.sw||await swReady();const sub=reg&&await reg.pushManager.getSubscription();if(!sub)return;
-  const x=await rpc('push_check_status',{p_endpoint:sub.endpoint});if(x&&x.missed){PUSH.verified=false;PUSH.fail='missed';render()}}catch(e){}}
+  const x=await rpc('push_check_status',{p_endpoint:sub.endpoint});if(x&&x.missed){plog('missed',sub.endpoint,{sent:x.last_sent,ack:x.ack});PUSH.verified=false;PUSH.fail='missed';render()}}catch(e){}}
 function orderCheck(){if(!needGate()||!CM.on_shift||!KDS||!PUSH.verified)return;
   const late=KDS.tickets.find(t=>t.status==='new'&&new Date(t.created_at)>T0&&now()-new Date(t.created_at)>90e3&&!PUSHGOT.has(String(t.id)));
   if(late){PUSH.verified=false;PUSH.fail='order';render()}}
@@ -501,7 +503,7 @@ async function loadUser(){const {data}=await sb.auth.getSession();USER=data.sess
   /* notifications belong to cooks: a phone signed in as someone who is not a cook (the admin) must not keep a cook's registration */
   if(USER&&CM&&!isCook())pushDrop()}
 async function pushDrop(){try{const reg=PUSH.sw||await swReady();const sub=reg&&await reg.pushManager.getSubscription();
-    if(sub){const ep=sub.endpoint;await rpc('push_unsub',{p_endpoint:ep}).catch(()=>{});await sub.unsubscribe().catch(()=>{})}}catch(e){}
+    if(sub){const ep=sub.endpoint;plog('drop_client',ep);await rpc('push_unsub',{p_endpoint:ep}).catch(()=>{});await sub.unsubscribe().catch(()=>{})}}catch(e){}
   Object.assign(PUSH,{state:'off',synced:false,verified:false,vAt:0,fail:null})}
 sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='reset';render()}});
 
